@@ -1,0 +1,48 @@
+# main에 올리거나, 하루에 한 번, 또는 손으로 눌렀을 때 사이트를 만들어 올린다.
+# 하루에 한 번 도는 까닭: 제품의 새 버전과 날짜를 GitHub 릴리스에서 읽어 오기 위해서다.
+name: 사이트 올리기
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 21 * * *" # 한국 시간 오전 6시 17분
+  workflow_dispatch:
+permissions: {} # 기본은 아무 권한도 없음. 일마다 필요한 것만 준다
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # 액션은 이름표가 아니라 커밋으로 고정한다. 이름표는 나중에 다른 코드를 가리킬 수 있다
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 공개 릴리스에서 버전과 날짜 읽기
+        run: python3 tools/releases.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: 사이트 만들기
+        run: python3 tools/build.py
+      - name: 링크, 글자, 개인 정보 검사
+        run: python3 tools/check.py
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.up.outputs.page_url }}
+    steps:
+      - id: up
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

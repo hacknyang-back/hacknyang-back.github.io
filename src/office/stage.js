@@ -28,20 +28,27 @@ function follow() {
   }
   if (held && paint.where(held.dataset.cat).away) place();
 }
+const narrow = () => getComputedStyle(world).getPropertyValue("--camera").trim() === "on";
 function place() {
   const { r } = paint.where(held.dataset.cat), u = world.clientWidth / W, box = stage.getBoundingClientRect(), at = world.getBoundingClientRect(), half = tip.offsetWidth / 2 + 8;
   const x = at.left - box.left + (r[0] + r[2]) / 2 * u, up = at.top - box.top + r[1] * u - 12, below = up < tip.offsetHeight + 8;
   tip.classList.toggle("below", below);
+  if (narrow()) {  // 휴대폰: 냥이를 가리지 않는 쪽에 가로로 길게 놓는다
+    const low = at.top - box.top + (r[1] + r[3]) / 2 * u > stage.clientHeight / 2;
+    tip.style.left = ""; tip.style.top = low ? "6px" : `${stage.clientHeight - tip.offsetHeight - 6}px`;
+    return;
+  }
   tip.style.left = `${Math.min(Math.max(x, half), stage.clientWidth - half)}px`;
   tip.style.top = `${below ? at.top - box.top + r[3] * u + 14 : up}px`;
 }
 let release = 0;
-function hold(a) {
+function hold(a, touch = false) {
   if (a === held) return;
   held = a;
   clearTimeout(release);
   paint.hold(a?.dataset.cat ?? null);
   tip.hidden = !a;
+  $("small", tip).hidden = !touch;
   if (!a) return;
   $("b", tip).textContent = a.dataset.name; $("i", tip).textContent = a.dataset.product; $("p", tip).textContent = a.dataset.line;
   place();
@@ -56,7 +63,7 @@ for (const a of spots) {
   a.addEventListener("click", (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
-    if (touch && held !== a) { hold(a); release = setTimeout(() => held === a && hold(null), 6000); return; }  // 손가락: 한 번은 소개, 한 번 더 누르면 연다
+    if (touch && held !== a) { hold(a, true); release = setTimeout(() => held === a && hold(null), 6000); return; }  // 손가락: 한 번은 소개, 한 번 더 누르면 연다
     hold(a); paint.hop(a.dataset.cat);
     const dialog = { archon: "#board", neo: "#wiki" }[a.dataset.cat];
     setTimeout(() => { if (dialog) { hold(null); open($(dialog)); } else location.href = a.href; }, paint.moving ? 420 : 0);
@@ -67,10 +74,11 @@ addEventListener("pageshow", () => hold(null));
 
 // ── 휴대폰의 카메라 ── 좁은 화면에서는 그림을 크게 두고 이야기의 주인공을 따라간다
 function look() {
+  if (held || button.classList.contains("off") && !stage.classList.contains("calm")) return;  // 들여다보거나 멈춘 동안에는 가만히 있는다
   const wide = world.clientWidth - stage.clientWidth, high = world.clientHeight - stage.clientHeight;
-  if (getComputedStyle(world).getPropertyValue("--camera").trim() !== "on" || !paint.moving) { world.style.transform = ""; return; }
+  if (!narrow() || !paint.moving) { world.style.transform = ""; return; }
   const { r } = paint.where(focus), u = world.clientWidth / W;
-  const x = Math.min(wide, Math.max(0, (r[0] + r[2]) / 2 * u - stage.clientWidth / 2)), y = Math.min(high, Math.max(0, (r[1] + r[3]) / 2 * u - stage.clientHeight / 2 - 14));
+  const x = Math.min(wide, Math.max(0, (r[0] + r[2]) / 2 * u - stage.clientWidth / 2)), y = Math.min(high, Math.max(world.clientHeight * .085, (r[1] + r[3]) / 2 * u - stage.clientHeight / 2 - 34));
   world.style.transform = `translate(${-x}px, ${-y}px)`;
 }
 addEventListener("resize", look);

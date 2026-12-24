@@ -138,7 +138,7 @@ def top(root, here=""):
 
 def bottom():
     return f"""<footer class="foot"><div class="wrap">
-<p>이 사이트는 쿠키를 쓰지 않고, 방문 기록을 모으지 않습니다. 바깥 서버에서 불러오는 것도 없습니다.</p>
+<p>이 사이트에는 쿠키도, 방문자를 세는 코드도 없습니다. 페이지를 보내 주는 GitHub는 접속 기록을 남길 수 있습니다.</p>
 <p>버전과 날짜는 GitHub 릴리스에서 하루에 한 번 가져옵니다. {day(RELEASES["checked"])} 기준입니다.</p>
 <p><a href="https://github.com/{OWNER}/{OWNER}.github.io">이 사이트를 만든 과정과 코드</a></p>
 <p>Product Design: HackNyang</p>
@@ -191,7 +191,7 @@ def home():
 <div class="hero">
 {top("")}
 <main class="floor">
-<div class="say"><h1>{e(SITE["heading"])}</h1><p>{e(SITE["lead"])}</p></div>
+<div class="say"><h1>{e(SITE["heading"])}</h1><p><span class="more-lead">{e(SITE["lead"][0])} </span>{e(SITE["lead"][1])}</p></div>
 <div class="find" id="find" role="search">
 <div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
 <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="무엇을 하고 싶나요?" aria-label="냥이 찾기" aria-controls="found"><button type="button" id="clear" hidden>지우기</button></div>
@@ -201,7 +201,7 @@ def home():
 <div class="stage" id="stage"><div class="world" id="world">
 <picture><source media="(min-width: 1100px) and (min-resolution: 1.5dppx)" srcset="office/base-2336.webp"><img id="picture" src="office/base-1400.webp" width="2336" height="1752" fetchpriority="high" alt="고양이 열여섯 마리가 일하는 사무실. 가운데 위에서 아르콘이 지휘봉을 들고, 오른쪽 서재에서 네오가 빛나는 책을 읽는다"></picture>
 <canvas id="moving" aria-hidden="true"></canvas>{spots}</div>
-<div class="tip" id="tip" role="status" hidden><b></b><i></i><p></p></div></div>
+<div class="tip" id="tip" role="status" hidden><b></b><i></i><p></p><small>한 번 더 누르면 열려요</small></div></div>
 <div class="now"><p class="example"><span>예시로 움직이는 화면</span><button type="button" class="pause" id="pause"><span>멈추기</span></button></p>
 <p class="line" id="line">아르콘이 일을 나누고, 네오가 지식을 건네요</p>
 <p class="hint"><span>아르콘의 지시</span><span class="know">네오의 지식</span></p></div>
@@ -327,7 +327,7 @@ def data_js():
 
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
-    shutil.copytree(SRC, OUT)
+    shutil.copytree(SRC, OUT, ignore=shutil.ignore_patterns("glyphs.txt"))
     (OUT / "data").mkdir()
     shutil.copy(ROOT / "data/releases.json", OUT / "data/releases.json")
     files = {"index.html": home(), "about/index.html": about(), "404.html": lost(), "css/cats.css": cats_css(), "css/spots.css": spots_css(), "office/data.js": data_js(),

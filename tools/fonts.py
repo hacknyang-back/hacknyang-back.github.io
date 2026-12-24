@@ -37,5 +37,6 @@ if __name__ == "__main__":
     p.add_argument("--pretendard", type=Path, required=True)
     a = p.parse_args()
     text = used()
+    (ROOT / "src/fonts/glyphs.txt").write_text(text, "utf-8", newline="\n")  # tools/check.py가 빠진 글자를 찾을 때 본다
     shrink(TTFont(a.jua), text, ROOT / "src/fonts/jua.woff2")
     shrink(instancer.instantiateVariableFont(TTFont(a.pretendard), {"wght": (400, 700)}), text, ROOT / "src/fonts/pretendard.woff2")

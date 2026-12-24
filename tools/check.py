@@ -1,0 +1,107 @@
+"""올리기 전 검사. 하나라도 걸리면 멈춘다.
+
+    python tools/build.py && python tools/check.py
+
+1. 사이트 안의 링크와 그림이 모두 있는가
+2. GitHub 링크가 공개 목록에 있는 저장소만 가리키는가 (목록에 없는 이름은 무조건 막는다)
+3. 바깥에서 불러오는 것이 없는가
+4. 메일 주소, 내부 IP, 내 컴퓨터의 폴더 이름이 없는가 (페이지와 저장소의 모든 글)
+5. 그림에 찍은 기기나 위치 같은 숨은 정보가 없는가
+6. 글꼴에 빠진 글자가 없는가
+"""
+import json
+import re
+import subprocess
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT, OWNER, HOME = ROOT / "_site", "hacknyang-back", "https://hacknyang-back.github.io"
+TEXT = {".html", ".css", ".js", ".json", ".md", ".py", ".yml", ".xml", ".txt", ".svg", ""}
+PUBLIC = set(json.loads((ROOT / "data/releases.json").read_text("utf-8"))["repos"]) | {f"{OWNER}.github.io"}
+SECRET = {
+    "메일 주소": re.compile(r"[\w.+-]+@(?!users\.noreply\.github\.com|v?\d)[\w-]+\.[a-z]{2,}", re.I),
+    "내부 IP": re.compile(r"\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b"),
+    "내 컴퓨터의 폴더": re.compile(r"[A-Z]:[\\/]+Users[\\/]|/home/\w|/Users/\w|AppData"),
+    "열쇠나 토큰": re.compile(r"gh[pousr]_\w{20,}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY"),
+}
+problems = []
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links, self.loads, self.ids, self.text = [], [], set(), []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if a.get("id"):
+            if a["id"] in self.ids:
+                self.text.append(f"\0같은 id가 두 번: {a['id']}")
+            self.ids.add(a["id"])
+        for key in ("href", "src", "srcset"):
+            if a.get(key):
+                (self.links if tag == "a" or a.get("rel") == "canonical" else self.loads).append(a[key])
+        if tag == "img" and "alt" not in a:
+            self.text.append("\0그림에 alt가 없음: " + a.get("src", ""))
+
+
+def inside(page, link):
+    """사이트 안의 링크가 가리키는 파일과 이름표"""
+    path, _, mark = link.removeprefix(HOME).partition("#")
+    base = OUT if path.startswith("/") else page.parent
+    target = (base / unquote(path).lstrip("/")).resolve() if path else page
+    return (target / "index.html" if target.is_dir() else target), mark
+
+
+pages = {}
+for path in OUT.rglob("*.html"):
+    pages[path.resolve()] = p = Page()
+    p.feed(path.read_text("utf-8"))
+for path, p in pages.items():
+    name = path.relative_to(OUT.resolve()).as_posix()
+    problems += [f"{name}: {t[1:]}" for t in p.text]
+    for link in p.links + p.loads:
+        parts = urlsplit(link)
+        if parts.scheme and not link.startswith(HOME):
+            where = parts.path.strip("/").split("/")
+            if link in p.loads:
+                problems.append(f"{name}: 바깥에서 불러옴 {link}")
+            elif parts.netloc != "github.com" or where[0] != OWNER or len(where) > 1 and where[1] not in PUBLIC:
+                problems.append(f"{name}: 공개 목록에 없는 바깥 링크 {link}")
+            continue
+        target, mark = inside(path, link)
+        if not target.is_file():
+            problems.append(f"{name}: 없는 파일 {link}")
+        elif mark and target in pages and mark not in pages[target].ids:
+            problems.append(f"{name}: 없는 자리 {link}")
+
+listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True).stdout.split("\0")
+files = [f for f in OUT.rglob("*") if f.is_file()] + [ROOT / f for f in listed if f and (ROOT / f).is_file()]
+for f in files:
+    name = f.relative_to(ROOT).as_posix()
+    if f.suffix in TEXT and f.name != "check.py" and "LICENSE" not in f.name:
+        text = f.read_text("utf-8")
+        for what, rule in SECRET.items():
+            problems += [f"{name}: {what} {m.group()}" for m in rule.finditer(text)]
+        for m in re.finditer(rf"github\.com/{OWNER}/([\w.-]+)", text):
+            if m.group(1).rstrip(".").removesuffix(".git") not in PUBLIC:
+                problems.append(f"{name}: 공개 목록에 없는 저장소 {m.group(1)}")
+        if f.suffix in {".css", ".js"} and OUT in f.parents and re.search(r"url\(\s*[\"']?https?:|@import|fetch\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage", text):
+            problems.append(f"{name}: 바깥 요청이나 저장")
+    if f.suffix in {".webp", ".png", ".jpg"}:
+        b = f.read_bytes()
+        if any(k in b for k in (b"Exif\0", b"EXIF", b"XMP ", b"http://ns.adobe.com/xap", b"tEXt", b"iTXt")):
+            problems.append(f"{name}: 그림에 숨은 정보")
+
+have = set((ROOT / "src/fonts/glyphs.txt").read_text("utf-8"))
+used = {c for f in OUT.rglob("*") if f.suffix in {".html", ".js", ".json"} for c in f.read_text("utf-8") if c >= " "}
+if used - have:
+    problems.append("글꼴에 없는 글자: " + "".join(sorted(used - have)) + " (tools/fonts.py를 돌리세요)")
+
+if problems:
+    print(f"문제 {len(problems)}개", *problems, sep="\n- ")
+    sys.exit(1)
+print(f"페이지 {len(pages)}장, 링크 {sum(len(p.links) + len(p.loads) for p in pages.values())}개, 파일 {len(files)}개: 문제 없음")
