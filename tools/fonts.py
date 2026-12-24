@@ -4,6 +4,7 @@
     python tools/fonts.py --jua <Jua.ttf> --pretendard <PretendardVariable.woff2>
 
 빠진 글자는 tools/check.py가 찾아 준다. 두 글꼴 모두 SIL Open Font License 1.1이다(src/fonts/의 라이선스).
+Pretendard는 이름을 지켜 달라고 적은 글꼴(Reserved Font Name)이라, 줄인 글꼴에는 그 이름을 쓰지 않고 HackNyang Body로 바꾼다.
 """
 import argparse
 from pathlib import Path
@@ -18,6 +19,13 @@ ROOT = Path(__file__).resolve().parent.parent
 def used():
     text = "".join(p.read_text("utf-8") for p in (ROOT / "_site").rglob("*") if p.suffix in {".html", ".js", ".json"})
     return "".join(sorted({c for c in text if c >= " "} | set(map(chr, range(32, 127))) | set("‘’“”…·×가나다라마바사아자차카타파하년월일")))
+
+
+def rename(font, name):
+    for r in list(font["name"].names):
+        if r.nameID in (1, 3, 4, 6, 16, 18, 21, 25):
+            font["name"].setName(name.replace(" ", "") if r.nameID in (3, 6, 25) else name, r.nameID, r.platformID, r.platEncID, r.langID)
+    return font
 
 
 def shrink(font, text, out):
@@ -39,4 +47,4 @@ if __name__ == "__main__":
     text = used()
     (ROOT / "src/fonts/glyphs.txt").write_text(text, "utf-8", newline="\n")  # tools/check.py가 빠진 글자를 찾을 때 본다
     shrink(TTFont(a.jua), text, ROOT / "src/fonts/jua.woff2")
-    shrink(instancer.instantiateVariableFont(TTFont(a.pretendard), {"wght": (400, 700)}), text, ROOT / "src/fonts/pretendard.woff2")
+    shrink(rename(instancer.instantiateVariableFont(TTFont(a.pretendard), {"wght": (400, 700)}), "HackNyang Body"), text, ROOT / "src/fonts/body.woff2")

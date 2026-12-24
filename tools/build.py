@@ -113,7 +113,7 @@ def page(path, title, body, *, root="", cls="", desc="", css=(), js=(), index=Tr
 <meta name="theme-color" content="#e3efb0">
 {f'<link rel="canonical" href="{url}">{share}' if index else '<meta name="robots" content="noindex">'}
 <link rel="icon" href="{root}img/paw.png" type="image/png">
-<link rel="preload" href="{root}fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{root}fonts/body.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{root}fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
 {preload}{sheets}{scripts}
 <noscript><link rel="stylesheet" href="{root}css/noscript.css"></noscript>

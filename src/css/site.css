@@ -1,10 +1,10 @@
 /* HackNyang 홈페이지. 색은 사무실 그림에서 가져왔다: 잔디, 크림색 벽, 갈색 테두리, 보라색 간판, 카드의 남색. */
 @font-face { font-family: Jua; src: url(../fonts/jua.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: Pretendard; src: url(../fonts/pretendard.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "HackNyang Body"; src: url(../fonts/body.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
 :root {
   --lawn: #e3efb0; --lawn-deep: #cfe08c; --wall: #fffaf0; --ink: #3b2519; --soft: #6b5546; --plum: #5a3f9e; --navy: #0b1a33; --navy-2: #13284a;
   --sky: #59b7ff; --gold: #f2b01e; --line: #e4d8c4; --c: var(--plum);
-  --body: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; --round: Jua, var(--body);
+  --body: "HackNyang Body", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; --round: Jua, var(--body);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
