@@ -1,9 +1,9 @@
 // 냥이 찾기. 자료는 이미 화면에 있는 카드에서 읽는다. 밖에 묻지 않고, 친 말도 남기지 않는다.
 const input = document.querySelector("#q"), found = document.querySelector("#found"), clear = document.querySelector("#clear"), say = document.querySelector("#count");
 const plain = (s) => s.toLowerCase().replace(/[\s·/.,-]+/g, "");
-const FIRST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const FIRST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", MIDDLE = "ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅗㅏ ㅗㅐ ㅗㅣ ㅛ ㅜ ㅜㅓ ㅜㅔ ㅜㅣ ㅠ ㅡ ㅡㅣ ㅣ".split(" "), LAST = " ㄱ ㄲ ㄱㅅ ㄴ ㄴㅈ ㄴㅎ ㄷ ㄹ ㄹㄱ ㄹㅁ ㄹㅂ ㄹㅅ ㄹㅌ ㄹㅍ ㄹㅎ ㅁ ㅂ ㅂㅅ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ".split(" ");
 /** 한글을 자모로 풀어 '도커'를 치는 중인 '돜'도 찾는다 */
-const jamo = (s) => plain(s).normalize("NFD");
+const jamo = (s) => [...plain(s)].map((c) => { const n = c.charCodeAt(0) - 0xac00; return n >= 0 && n < 11172 ? FIRST[Math.floor(n / 588)] + MIDDLE[Math.floor(n % 588 / 28)] + LAST[n % 28] : c; }).join("");
 const initials = (s) => [...plain(s)].map((c) => { const n = c.charCodeAt(0) - 0xac00; return n >= 0 && n < 11172 ? FIRST[Math.floor(n / 588)] : c; }).join("");
 const cards = [...document.querySelectorAll("[data-find]")].map((a) => ({ a, name: a.dataset.name, code: a.dataset.code, words: a.dataset.find.split("|"), text: jamo(a.dataset.product + a.dataset.line) }));
 

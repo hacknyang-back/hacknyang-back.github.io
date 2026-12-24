@@ -115,7 +115,7 @@ function read(id) {
   for (const n of wiki.querySelectorAll("[data-page]")) { n.classList.toggle("now", n.dataset.page === id); n.classList.toggle("near", near.has(n.dataset.page)); if (n.tagName === "BUTTON") n.setAttribute("aria-pressed", String(n.dataset.page === id)); }
   for (const l of wiki.querySelectorAll("line")) l.classList.toggle("near", l.dataset.a === id || l.dataset.b === id);
 }
-wiki.addEventListener("click", (e) => { const n = e.target.closest("[data-page]"); if (n) read(n.dataset.page); });
+wiki.addEventListener("click", (e) => { const n = e.target.closest("[data-page]"); if (n) { read(n.dataset.page); $(`#w-${n.dataset.page} h3`).focus({ preventScroll: true }); } });
 read("unknown");
 
 paint.start().then(() => {

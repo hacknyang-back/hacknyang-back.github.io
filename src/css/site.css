@@ -165,7 +165,8 @@ aside section { background: var(--wall); border: 2px solid var(--line); border-r
 aside dt { font-size: 14px; color: var(--soft); }
 aside dd { margin-bottom: 11px; line-height: 1.5; }
 aside dd:last-child { margin-bottom: 0; }
-aside p + p { margin-top: 10px; }
+aside p + p { margin-top: 4px; }
+aside p a, .more a, .foot a { display: inline-block; padding-block: 8px; }
 .mates { background: #f5f8e4; border-top: 1px solid var(--line); padding-block: 36px 48px; }
 .mates h2 { font-size: 23px; margin-bottom: 16px; }
 .mates ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
@@ -222,7 +223,7 @@ dialog .lead { font-size: 16px; color: var(--soft); margin-top: 2px; }
 #wiki .near text { fill: #fff; } #wiki .now circle:not(.hit) { fill: var(--sky); stroke: #fff; } #wiki .now text { fill: #8fd2ff; }
 #wiki .net g:hover text { fill: #fff; }
 #wiki article { background: #18254f; border-radius: 12px; padding: 18px 22px; }
-#wiki article h3 { font-size: 23px; } #wiki article p { margin-top: 8px; line-height: 1.7; }
+#wiki article h3 { font-size: 23px; outline: none; } #wiki article p { margin-top: 8px; line-height: 1.7; }
 #wiki .from { font-size: 14.5px; color: #b8c8ea; } #wiki a { color: #a9dcff; }
 #wiki .near-pages { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 #wiki .near-pages button { min-height: 42px; background: #24366f; color: #fff; border: 1.5px solid #59b7ff; border-radius: 999px; padding: 4px 15px; font-size: 15px; }

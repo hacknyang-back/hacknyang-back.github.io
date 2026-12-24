@@ -151,7 +151,7 @@ def card(root, c, small=False):
     names = f'<span class="names"><h3>{e(c["name"])}</h3><span class="code">{c["code"]} {e(c["product"])}</span></span>'
     if small:
         return f'<li><a class="card c-{c["id"]}" href="{root}{c["code"].lower()}/"><span class="face">{img(root, face)}{names}</span></a></li>'
-    words = "|".join(c["keywords"] + [c["product"], c["tag"], c["english"]])
+    words = "|".join(c["keywords"] + [c["product"], c["tag"]] + [w for w in c["english"].split() if len(w) > 3 and w != "Center"])
     return f"""<li><a class="card c-{c["id"]}" href="{root}{c["code"].lower()}/" data-find="{e(words)}" data-name="{e(c["name"])}" data-code="{c["code"]}" data-product="{e(c["product"])}" data-line="{e(c["line"])}" data-face="{root}{face}">
 <span class="face">{img(root, face)}{names}</span>
 <span class="text">{e(c["line"])}</span>
@@ -172,7 +172,7 @@ def wiki():
     for p in WIKI:
         near = list(dict.fromkeys(p["links"] + [q["id"] for q in WIKI if p["id"] in q["links"]]))
         c = ID[p["cat"]]
-        articles += f"""<article id="w-{p["id"]}" hidden><h3>{e(p["title"])}</h3><p>{e(p["body"])}</p>
+        articles += f"""<article id="w-{p["id"]}" hidden><h3 tabindex="-1">{e(p["title"])}</h3><p>{e(p["body"])}</p>
 <p class="from">{e(c["name"])}({c["code"]})의 <a href="{repo(c, p["src"])}">공개 문서</a>에서 골라 새로 풀어 쓴 글입니다.</p>
 <div class="near-pages" role="group" aria-label="이어진 쪽">{"".join(f'<button type="button" data-page="{n}">{e(title[n])}</button>' for n in near)}</div></article>"""
     return f"""<dialog id="wiki" aria-labelledby="wiki-t"><div>

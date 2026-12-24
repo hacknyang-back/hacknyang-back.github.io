@@ -126,7 +126,7 @@ def office():
     side = max(im.size) + 4
     paw = Image.new("RGBA", (side, side))
     paw.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
-    paw.save(ROOT / "src/img/paw.png", optimize=True)
+    paw.resize((96, 96), Image.LANCZOS).quantize(96, method=Image.Quantize.FASTOCTREE).save(ROOT / "src/img/paw.png", optimize=True)
     # 공유 그림(카카오톡, 메신저): 제목이 적힌 위쪽을 뺀 사무실
     base.crop((80, 330, 2256, 330 + round(2176 * 630 / 1200))).resize((1200, 630), Image.LANCZOS).save(ROOT / "src/img/share.jpg", quality=84, optimize=True)
 
