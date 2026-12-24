@@ -37,7 +37,7 @@ button { cursor: pointer; }
 .foot a { color: var(--ink); }
 
 /* 첫 화면 */
-.hero { position: relative; overflow: hidden; background: linear-gradient(#f0f3b8, #d9ea9c 38%, #d5e594 72%, var(--lawn)); }
+.hero { position: relative; z-index: 2; background: linear-gradient(#f0f3b8, #d9ea9c 38%, #d5e594 72%, var(--lawn)); }
 .hero .top { position: relative; z-index: 3; }
 .hero .floor { display: grid; grid-template: "say stage" auto "find stage" auto "now stage" 1fr / minmax(0, 1fr) auto; column-gap: 0; }
 .say { grid-area: say; padding: clamp(8px, 5svh, 56px) 0 0 28px; }
@@ -45,7 +45,7 @@ button { cursor: pointer; }
 .say p { margin-top: 16px; font-size: 19px; line-height: 1.55; max-width: 20em; }
 .find { grid-area: find; padding: 26px 0 0 28px; position: relative; z-index: 4; }
 .now { grid-area: now; padding: 30px 0 28px 28px; align-self: end; }
-.stage { grid-area: stage; position: relative; overflow: hidden; width: min(100vw - 392px, (100svh - 70px) * 1.44, 1500px); aspect-ratio: 2336 / 1612; margin-top: -40px; -webkit-mask-image: linear-gradient(90deg, #0000, #000 11%); mask-image: linear-gradient(90deg, #0000, #000 11%); }
+.stage { grid-area: stage; position: relative; overflow: hidden; width: min(100vw - 392px, (100svh - 70px) * 1.44, 1500px); aspect-ratio: 2336 / 1612; margin-top: -64px; -webkit-mask: linear-gradient(90deg, #0000, #000 11%), linear-gradient(#000 93%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000, #000 11%) intersect, linear-gradient(#000 93%, #0000); }
 .world { --camera: off; position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 2336 / 1752; }
 .world > picture, .world > picture img, .world canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .world canvas { pointer-events: none; }
@@ -236,7 +236,7 @@ dialog .lead { font-size: 16px; color: var(--soft); margin-top: 2px; }
   .hero .floor { grid-template: "say" "find" "stage" "now" / minmax(0, 1fr); }
   .say, .find, .now { padding-inline: 28px; } .say { padding-top: 8px; } .say p { max-width: none; margin-top: 8px; } .find { padding-top: 18px; max-width: 640px; width: 100%; } .now { padding-block: 16px 20px; }
   .found { right: 28px; top: 84px; }
-  .stage { width: 100%; margin-top: 4px; -webkit-mask-image: none; mask-image: none; }
+  .stage { width: 100%; margin-top: 4px; -webkit-mask: linear-gradient(#0000, #000 5%, #000 95%, #0000); mask: linear-gradient(#0000, #000 5%, #000 95%, #0000); }
   .now .line { min-height: 1.45em; }
 }
 @media (max-width: 860px) {

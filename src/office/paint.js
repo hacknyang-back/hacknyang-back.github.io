@@ -10,7 +10,7 @@ export const W = 2336, H = 1752;
 const FPS = 24, INK = "#3b2519", TAU = Math.PI * 2, LONG_AGO = -99;
 const SKY = "#59b7ff", GOLD = "#f2b01e";
 const TIP = [1074, 409], BOARD = [905, 470];  // 지휘봉 끝, 진행판으로 가는 길목
-const NET = { x: 1800, y: 728, rx: 128, ry: 80 };  // 네오의 머리 위에 뜨는 지식 그물
+const NET = { x: 1806, y: 722, rx: 146, ry: 90 };  // 네오의 머리 위에 뜨는 지식 그물
 const BRASS = ["#f0b01c", "#d9921a", "#f6c945"], TONE = ["yellow", "blue", "pink", "violet"], SLOTS = 6;
 const HEAD = { scout: [1258, 628], phone: [1358, 1094], neo: [1802, 820], archon: [930, 372], camera: [866, 1012] };  // 말풍선이 설 곳
 const TAG = { dock: [1390, 668], archon: [972, 640], neo: [1767, 1008] };  // 이름표를 옮길 냥이
@@ -215,7 +215,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
       g.stroke();
     }
     for (const [n, at] of net) {
-      const [x, y] = knot(n), t = clock - at, pop = !still && t < 1.6 ? 1 + 1.6 * (1 - t / 1.6) : 1, r = (5.4 + pages[n].links.length * .9) * pop * (still ? 1 : 1 + .1 * Math.sin(clock * 2 + n));
+      const [x, y] = knot(n), t = clock - at, pop = !still && t < 1.6 ? 1 + 1.6 * (1 - t / 1.6) : 1, r = (6.4 + pages[n].links.length * .9) * pop * (still ? 1 : 1 + .1 * Math.sin(clock * 2 + n));
       g.globalAlpha = .4; g.fillStyle = SKY; g.beginPath(); g.arc(x, y, r * 2, 0, TAU); g.fill(); g.globalAlpha = 1;
       g.fillStyle = "#f4fbff"; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.lineWidth = 2; g.strokeStyle = n % 3 ? "#59b7ff" : "#9b7be0"; g.stroke();
     }
