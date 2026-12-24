@@ -1,0 +1,317 @@
+{
+ "checked": "2026-12-24T17:24:45Z",
+ "repos": {
+  "Multi-Agent-Orchestrator-MAO": {
+   "version": "v0.3.0",
+   "date": "2026-12-24T00:49:04Z",
+   "url": "https://github.com/hacknyang-back/Multi-Agent-Orchestrator-MAO/releases/tag/v0.3.0",
+   "files": [
+    {
+     "name": "hacknyang-mao-0.3.0.tar.gz",
+     "size": 4361073,
+     "url": "https://github.com/hacknyang-back/Multi-Agent-Orchestrator-MAO/releases/download/v0.3.0/hacknyang-mao-0.3.0.tar.gz"
+    },
+    {
+     "name": "hacknyang-mao-0.3.0.zip",
+     "size": 4419076,
+     "url": "https://github.com/hacknyang-back/Multi-Agent-Orchestrator-MAO/releases/download/v0.3.0/hacknyang-mao-0.3.0.zip"
+    },
+    {
+     "name": "SHA256SUMS",
+     "size": 183,
+     "url": "https://github.com/hacknyang-back/Multi-Agent-Orchestrator-MAO/releases/download/v0.3.0/SHA256SUMS"
+    }
+   ]
+  },
+  "Linux-Administration-Center-LAC": {
+   "version": "v1.2.4",
+   "date": "2026-12-24T00:41:43Z",
+   "url": "https://github.com/hacknyang-back/Linux-Administration-Center-LAC/releases/tag/v1.2.4",
+   "files": [
+    {
+     "name": "lac-1.2.4.tar.gz",
+     "size": 5121324,
+     "url": "https://github.com/hacknyang-back/Linux-Administration-Center-LAC/releases/download/v1.2.4/lac-1.2.4.tar.gz"
+    },
+    {
+     "name": "SHA256SUMS",
+     "size": 83,
+     "url": "https://github.com/hacknyang-back/Linux-Administration-Center-LAC/releases/download/v1.2.4/SHA256SUMS"
+    }
+   ]
+  },
+  "Docker-Administration-Center-DAC": {
+   "version": "v0.3.3",
+   "date": "2026-12-24T00:41:23Z",
+   "url": "https://github.com/hacknyang-back/Docker-Administration-Center-DAC/releases/tag/v0.3.3",
+   "files": [
+    {
+     "name": "dac-dock-v0.3.3-files.sha256",
+     "size": 45968,
+     "url": "https://github.com/hacknyang-back/Docker-Administration-Center-DAC/releases/download/v0.3.3/dac-dock-v0.3.3-files.sha256"
+    },
+    {
+     "name": "dac-dock-v0.3.3-source.tar.gz",
+     "size": 7571921,
+     "url": "https://github.com/hacknyang-back/Docker-Administration-Center-DAC/releases/download/v0.3.3/dac-dock-v0.3.3-source.tar.gz"
+    },
+    {
+     "name": "SHA256SUMS",
+     "size": 191,
+     "url": "https://github.com/hacknyang-back/Docker-Administration-Center-DAC/releases/download/v0.3.3/SHA256SUMS"
+    }
+   ]
+  },
+  "Kubernetes-Administration-Center-KAC": {
+   "version": "v0.7.0",
+   "date": "2026-12-24T08:05:30Z",
+   "url": "https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC/releases/tag/v0.7.0",
+   "files": [
+    {
+     "name": "kac-v0.7.0-files.sha256",
+     "size": 20759,
+     "url": "https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC/releases/download/v0.7.0/kac-v0.7.0-files.sha256"
+    },
+    {
+     "name": "kac-v0.7.0-source.tar.gz",
+     "size": 4920598,
+     "url": "https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC/releases/download/v0.7.0/kac-v0.7.0-source.tar.gz"
+    },
+    {
+     "name": "SHA256SUMS",
+     "size": 181,
+     "url": "https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC/releases/download/v0.7.0/SHA256SUMS"
+    }
+   ]
+  },
+  "Database-Orchestration-Center-DBOC": {
+   "version": "v1.2.1-maestro",
+   "date": "2026-12-24T02:19:32Z",
+   "url": "https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC/releases/tag/v1.2.1-maestro",
+   "files": []
+  },
+  "Firewall-Administration-Center-FAC": {
+   "version": "v0.5.0",
+   "date": "2026-12-24T17:11:36Z",
+   "url": "https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/releases/tag/v0.5.0",
+   "files": [
+    {
+     "name": "fac-aegis-v0.5.0.tar.gz",
+     "size": 86615657,
+     "url": "https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/releases/download/v0.5.0/fac-aegis-v0.5.0.tar.gz"
+    },
+    {
+     "name": "fac-aegis-v0.5.0.tar.gz.sha256",
+     "size": 90,
+     "url": "https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/releases/download/v0.5.0/fac-aegis-v0.5.0.tar.gz.sha256"
+    },
+    {
+     "name": "SHA256SUMS-v0.5.0.txt",
+     "size": 60308,
+     "url": "https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/releases/download/v0.5.0/SHA256SUMS-v0.5.0.txt"
+    }
+   ]
+  },
+  "Kali-Security-Center-KSC": {
+   "version": "v1.6.1",
+   "date": "2026-12-24T00:43:05Z",
+   "url": "https://github.com/hacknyang-back/Kali-Security-Center-KSC/releases/tag/v1.6.1",
+   "files": []
+  },
+  "Security-Operations-Center-SOC": {
+   "version": "v1.2.0",
+   "date": "2026-12-24T16:31:52Z",
+   "url": "https://github.com/hacknyang-back/Security-Operations-Center-SOC/releases/tag/v1.2.0",
+   "files": [
+    {
+     "name": "hacknyang-soc-sentinel-1.2.0.tar.gz",
+     "size": 11849702,
+     "url": "https://github.com/hacknyang-back/Security-Operations-Center-SOC/releases/download/v1.2.0/hacknyang-soc-sentinel-1.2.0.tar.gz"
+    },
+    {
+     "name": "SHA256SUMS",
+     "size": 102,
+     "url": "https://github.com/hacknyang-back/Security-Operations-Center-SOC/releases/download/v1.2.0/SHA256SUMS"
+    }
+   ]
+  },
+  "Security-Assessment-Center-SAC": {
+   "version": "v0.4.0",
+   "date": "2026-12-24T07:12:02Z",
+   "url": "https://github.com/hacknyang-back/Security-Assessment-Center-SAC/releases/tag/v0.4.0",
+   "files": [
+    {
+     "name": "sac-prism-0.4.0.tar.gz",
+     "size": 5731383,
+     "url": "https://github.com/hacknyang-back/Security-Assessment-Center-SAC/releases/download/v0.4.0/sac-prism-0.4.0.tar.gz"
+    },
+    {
+     "name": "SHA256SUMS",
+     "size": 89,
+     "url": "https://github.com/hacknyang-back/Security-Assessment-Center-SAC/releases/download/v0.4.0/SHA256SUMS"
+    }
+   ]
+  },
+  "Data-Recovery-and-Digital-Forensics-Center-DFC": {
+   "version": "v0.4.0",
+   "date": "2026-12-24T17:03:42Z",
+   "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/tag/v0.4.0",
+   "files": [
+    {
+     "name": "dfc-loupe-v0.4.0.tar.gz",
+     "size": 1703154,
+     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.4.0/dfc-loupe-v0.4.0.tar.gz"
+    },
+    {
+     "name": "dfc-loupe-v0.4.0.tar.gz.sha256",
+     "size": 90,
+     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.4.0/dfc-loupe-v0.4.0.tar.gz.sha256"
+    },
+    {
+     "name": "HackNyang-DFC-0.4.0-windows-x64-engine-sources.zip",
+     "size": 272261355,
+     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.4.0/HackNyang-DFC-0.4.0-windows-x64-engine-sources.zip"
+    },
+    {
+     "name": "HackNyang-DFC-0.4.0-windows-x64.zip",
+     "size": 110155369,
+     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.4.0/HackNyang-DFC-0.4.0-windows-x64.zip"
+    },
+    {
+     "name": "SHA256SUMS-v0.4.0.txt",
+     "size": 17062,
+     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.4.0/SHA256SUMS-v0.4.0.txt"
+    },
+    {
+     "name": "SHA256SUMS.txt",
+     "size": 219,
+     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.4.0/SHA256SUMS.txt"
+    }
+   ]
+  },
+  "Mobile-Forensics-Center": {
+   "version": "v0.2.1",
+   "date": "2026-12-24T17:21:36Z",
+   "url": "https://github.com/hacknyang-back/Mobile-Forensics-Center/releases/tag/v0.2.1",
+   "files": [
+    {
+     "name": "hacknyang-0.2.1.cdx.json",
+     "size": 54276,
+     "url": "https://github.com/hacknyang-back/Mobile-Forensics-Center/releases/download/v0.2.1/hacknyang-0.2.1.cdx.json"
+    },
+    {
+     "name": "hacknyang-0.2.1.tar.gz",
+     "size": 10192158,
+     "url": "https://github.com/hacknyang-back/Mobile-Forensics-Center/releases/download/v0.2.1/hacknyang-0.2.1.tar.gz"
+    },
+    {
+     "name": "HackNyang-MFC-Setup-0.2.1-x64.exe",
+     "size": 19929368,
+     "url": "https://github.com/hacknyang-back/Mobile-Forensics-Center/releases/download/v0.2.1/HackNyang-MFC-Setup-0.2.1-x64.exe"
+    },
+    {
+     "name": "SHA256SUMS",
+     "size": 280,
+     "url": "https://github.com/hacknyang-back/Mobile-Forensics-Center/releases/download/v0.2.1/SHA256SUMS"
+    }
+   ]
+  },
+  "File-Recovery-Center-FRC": null,
+  "IT-Operations-Center-ITOC": {
+   "version": "v1.1.1",
+   "date": "2026-12-24T00:43:23Z",
+   "url": "https://github.com/hacknyang-back/IT-Operations-Center-ITOC/releases/tag/v1.1.1",
+   "files": [
+    {
+     "name": "itoc-1.1.1-source.tar.gz",
+     "size": 5972467,
+     "url": "https://github.com/hacknyang-back/IT-Operations-Center-ITOC/releases/download/v1.1.1/itoc-1.1.1-source.tar.gz"
+    },
+    {
+     "name": "SHA256SUMS",
+     "size": 91,
+     "url": "https://github.com/hacknyang-back/IT-Operations-Center-ITOC/releases/download/v1.1.1/SHA256SUMS"
+    }
+   ]
+  },
+  "Terminal-Access-Center-TAC": {
+   "version": "v1.3.0",
+   "date": "2026-12-24T03:35:04Z",
+   "url": "https://github.com/hacknyang-back/Terminal-Access-Center-TAC/releases/tag/v1.3.0",
+   "files": [
+    {
+     "name": "HackNyang.TAC_1.3.0_x64-setup.exe",
+     "size": 5203980,
+     "url": "https://github.com/hacknyang-back/Terminal-Access-Center-TAC/releases/download/v1.3.0/HackNyang.TAC_1.3.0_x64-setup.exe"
+    },
+    {
+     "name": "tac.exe",
+     "size": 17938432,
+     "url": "https://github.com/hacknyang-back/Terminal-Access-Center-TAC/releases/download/v1.3.0/tac.exe"
+    }
+   ]
+  },
+  "Password-Vault-Center-PVC": null,
+  "SCC": {
+   "version": "v0.1.0",
+   "date": "2026-12-23T05:32:22Z",
+   "url": "https://github.com/hacknyang-back/SCC/releases/tag/v0.1.0",
+   "files": [
+    {
+     "name": "HackNyang.SCC-0.1.0-win-x64.zip",
+     "size": 58577105,
+     "url": "https://github.com/hacknyang-back/SCC/releases/download/v0.1.0/HackNyang.SCC-0.1.0-win-x64.zip"
+    },
+    {
+     "name": "SHA256SUMS.txt",
+     "size": 184,
+     "url": "https://github.com/hacknyang-back/SCC/releases/download/v0.1.0/SHA256SUMS.txt"
+    }
+   ]
+  },
+  "Workflow-Center": {
+   "version": "v0.7.0",
+   "date": "2026-12-24T06:29:43Z",
+   "url": "https://github.com/hacknyang-back/Workflow-Center/releases/tag/v0.7.0",
+   "files": [
+    {
+     "name": "HackNyang-WFC-Setup.exe",
+     "size": 1892092,
+     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.7.0/HackNyang-WFC-Setup.exe"
+    },
+    {
+     "name": "HackNyang-WFC.exe",
+     "size": 5000704,
+     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.7.0/HackNyang-WFC.exe"
+    },
+    {
+     "name": "HackNyang-WFC.html",
+     "size": 1128071,
+     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.7.0/HackNyang-WFC.html"
+    },
+    {
+     "name": "SHA256SUMS",
+     "size": 259,
+     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.7.0/SHA256SUMS"
+    }
+   ]
+  },
+  "Shared-Foundation-HSF": {
+   "version": "v1.3.0",
+   "date": "2026-12-24T02:07:12Z",
+   "url": "https://github.com/hacknyang-back/Shared-Foundation-HSF/releases/tag/v1.3.0",
+   "files": [
+    {
+     "name": "hacknyang-shared-foundation-1.3.0.tar.gz",
+     "size": 5508146,
+     "url": "https://github.com/hacknyang-back/Shared-Foundation-HSF/releases/download/v1.3.0/hacknyang-shared-foundation-1.3.0.tar.gz"
+    },
+    {
+     "name": "hacknyang-shared-foundation-1.3.0.tar.gz.sha256",
+     "size": 107,
+     "url": "https://github.com/hacknyang-back/Shared-Foundation-HSF/releases/download/v1.3.0/hacknyang-shared-foundation-1.3.0.tar.gz.sha256"
+    }
+   ]
+  }
+ }
+}

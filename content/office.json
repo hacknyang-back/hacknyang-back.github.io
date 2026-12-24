@@ -1,0 +1,17 @@
+{
+  "_": "첫 화면의 예시 이야기. 실제 실행 기록이 아니다. ask: 새로 온 일, doing: 냥이가 하는 일, again: 돌려받았을 때, page: 다 하고 네오의 위키에 적는 쪽(wiki.json의 id)",
+  "jobs": [
+    { "cat": "scout", "ask": "우리 실습 서버를 점검해 주세요", "doing": "허락받은 곳만 점검 중", "again": "범위 다시 확인 중", "page": "scope" },
+    { "cat": "atlas", "ask": "프린터가 안 돼요", "doing": "요청 접수하는 중", "again": "빠진 내용 채우는 중", "page": "saved" },
+    { "cat": "sentinel", "ask": "로그인 실패가 자꾸 떠요", "doing": "로그 모아 보는 중", "again": "근거 더 찾는 중", "page": "approve" },
+    { "cat": "prompt", "ask": "웹 서버 설정을 바꾸고 싶어요", "doing": "바뀔 줄 먼저 보여 주는 중", "again": "설정 다시 확인하는 중", "page": "preview" },
+    { "cat": "aegis", "ask": "이 규칙이 정말 막는지 궁금해요", "doing": "패킷 보내 확인하는 중", "again": "규칙 순서 고치는 중", "page": "rollback" },
+    { "cat": "snap", "ask": "강의 화면에 표시하고 싶어요", "doing": "화면 멈추고 표시 중", "again": "가릴 곳 가리는 중", "page": "cover" },
+    { "cat": "dock", "ask": "컨테이너끼리 연결이 안 돼요", "doing": "연결 길 그려 보는 중", "again": "연결 다시 확인하는 중", "page": "fact" },
+    { "cat": "access", "ask": "서버로 파일을 옮겨 주세요", "doing": "파일 옮기는 중", "again": "서버 열쇠 확인하는 중", "page": "hostkey" },
+    { "cat": "vault", "ask": "부모님도 쓰기 쉽게 해 주세요", "doing": "금고 다듬는 중", "again": "글자 더 키우는 중", "page": "paper" },
+    { "cat": "cube", "ask": "요청이 어느 Pod로 가나요?", "doing": "요청 따라가는 중", "again": "길 다시 따라가는 중", "page": "sample" },
+    { "cat": "loupe", "ask": "지운 파일을 찾아 주세요", "doing": "복사본에서 찾는 중", "again": "원본과 견주는 중", "page": "original" },
+    { "cat": "rescue", "ask": "지운 사진도 되찾게 해 주세요", "doing": "복구 엔진 시험 중", "again": "내용 맞는지 보는 중", "page": "content" }
+  ]
+}
