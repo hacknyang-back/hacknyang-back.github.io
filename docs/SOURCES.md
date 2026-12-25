@@ -36,7 +36,7 @@ v1.1.0의 넓은 사무실(`base-2400.webp`, `base-3952.webp`)은 위의 사무�
 | [Multi-Agent-Orchestrator-MAO](https://github.com/hacknyang-back/Multi-Agent-Orchestrator-MAO) | `f99c32e` (2026-12-25) |
 | [Password-Vault-Center-PVC](https://github.com/hacknyang-back/Password-Vault-Center-PVC) | `99ea7e5` (2026-12-25) |
 | [SCC](https://github.com/hacknyang-back/SCC) | `cc080a0` (2026-12-25) |
-| [Security-Assessment-Center-SAC](https://github.com/hacknyang-back/Security-Assessment-Center-SAC) | `231768c` (2026-12-24) |
+| [Security-Assessment-Center-SAC](https://github.com/hacknyang-back/Security-Assessment-Center-SAC) | `aadda21` (2026-12-26) |
 | [Security-Operations-Center-SOC](https://github.com/hacknyang-back/Security-Operations-Center-SOC) | `45feb77` (2026-12-25) |
 | [Shared-Foundation-HSF](https://github.com/hacknyang-back/Shared-Foundation-HSF) | `750bc0d` (2026-12-24) |
 | [Terminal-Access-Center-TAC](https://github.com/hacknyang-back/Terminal-Access-Center-TAC) | `9f99f5b` (2026-12-25) |

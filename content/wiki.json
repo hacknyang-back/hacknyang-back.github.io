@@ -21,7 +21,7 @@
       "body": "구성도는 그럴듯해 보이기 쉽습니다. 도커에서 읽은 사실, 설정에 적힌 내용, 직접 확인한 연결, 설명용 그림을 서로 다른 표시로 그립니다." },
     { "id": "safe", "short": "보장은 아니다", "title": "‘흔적 없음’은 보장이 아니다", "cat": "trace", "at": [0.3, 0.68], "links": ["unknown", "proof"], "src": "docs/security/vulnerabilities.md",
       "body": "알려진 흔적이 없다는 말과 안전하다는 말은 다릅니다. 검사가 중간에 실패했는데도 ‘경고 0건’으로 보인 적이 있어, 검사하지 못한 것은 못 했다고 표시하도록 고쳤습니다." },
-    { "id": "content", "short": "내용까지 확인", "title": "이름이 아니라 내용이 맞아야 한다", "cat": "rescue", "at": [0.88, -0.4], "links": ["original", "proof"], "src": "README.md#검증-기록",
+    { "id": "content", "short": "내용까지 확인", "title": "이름이 아니라 내용이 맞아야 한다", "cat": "rescue", "at": [0.88, -0.4], "links": ["original", "proof"], "src": "README.md#시험-결과",
       "body": "복구 프로그램이 원래 이름 그대로 돌려준 파일도 속은 다른 내용일 수 있습니다. 시험에서 덮어써진 파일 47개가 모두 그랬습니다. 그래서 내용이 맞는지까지 봅니다." },
     { "id": "hostkey", "short": "열쇠가 바뀌면", "title": "서버 열쇠가 바뀌면 멈춘다", "cat": "access", "at": [0.78, 0.5], "links": ["proof", "cover"], "src": "docs/SECURITY_LESSONS.md",
       "body": "늘 접속하던 서버의 열쇠가 갑자기 달라졌다면 다른 서버가 끼어든 것일 수 있습니다. 그냥 넘어가지 않고 접속을 막은 뒤 사람에게 알립니다." },
