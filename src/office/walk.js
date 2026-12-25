@@ -1,41 +1,22 @@
 // 걷는 냥이의 길과 그림, 네오의 빛. MAO v0.3.0의 office-walk.js에서 가져와 이 사이트에 쓰는 것만 남겼다.
 import { WALK } from "./walk-parts.js";
 const TAU = Math.PI * 2;
-/** 걷는 빠르기(초당 점), 네오 앞에서 구슬을 받는 시간, 다녀오는 시간의 한도(초), 캣타워에서 뛰는 높이 */
+/** 걷는 빠르기(초당 점), 네오 앞에서 구슬을 받는 시간, 일로 다녀오는 시간의 한도(초), 캣타워에서 뛰는 높이 */
 export const PACE = 240, GIFT = .8, MOST = 6, LEAP = 90;
+/** 서재의 책장으로 가는 길(깔개 앞을 돌아간다)과 책장 앞의 두 자리 */
+const AISLE = [[2160, 1070], [2205, 1124], [2330, 1163], [2475, 1152], [2584, 1088]], SHELF = [[2560, 950], [2678, 1018]];
 
-/** 제자리에서 갈 곳까지의 길: 점의 목록. to는 "neo", turn은 먼저 온 냥이의 수 */
-export function wayTo(id, to, turn = 0) {
-  const at = (n) => WALK.node[n], line = WALK.spot[to], end = at(line[Math.min(turn, line.length - 1)]);
-  return [WALK.home[id], ...WALK.way[id].map(at), end];
-}
 const gap = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-/** 점 p가 선분 ab 위에 있는가(3점까지는 같은 자리로 본다) */
-function onLeg(a, b, p) {
-  const d = gap(a, b), u = d ? Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / (d * d))) : 0;
-  return gap([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], p) < 3;
-}
 export const length = (way) => way.reduce((s, p, i) => i ? s + gap(way[i - 1], p) : 0, 0);
-/** wayTo와 같은 길. 서는 곳을 지나쳤다가 되돌아오게 되면(neo2) 지나는 길에 선다 */
-export function trail(id, to, turn = 0) {
-  const way = wayTo(id, to, turn), end = way.at(-1), i = way.findIndex((p, j) => j && onLeg(way[j - 1], p, end));
-  return [...way.slice(0, i), end];
+/** 제자리에서 갈 곳까지의 길: 점의 목록. to는 "neo"(일) 또는 "shelf"(책 보기), spot은 책장 앞의 자리 번호 */
+export function trail(id, to, spot = 0) {
+  const at = (n) => WALK.node[n];
+  return [WALK.home[id], ...WALK.way[id].map(at), ...to === "neo" ? [at("neo")] : [...AISLE, SHELF[spot]]];
 }
-/** 제자리에서 시작하는 두 길이 갈라지는 곳: 거기까지의 거리. 이보다 가까이 있으면 두 길의 자리가 같다 */
-export function fork(a, b) {
-  let s = 0, far = 0;
-  for (let i = 1; i < a.length; i++) {
-    for (const p of b) if (onLeg(a[i - 1], a[i], p)) far = Math.max(far, s + gap(a[i - 1], p));
-    s += gap(a[i - 1], a[i]);
-    if (b.some((p, j) => j && onLeg(b[j - 1], p, a[i]))) far = Math.max(far, s);
-  }
-  return Math.min(far, s);
-}
-/** 네오에게 다녀오기: 빠르기와 걸리는 시간. 먼 냥이는 한도에 맞춰 빨리 걷는다 */
-export function errand(id) {
-  const d = 2 * length(trail(id, "neo")), v = Math.max(PACE, d / (MOST - GIFT));
-  return { v, secs: d / v + GIFT };
-}
+/** 빠르기. 일로 갈 때 먼 냥이는 한도에 맞춰 서두르고, 책을 보러 갈 때는 천천히 걷는다 */
+export const speed = (id, to) => to === "neo" ? Math.max(PACE, 2 * length(trail(id, to)) / (MOST - GIFT)) : id === "aegis" ? 280 : 200;
+/** 두 냥이의 발이 이만큼 가까우면 몸이 겹친다(1보다 작으면 겹침) */
+export const close = (a, b) => Math.hypot((a.x - b.x) / 100, (a.y - b.y) / 55);
 /** 길에서 s만큼 간 자리와 가는 쪽. 되돌아올 때는 길을 뒤집어 넘긴다 */
 export function along(way, s) {
   for (let i = 1; i < way.length; i++) {

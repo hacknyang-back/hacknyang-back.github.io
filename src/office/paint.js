@@ -3,7 +3,7 @@
 // 금색 = 아르콘의 지시, 하늘색 = 네오의 지식. 다른 냥이끼리는 선을 긋지 않는다.
 import { CATS } from "./cast.js";
 import { PARTS } from "./parts.js";
-import { GIFT, LEAP, PACE, along, drawCat, drawGlow, drawOrb, errand, floorAt, length, makeGlow, trail } from "./walk.js";
+import { GIFT, LEAP, PACE, along, close, drawCat, drawGlow, drawOrb, floorAt, length, makeGlow, speed, trail } from "./walk.js";
 import { WALK } from "./walk-parts.js";
 
 export const [W, H] = PARTS.size;
@@ -13,8 +13,8 @@ const SKY = "#59b7ff", GOLD = "#f2b01e";
 const TIP = [1714, 409], BOARD = [1545, 470];  // 지휘봉 끝, 진행판으로 가는 길목
 const NET = { x: 2446, y: 658, rx: 146, ry: 90 };  // 네오의 머리 위에 뜨는 지식 그물
 const BRASS = ["#f0b01c", "#d9921a", "#f6c945"], TONE = ["yellow", "blue", "pink", "violet"], SLOTS = 6;
-const HEAD = { scout: [1898, 628], atlas: [1992, 1092], neo: [2406, 753], archon: [1570, 372], snap: [1506, 1012] };  // 말풍선이 설 곳
-const TAG = { dock: [2030, 668], archon: [1612, 640], neo: [2407, 1012], access: [1252, 846] };  // 이름표를 옮길 냥이
+const HEAD = { scout: [1898, 628], atlas: [1992, 1092], neo: [2406, 753], archon: [1570, 372], snap: [1506, 1012], access: [1264, 665], prism: [2815, 1135], flow: [2896, 924] };  // 말풍선이 설 곳
+const TAG = { dock: [2030, 668], archon: [1612, 640], neo: [2407, 1012], access: [1252, 846], prism: [2783, 1306], flow: [2902, 1098] };  // 이름표를 옮길 냥이
 const REACH = 1.5;  // 지시가 냥이에게 닿기까지(초)
 const FILL = { stuck: "#ffd5cf", pass: "#d3f3d9" };
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ease = (v) => v * v * (3 - 2 * v), mix = (a, b, v) => a + (b - a) * v;
@@ -57,7 +57,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
   const g = canvas.getContext("2d"), box = PARTS.box;
   let img = null, atlas = null, steps = null, glow = null, k = 1, dpr = 1, clock = 0, on = true, still = false, held = null, raf = 0, last = 0, acc = 0, seen = true, shine = 0;
   const cats = Object.fromEntries(CAST.map((o) => [o.id, { st: "rest", label: "", at: LONG_AGO, flash: null }]));
-  const walks = Object.fromEntries(CAST.filter((o) => o.c.walks).map((o) => [o.id, { id: o.id, way: trail(o.id, "neo"), s: 0, at: "home", to: "home", turn: 0, v: PACE, far: 0, back: false, side: 1, due: null, orb: false, got: 0, until: 0, then: null }]));
+  const walks = Object.fromEntries(CAST.filter((o) => o.c.walks).map((o) => [o.id, { id: o.id, way: trail(o.id, "neo"), s: 0, at: "home", to: "home", goal: "neo", spot: 0, stay: 0, stuck: 0, v: PACE, far: 0, back: false, side: 1, due: null, orb: false, got: 0, until: 0, then: null }]));
   const notes = new Map(), hops = {}, timers = [];
   const net = new Map(known.map((n) => [n, LONG_AGO]));  // 그물에 보이는 점과 보이기 시작한 때
   let streams = [], papers = [], orbs = [], bursts = [];
@@ -66,29 +66,57 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
   const wait = (secs) => new Promise((then) => timers.push({ at: clock + secs, then }));
 
   // ── 걷기 ── 자리는 '제자리에서 시작하는 길(way) 위의 거리(s)' 하나로만 나타낸다
+  const others = (w) => Object.values(walks).filter((x) => x.id !== w.id && x.at !== "home");
+  const here = (w) => along(w.way, w.s);
+  /** t초 뒤의 자리. 네오에게 간 냥이는 구슬을 받고 돌아오고, 책장에 간 냥이는 서 있다. 제자리에 앉으면 null */
+  function later(w, t) {
+    const far = length(w.way);
+    let { s } = w;
+    if (w.at === "shelf" || held?.id === w.id) return here(w);
+    if (w.at === "neo") t -= Math.max(0, w.until - clock);
+    else if (!w.at && w.to !== "home") { t -= (far - s) / w.v; if (t <= 0) return along(w.way, far + w.v * t); s = far; t = w.goal === "shelf" ? 0 : t - GIFT; }
+    if (t <= 0) return along(w.way, s);
+    s -= w.v * t;
+    return s > 0 ? along(w.way, s) : null;
+  }
+  /** 이대로 나서면 걷거나 서 있는 다른 냥이와 끝까지 겹치지 않는가. room은 둘 사이에 둘 거리 */
+  function clear(w, room) {
+    return others(w).every((x) => {
+      for (let t = 0; t < 16; t += .05) { const p = later(w, t), q = later(x, t); if (!p || !q) return true; if (close(p, q) < room) return false; }
+      return true;
+    });
+  }
+  const leave = (w, plan, room = 1) => clear({ ...w, ...plan, at: null }, room) && Object.assign(w, plan, { at: null });
+  const receive = (w) => Object.assign(w, { at: "neo", got: clock, until: clock + GIFT, due: null });
+  const NEAR = .7;  // 이보다 가까우면 멈춘다. 나설 때 두는 거리(.75)보다 짧아야 계획대로 가던 냥이가 괜히 서지 않는다
   function stride(w, dt) {
     if (held?.id === w.id && w.at !== "home") return;  // 가리키는 동안에는 멈춰서 이쪽을 본다
-    if (w.due !== null && clock >= w.due) {
-      const taken = Object.values(walks).some((x) => x !== w && x.to === "neo" && x.turn === 0);
-      w.turn = taken ? 1 : 0;
-      Object.assign(w, { due: null, to: "neo", at: null, way: trail(w.id, "neo", w.turn), v: errand(w.id).v });
-    }
-    if (w.at === "neo" && clock >= w.until) Object.assign(w, { orb: true, to: "home", at: null });
+    if (w.at === "home" && w.due !== null && leave(w, { to: "neo", goal: "neo", way: trail(w.id, "neo"), v: speed(w.id, "neo") })) w.due = null;
+    if (w.at === "shelf" && w.due !== null) receive(w);
+    if (w.at === "neo" && clock >= w.until && leave(w, { to: "home" }, .75)) w.orb = true;
+    if (w.at === "shelf" && clock >= w.until && !Object.values(walks).some((x) => x.due !== null)) leave(w, { to: "home" });  // 일하러 갈 냥이를 먼저 보낸다
     if (w.at) return;
-    const go = w.v * dt, end = w.to === "neo" ? length(w.way) : 0;
-    w.far += go; w.back = end < w.s;
-    w.s = w.back ? Math.max(end, w.s - go) : Math.min(end, w.s + go);
+    const go = w.v * dt, end = w.to === "home" ? 0 : length(w.way), s = end < w.s ? Math.max(end, w.s - go) : Math.min(end, w.s + go);
+    const now = here(w), next = along(w.way, s), jams = others(w).filter((x) => { const q = here(x); return close(next, q) < NEAR && close(next, q) < close(now, q); });
+    w.stuck = jams.length ? w.stuck + dt : 0;
+    if (jams.length && w.stuck < 3) {  // 누가 가리켜서 멈춘 냥이를 만났다. 마주 오던 길이면 책을 보러 나서던 쪽이 제자리로 돌아가고, 아니면 조금 기다린다
+      const meets = jams.some((x) => !x.at && [...Array(30).keys()].some((i) => { const q = later(x, i * .1); return q && close(now, q) < .5; }));
+      if (meets && w.to === "shelf" && w.due === null) w.to = "home";
+      return;
+    }
+    w.far += go; w.back = end < w.s; w.s = s;
     if (w.s === end) {
       w.at = w.to;
-      if (w.at === "neo") Object.assign(w, { got: clock, until: clock + GIFT });
-      else { bursts.push({ at: clock, x: BY[w.id].foot[0], y: BY[w.id].r[1] + 60 }); w.orb = false; w.then?.(); w.then = null; }
+      if (w.at === "neo") receive(w);
+      else if (w.at === "shelf") w.until = clock + w.stay;
+      else if (w.orb) { bursts.push({ at: clock, x: BY[w.id].foot[0], y: BY[w.id].r[1] + 60 }); w.orb = false; w.then?.(); w.then = null; }
     }
     w.side += ((facing(w).left ? -1 : 1) - w.side) * Math.min(1, dt * 9);
   }
   function facing(w) {
     const p = along(w.way, w.s);
     if (held?.id === w.id) return { ...p, left: false, up: false };
-    if (w.at) return { ...p, left: false, up: false };
+    if (w.at) return { ...p, left: false, up: w.at === "shelf" };  // 책장 앞에서는 책을 본다
     return w.back ? { ...p, left: !p.left, up: !p.up } : p;
   }
   /** 자리를 비운 냥이면 그 냥이의 걸음, 앉아 있으면 null */
@@ -147,7 +175,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
     let up = 1 + (sleepy ? .017 : .011) * (.5 - .5 * Math.cos(c / (sleepy ? 4.6 : 3.4) * TAU)), lean = 0, wag = Math.sin(c * 1.5) * 3.5;
     if (now.st === "work") { up += (c % 2.6 < 1.9 ? Math.abs(Math.sin(c * 7.5)) : 0) * .012; wag = Math.sin(c * 3.2) * 6; }
     if (now.st === "stuck") { lean = c % 1.8 < .8 ? Math.sin(c * 26) * 1.3 : 0; wag = Math.sin(c * 9) * 5; }
-    if (o.id === "access") { lean = Math.sin(c * 2.6) * 1.1; wag = Math.sin(c * 5) * 7; }
+    if (o.id === "access") wag = Math.sin(c * 5) * 7;
     if (o.id === "atlas") lean += Math.sin(c * 2.4) * .8;
     if (hops[o.id] !== undefined) up += hop(clock - hops[o.id]) * .075;
     if (still) { up = 1; lean = 0; wag = 0; }
@@ -348,7 +376,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
     }
   }
   /** 먼 것부터 */
-  const depth = (o) => { const w = away(o); return w ? along(w.way, w.s).y : o.c.walks && o.id !== "aegis" ? WALK.home[o.id][1] : o.r[3]; };
+  const depth = (o) => { const w = away(o); return w ? here(w).y : o.c.walks && o.id !== "aegis" ? WALK.home[o.id][1] : o.r[3]; };
   function draw() {
     if (!img) return;
     streams = streams.filter((x) => clock - x.at < 4);
@@ -395,6 +423,8 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
 
   return {
     get moving() { return Boolean(live()); },
+    get clock() { return clock; },
+    walkers: Object.keys(walks),
     async start() {
       const at = (f) => new URL(f, base).href, [a, w] = await Promise.all([load(at("cats.webp")), load(at("walk.webp")), picture.decode()]);
       await document.fonts?.load(`27px Jua`, "냥이").catch(() => {});
@@ -418,6 +448,14 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
       if (w) return new Promise((then) => { w.due = clock; w.then = then; });
       await fly(WALK.neo.book, home(o), 1.7);
       bursts.push({ at: clock, x: home(o)[0], y: home(o)[1] + 20 });
+    },
+    /** 책장에 다녀오는 데 걸리는 시간(초). 길을 비켜 주느라 기다리는 시간까지 더한다 */
+    outing: (id, stay) => 2 * length(trail(id, "shelf")) / speed(id, "shelf") + stay + 6,
+    /** 일이 없는 냥이가 책을 보러 나선다. 둘이 나가 있거나, 자리가 없거나, 가는 길에 누구와 겹치면 나서지 않고 false */
+    browse(id, stay) {
+      const w = walks[id], out = others(w), spot = [0, 1].find((n) => !out.some((x) => x.goal === "shelf" && x.to !== "home" && x.spot === n));
+      if (w.at !== "home" || out.length > 2 || spot === undefined || Object.values(walks).some((x) => x.due !== null)) return false;
+      return Boolean(leave(w, { to: "shelf", goal: "shelf", way: trail(id, "shelf", spot), v: speed(id, "shelf"), spot, stay }));
     },
     /** 결과를 아르콘에게 보여 준다. 통과하면 발도장이 찍히고, 아니면 돌아온다 */
     show(id, ok) { papers.push({ a: BY[id].head, b: BY.archon.head, at: clock, d: 1.6, ok: ok || undefined }); return wait(1.6); },
