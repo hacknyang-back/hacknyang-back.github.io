@@ -1,21 +1,24 @@
 // 냥이의 자리표. part는 바탕 그림에서의 조각 이름(parts.js)이다.
-// 새 그림으로 바꾸려면 그림 파일을 src/office/에 넣고 그 냥이에 skin만 적는다. 다른 코드는 고치지 않는다.
-//   skin: { src: "neo.webp", foot: [1767, 1000], tall: 250 }   발끝이 설 곳(2336×1752 그림의 점)과 키
+//   core: 이름표의 색이 다른 두 코어 냥이. walks: 네오에게 걸어서 다녀온다. nap: 맡은 제품이 없는 낮잠 냥이라 이름표도 링크도 없다
 export const CATS = {
   archon: { part: "archon", core: true },
   neo: { part: "neo", core: true },
   prompt: { part: "prompt", walks: true },
   dock: { part: "dock", walks: true },
   cube: { part: "cube", walks: true },
-  scout: { part: "scout", walks: true },
+  maestro: { part: "maestro" },
   aegis: { part: "aegis", walks: true },
+  scout: { part: "scout", walks: true },
+  sentinel: { part: "sentinel" },
+  prism: { part: "prism" },
   loupe: { part: "loupe", walks: true },
+  trace: { part: "trace" },
   rescue: { part: "scarf" },
-  sentinel: { part: "white" },
+  noah: { part: "noah" },
+  atlas: { part: "atlas" },
+  access: { part: "access" },
   vault: { part: "gold" },
   snap: { part: "camera" },
-  atlas: { part: "phone" },
-  access: { part: "wave" },
-  maestro: { part: "towerL", nap: true },
-  trace: { part: "rug", nap: true },
+  flow: { part: "flow" },
+  sleeper: { part: "towerL", nap: true },
 };

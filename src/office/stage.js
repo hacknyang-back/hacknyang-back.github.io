@@ -35,7 +35,7 @@ function place() {
   tip.classList.toggle("below", below);
   if (narrow()) {  // 휴대폰: 냥이를 가리지 않는 쪽에 가로로 길게 놓는다
     const low = at.top - box.top + (r[1] + r[3]) / 2 * u > stage.clientHeight / 2;
-    tip.style.left = ""; tip.style.top = low ? "6px" : `${stage.clientHeight - tip.offsetHeight - 6}px`;
+    tip.style.left = `${stage.scrollLeft + 10}px`; tip.style.top = low ? "6px" : `${stage.clientHeight - tip.offsetHeight - 6}px`;
     return;
   }
   tip.style.left = `${Math.min(Math.max(x, half), stage.clientWidth - half)}px`;
@@ -78,7 +78,7 @@ function look() {
   const wide = world.clientWidth - stage.clientWidth, high = world.clientHeight - stage.clientHeight;
   if (!narrow() || !paint.moving) { world.style.transform = ""; return; }
   const { r } = paint.where(focus), u = world.clientWidth / W;
-  const x = Math.min(wide, Math.max(0, (r[0] + r[2]) / 2 * u - stage.clientWidth / 2)), y = Math.min(high, Math.max(world.clientHeight * .085, (r[1] + r[3]) / 2 * u - stage.clientHeight / 2 - 34));
+  const x = Math.min(wide, Math.max(0, (r[0] + r[2]) / 2 * u - stage.clientWidth / 2)), y = Math.min(high, Math.max(world.clientHeight * .05, (r[1] + r[3]) / 2 * u - stage.clientHeight / 2 - 26));
   world.style.transform = `translate(${-x}px, ${-y}px)`;
 }
 addEventListener("resize", look);
@@ -89,7 +89,7 @@ function label(on) { button.setAttribute("aria-pressed", String(!on)); $("span",
 button.addEventListener("click", () => {
   const on = button.classList.contains("off");
   label(on);
-  if (on) { stage.classList.remove("calm"); paint.play(true); begin(); } else paint.play(false);
+  if (on) { stage.classList.remove("calm"); stage.scrollLeft = 0; paint.play(true); begin(); } else paint.play(false);
   look();
 });
 let begun = false;
@@ -120,6 +120,6 @@ read("unknown");
 
 paint.start().then(() => {
   document.documentElement.classList.add("alive");
-  if (still.matches) { stage.classList.add("calm"); label(false); paint.quiet(true); } else { label(true); begin(); }
+  if (still.matches) { stage.classList.add("calm"); stage.scrollLeft = (world.clientWidth - stage.clientWidth) * .37; label(false); paint.quiet(true); } else { label(true); begin(); }
   look();
 }).catch(() => { button.hidden = true; });  // 움직임을 못 읽어도 그림과 링크는 그대로 쓸 수 있다

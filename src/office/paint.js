@@ -6,14 +6,15 @@ import { PARTS } from "./parts.js";
 import { GIFT, LEAP, PACE, along, drawCat, drawGlow, drawOrb, errand, floorAt, length, makeGlow, trail } from "./walk.js";
 import { WALK } from "./walk-parts.js";
 
-export const W = 2336, H = 1752;
+export const [W, H] = PARTS.size;
+const [VX, VY, VW, VH] = PARTS.view;  // 캔버스가 덮는 곳. 그림 전체가 아니라 건물 둘레만이다
 const FPS = 24, INK = "#3b2519", TAU = Math.PI * 2, LONG_AGO = -99;
 const SKY = "#59b7ff", GOLD = "#f2b01e";
-const TIP = [1074, 409], BOARD = [905, 470];  // 지휘봉 끝, 진행판으로 가는 길목
-const NET = { x: 1806, y: 722, rx: 146, ry: 90 };  // 네오의 머리 위에 뜨는 지식 그물
+const TIP = [1714, 409], BOARD = [1545, 470];  // 지휘봉 끝, 진행판으로 가는 길목
+const NET = { x: 2446, y: 658, rx: 146, ry: 90 };  // 네오의 머리 위에 뜨는 지식 그물
 const BRASS = ["#f0b01c", "#d9921a", "#f6c945"], TONE = ["yellow", "blue", "pink", "violet"], SLOTS = 6;
-const HEAD = { scout: [1258, 628], phone: [1358, 1094], neo: [1802, 820], archon: [930, 372], camera: [866, 1012] };  // 말풍선이 설 곳
-const TAG = { dock: [1390, 668], archon: [972, 640], neo: [1767, 1008] };  // 이름표를 옮길 냥이
+const HEAD = { scout: [1898, 628], atlas: [1992, 1092], neo: [2406, 753], archon: [1570, 372], snap: [1506, 1012] };  // 말풍선이 설 곳
+const TAG = { dock: [2030, 668], archon: [1612, 640], neo: [2407, 1012], access: [1252, 846] };  // 이름표를 옮길 냥이
 const REACH = 1.5;  // 지시가 냥이에게 닿기까지(초)
 const FILL = { stuck: "#ffd5cf", pass: "#d3f3d9" };
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ease = (v) => v * v * (3 - 2 * v), mix = (a, b, v) => a + (b - a) * v;
@@ -34,15 +35,16 @@ function outline(a) {
 }
 /** 냥이마다 그림에서의 자리: 몸, 꼬리, 팔의 테두리와 축, 눈, 말풍선 자리 */
 const CAST = Object.entries(CATS).map(([id, c], i) => {
-  const q = PARTS.path[c.part], r = bounds(q.body);
-  const o = { id, c, i, box: PARTS.box[c.part], body: outline(q.body), r, foot: [(r[0] + r[2]) / 2, r[3] - 3], head: HEAD[c.part] ?? [(r[0] + r[2]) / 2, r[1] - 2], beat: i * 1.7 % 5,
+  const q = PARTS.path[c.part], r = bounds(q.body), pin = PARTS.root[c.part];
+  const o = { id, c, i, box: PARTS.box[c.part], body: outline(q.body), r, foot: [(r[0] + r[2]) / 2, r[3] - 3], head: HEAD[id] ?? [(r[0] + r[2]) / 2, r[1] - 2], beat: i * 1.7 % 5,
     eyes: [PARTS.box[`${c.part}.eye0`], PARTS.box[`${c.part}.eye1`]].filter(Boolean) };
   if (q.tail) {
     const t = bounds(q.tail), low = [];
     for (let j = 0; j < q.tail.length; j += 2) if (q.tail[j + 1] > t[3] - (t[3] - t[1]) * .16) low.push([q.tail[j], q.tail[j + 1]]);
-    Object.assign(o, { tail: outline(q.tail), tr: t, tp: low.reduce((s, p) => [s[0] + p[0] / low.length, s[1] + p[1] / low.length], [0, 0]) });
+    Object.assign(o, { tail: outline(q.tail), tr: t, tp: pin ?? low.reduce((s, p) => [s[0] + p[0] / low.length, s[1] + p[1] / low.length], [0, 0]) });
   }
-  if (q.arm) Object.assign(o, { arm: outline(q.arm), ar: bounds(q.arm), ap: [1015, 486] });
+  if (q.arm) Object.assign(o, { arm: outline(q.arm), ar: bounds(q.arm), ap: [1655, 486] });
+  if (`${c.part}.body` in PARTS.sprite) o.sprite = { body: PARTS.sprite[`${c.part}.body`], tail: PARTS.sprite[`${c.part}.tail`] };  // 새로 앉은 냥이는 투명 그림이 따로 있다
   return o;
 });
 const BY = Object.fromEntries(CAST.map((o) => [o.id, o]));
@@ -111,12 +113,17 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
   const copy = (q, [x, y, w, h]) => { const f = img.naturalWidth / W; q.drawImage(img, x * f, y * f, w * f, h * f, x, y, w, h); };
   const square = (b) => [b[0], b[1], b[0] + b[2], b[1] + b[3]];
   const empty = (q, [x, y, w, h, ax, ay]) => q.drawImage(steps, ax, ay, w, h, x, y, w, h);
+  const piece = (q, [x, y, w, h, ax, ay]) => q.drawImage(atlas, ax, ay, w, h, x, y, w, h);
   function build() {
     for (const o of CAST) {
       const b = o.box, [plate, p] = cut(square(b), 0), made = { plate };  // 뒤에 메운 바탕: 냥이 테두리 안쪽만
       for (const a of [o.body, o.tail, o.arm]) if (a) { p.fill(a); p.lineWidth = 3.4; p.lineJoin = "round"; p.stroke(a); }
-      p.globalCompositeOperation = "source-in"; p.drawImage(atlas, b[4], b[5], b[2], b[3], b[0], b[1], b[2], b[3]);
-      for (const [name, r] of [["body", o.r], ["tail", o.tr], ["arm", o.ar]]) if (o[name]) { const [one, q] = cut(r, 3); q.save(); q.clip(o[name]); copy(q, b); q.restore(); made[name] = one; }
+      p.globalCompositeOperation = "source-in"; piece(p, b);
+      for (const [name, r] of [["body", o.r], ["tail", o.tr], ["arm", o.ar]]) if (o[name]) {
+        const from = o.sprite?.[name], [one, q] = cut(from ? square(from) : r, 3);
+        if (from) piece(q, from); else { q.save(); q.clip(o[name]); copy(q, b); q.restore(); }
+        made[name] = one;
+      }
       made.eyes = o.eyes.map((e) => { const [one, q] = cut(square(e), 0); copy(q, e); return one; });
       cuts.set(o.id, made);
     }
@@ -124,13 +131,14 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
       const [one, q] = cut(f.r, 2), r = [one.x, one.y, one.w, one.h];
       q.clip(f.path); copy(q, r);
       for (const e of Object.values(WALK.seat)) if (e[0] < r[0] + r[2] && e[0] + e[2] > r[0] && e[1] < r[1] + r[3] && e[1] + e[3] > r[1]) empty(q, e);
+      for (const o of CAST) if (o.sprite && !(o.box[0] > f.r[2] || o.box[0] + o.box[2] < f.r[0] || o.box[1] > f.r[3] || o.box[1] + o.box[3] < f.r[1])) put(cuts.get(o.id).plate, q);  // 가구에 겹쳐 찍힌 새 냥이를 지운다
       f.cut = one;
     }
     for (const [id, e] of Object.entries(WALK.seat)) { const [one, q] = cut(square(e), 0); empty(q, e); seats.set(id, one); }
     glow ??= makeGlow();
     const [one, q] = cut([-34, -34, 34, 34], 0); drawOrb(q, 0, 0, 0, SKY); ball = one;
   }
-  const put = (one) => { g.imageSmoothingQuality = "low"; g.drawImage(one.c, one.x, one.y, one.w, one.h); g.imageSmoothingQuality = "medium"; };
+  const put = (one, q = g) => { q.imageSmoothingQuality = "low"; q.drawImage(one.c, one.x, one.y, one.w, one.h); q.imageSmoothingQuality = "medium"; };
 
   // ── 냥이 ──
   const hop = (dt) => dt > 0 && dt < 1.1 ? Math.abs(Math.sin(dt / 1.1 * TAU)) * (1 - dt / 1.1) : 0;
@@ -139,21 +147,14 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
     let up = 1 + (sleepy ? .017 : .011) * (.5 - .5 * Math.cos(c / (sleepy ? 4.6 : 3.4) * TAU)), lean = 0, wag = Math.sin(c * 1.5) * 3.5;
     if (now.st === "work") { up += (c % 2.6 < 1.9 ? Math.abs(Math.sin(c * 7.5)) : 0) * .012; wag = Math.sin(c * 3.2) * 6; }
     if (now.st === "stuck") { lean = c % 1.8 < .8 ? Math.sin(c * 26) * 1.3 : 0; wag = Math.sin(c * 9) * 5; }
-    if (o.id === "access") { lean = Math.sin(c * 3.4) * 2.2; wag = Math.sin(c * 5) * 8; }
+    if (o.id === "access") { lean = Math.sin(c * 2.6) * 1.1; wag = Math.sin(c * 5) * 7; }
     if (o.id === "atlas") lean += Math.sin(c * 2.4) * .8;
     if (hops[o.id] !== undefined) up += hop(clock - hops[o.id]) * .075;
     if (still) { up = 1; lean = 0; wag = 0; }
-    put(made.plate);
     if (o.id === "neo") { drawGlow(g, glow, clock, .55 + .45 * shine); }
-    const foot = o.skin ? o.c.skin.foot : o.foot;
-    if (made.tail && !o.skin) { g.save(); g.translate(...o.tp); g.rotate(wag * Math.PI / 180); g.translate(-o.tp[0], -o.tp[1]); put(made.tail); g.restore(); }
+    const { foot } = o;
+    if (made.tail) { g.save(); g.translate(...o.tp); g.rotate(wag * Math.PI / 180); g.translate(-o.tp[0], -o.tp[1]); put(made.tail); g.restore(); }
     g.save(); g.translate(...foot); g.rotate(lean * Math.PI / 180); g.scale(1 - (up - 1) * .35, up);
-    if (o.skin) {  // 새로 받은 그림: 발끝을 맞춰 통째로 세운다
-      const h = o.c.skin.tall, w = h * o.skin.naturalWidth / o.skin.naturalHeight;
-      if (held === o) { g.shadowColor = "#ffc93c"; g.shadowBlur = 22 * k; }
-      g.drawImage(o.skin, -w / 2, -h, w, h); g.restore();
-      return;
-    }
     g.translate(-foot[0], -foot[1]);
     if (held === o) { g.strokeStyle = o.id === "neo" ? "#bfe6ff" : "#ffc93c"; g.lineWidth = 13; g.lineJoin = "round"; g.stroke(o.body); }
     put(made.body);
@@ -252,7 +253,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
   // ── 아르콘의 지시(금색) ── 일을 맡은 냥이에게만 간다
   function way([hx, hy]) {
     const x = hx, y = hy + 12, dx = x - TIP[0], dy = y - TIP[1], far = Math.hypot(dx, dy);
-    const a = dx > 0 ? [TIP[0] + dx * .22 + 40, TIP[1] - 60 + dy * .1] : dy < 60 ? [1010, 190] : [1270, 640], b = dx > 0 ? [x - dx * .12, y - 90 - far * .16] : dy < 60 ? [720, 170] : [x + 150, y - 190];
+    const a = dx > 0 ? [TIP[0] + dx * .22 + 40, TIP[1] - 60 + dy * .1] : dy < 60 ? [1650, 190] : [1910, 640], b = dx > 0 ? [x - dx * .12, y - 90 - far * .16] : dy < 60 ? [1360, 170] : [x + 150, y - 190];
     return (u) => { const v = 1 - u, q = v * v * v, r = 3 * v * v * u, t = 3 * v * u * u, w = u * u * u; return [q * TIP[0] + r * a[0] + t * b[0] + w * x, q * TIP[1] + r * a[1] + t * b[1] + w * y]; };
   }
   function tune(x, y, i, z, a = 1, r = 0) {
@@ -285,7 +286,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
   }
 
   // ── 진행판, 서류, 말풍선 ──
-  const cell = (col, slot) => { const x = [1080, 1142.5, 1206, 1270.5][col] + (slot & 1 ? 28.5 : 2); return [x, 290.3 + (x - 1082) * .5494 + 4 + (slot >> 1) * 25.5]; };
+  const cell = (col, slot) => { const x = [1720, 1782.5, 1846, 1910.5][col] + (slot & 1 ? 28.5 : 2); return [x, 290.3 + (x - 1722) * .5494 + 4 + (slot >> 1) * 25.5]; };
   function board() {
     for (const n of [...notes.values()].sort((a, b) => a.at - b.at)) {
       const t = clock - n.at, u = still ? 1 : ease(clamp(t / .9)), a = cell(n.from, n.slot), b = cell(n.col, n.slot), x = mix(a[0], b[0], u), y = mix(a[1], b[1], u) - Math.sin(u * Math.PI) * 26 * (n.from !== n.col);
@@ -321,7 +322,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
     const fs = Math.max(27, 14 * dpr / k);
     g.font = `${fs}px ${FONT}`;
     const w = g.measureText(text).width + fs * 1.25 + (o.dot ? fs * .7 : 0), h = fs * 1.72, tip = fs * .5, r = h / 2;
-    x = clamp(x, w / 2 + 8, W - w / 2 - 8);
+    x = clamp(x, VX + w / 2 + 8, VX + VW - w / 2 - 8);
     const x0 = x - w / 2, y0 = y - tip - h, pop = still ? 1 : 1 + .16 * Math.sin(clamp(o.pop / .35) * Math.PI);
     g.save(); g.translate(x, y); g.scale(pop, pop); g.translate(-x, -y); g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x0 + w, y0, x0 + w, y0 + h, r); g.arcTo(x0 + w, y0 + h, x0, y0 + h, r);
     g.lineTo(x + tip * .8, y0 + h); g.lineTo(x, y); g.lineTo(x - tip * .5, y0 + h); g.arcTo(x0, y0 + h, x0, y0, r); g.arcTo(x0, y0, x0 + w, y0, r); g.closePath();
@@ -332,6 +333,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
   }
   function talk() {
     for (const o of CAST) {  // 이름표
+      if (!names[o.id]) continue;
       const fs = Math.max(23, 12.5 * dpr / k), r = away(o) && rect(o), [x, y] = r ? [(r[0] + r[2]) / 2, r[3] + fs * .35] : TAG[o.id] ?? [o.foot[0], o.foot[1] + fs * .35], h = fs * 1.45;
       g.font = `${fs}px ${FONT}`;
       const w = g.measureText(names[o.id]).width + fs;
@@ -346,17 +348,18 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
     }
   }
   /** 먼 것부터 */
-  const depth = (o) => { const w = away(o); return w ? along(w.way, w.s).y : o.skin ? o.c.skin.foot[1] : o.c.walks && o.id !== "aegis" ? WALK.home[o.id][1] : o.r[3]; };
+  const depth = (o) => { const w = away(o); return w ? along(w.way, w.s).y : o.c.walks && o.id !== "aegis" ? WALK.home[o.id][1] : o.r[3]; };
   function draw() {
     if (!img) return;
     streams = streams.filter((x) => clock - x.at < 4);
     papers = papers.filter((p) => clock - p.at < p.d + 1.6);
     orbs = orbs.filter((f) => clock - f.at < f.d);
     bursts = bursts.filter((b) => clock - b.at < .8);
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingQuality = "medium";
-    board(); web();
-    for (const o of CAST) if (away(o)) put(seats.get(o.id));
-    if (held?.id === "neo") for (const o of CAST) if (o.id !== "neo") beam(o, .8);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); g.setTransform(k, 0, 0, k, -VX * k, -VY * k); g.imageSmoothingQuality = "medium";
+    board();
+    for (const o of CAST) put(away(o) ? seats.get(o.id) : cuts.get(o.id).plate);  // 빈자리부터 모두 깔고, 그 위에 냥이를 먼 순서로 그린다
+    web();
+    if (held?.id === "neo") for (const o of CAST) if (o.id !== "neo" && names[o.id]) beam(o, .8);
     for (const [o] of CAST.map((o) => [o, depth(o)]).sort((a, b) => a[1] - b[1])) { const w = away(o); if (w) walker(o, w); else cat(o); }
     if (held && held.id !== "neo") beam(held);
     gifts(); sheets(); orders(); talk(); onFrame?.();
@@ -381,9 +384,9 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
   const wake = () => { if (live() && !raf) { last = 0; raf = requestAnimationFrame(tick); } };
   function size() {
     dpr = Math.min(2, devicePixelRatio || 1);
-    const w = Math.min(W, Math.round(canvas.clientWidth * dpr));
+    const w = Math.min(VW, Math.round(canvas.clientWidth * dpr));
     if (!w || !img || canvas.width === w) return;
-    canvas.width = w; canvas.height = Math.round(w * H / W); k = w / W; dpr = w / canvas.clientWidth;
+    canvas.width = w; canvas.height = Math.round(w * VH / VW); k = w / VW; dpr = w / canvas.clientWidth;
     build(); draw();
   }
   const load = async (url) => { const i = new Image(); i.src = url; await i.decode(); return i; };
@@ -393,9 +396,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
   return {
     get moving() { return Boolean(live()); },
     async start() {
-      const at = (f) => new URL(f, base).href, worn = CAST.filter((o) => o.c.skin);
-      const [a, w, ...skins] = await Promise.all([load(at("cats.webp")), load(at("walk.webp")), ...worn.map((o) => load(at(o.c.skin.src))), picture.decode()]);
-      worn.forEach((o, i) => { o.skin = skins[i]; });
+      const at = (f) => new URL(f, base).href, [a, w] = await Promise.all([load(at("cats.webp")), load(at("walk.webp")), picture.decode()]);
       await document.fonts?.load(`27px Jua`, "냥이").catch(() => {});
       [img, atlas, steps] = [picture, a, w];
       new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(canvas);

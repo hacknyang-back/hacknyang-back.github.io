@@ -11,6 +11,8 @@ from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 
+import pictures
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "src", ROOT / "_site"
 OWNER, HOME = "hacknyang-back", "https://hacknyang-back.github.io"
@@ -35,7 +37,7 @@ def table(name):
 
 
 PARTS = table("parts.js")
-CAST = dict(re.findall(r'^\s*(\w+): \{ part: "(\w+)"', (SRC / "office/cast.js").read_text("utf-8"), re.M))
+CAST = {i: part for i, part in re.findall(r'^\s*(\w+): \{ part: "(\w+)"', (SRC / "office/cast.js").read_text("utf-8"), re.M) if i in ID}  # 맡은 제품이 있는 냥이만
 
 
 # ── 작은 도구 ──
@@ -75,24 +77,27 @@ def release(c):
     return RELEASES["repos"].get(c.get("repo") or "")
 
 
-def state(c):
-    if c["status"] == "private":
-        return "비공개로 만드는 중"
-    if c["status"] == "soon":
-        return '<span class="soon">준비 중</span>'
-    r = release(c)
-    return f"{e(r['version'])}, {day(r['date'])}" if r else ""
+def rgb(hex_):
+    return [int(hex_[i : i + 2], 16) for i in (1, 3, 5)]
 
 
-def light(hex_, by=0.45):
-    """남색 바탕 위의 글자색: 제품 색을 밝힌다."""
-    v = [int(hex_[i : i + 2], 16) for i in (1, 3, 5)]
-    return "#" + "".join(f"{round(x + (255 - x) * by):02x}" for x in v)
+def shine(v):
+    """눈에 느껴지는 밝기(WCAG)"""
+    r, g, b = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in (n / 255 for n in v)]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
-def ink_on(hex_):
-    r, g, b = [(int(hex_[i : i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)]
-    return "#0b1a33" if 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 else "#ffffff"
+def pale(hex_, by):
+    """흰색을 섞어 옅게: 제품 페이지 윗부분의 바탕"""
+    return "#" + "".join(f"{round(x + (255 - x) * by):02x}" for x in rgb(hex_))
+
+
+def deep(hex_, on, want=5.0):
+    """바탕 on 위에서 글자로 읽힐 때까지 제품 색을 어둡게 한다. 노랑도 연두도 냥이의 색으로 읽히게."""
+    v, back = rgb(hex_), shine(rgb(on))
+    while (back + 0.05) / (shine(v) + 0.05) < want:
+        v = [x * 0.97 for x in v]
+    return "#" + "".join(f"{round(x):02x}" for x in v)
 
 
 # ── 틀 ──
@@ -146,16 +151,37 @@ def bottom():
 
 
 # ── 첫 화면 ──
-def card(root, c, small=False):
-    face = f"img/face/{c['id']}.webp"
-    names = f'<span class="names"><h3>{e(c["name"])}</h3><span class="code">{c["code"]} {e(c["product"])}</span></span>'
-    if small:
-        return f'<li><a class="card c-{c["id"]}" href="{root}{c["code"].lower()}/"><span class="face">{img(root, face)}{names}</span></a></li>'
+def round_face(root, c, alt="", lazy=True):
+    return f'<span class="ring">{img(root, f"img/face/{c['id']}.webp", alt, lazy)}</span>'
+
+
+def card(c):
+    """동그란 얼굴 아래로 이름, 제품, 설명, 특징. 무슨 제품인지가 먼저 읽히고 특징은 맨 아래에 작게 둔다."""
     words = "|".join(c["keywords"] + [c["product"], c["tag"]] + [w for w in c["english"].split() if len(w) > 3 and w != "Center"])
-    return f"""<li><a class="card c-{c["id"]}" href="{root}{c["code"].lower()}/" data-find="{e(words)}" data-name="{e(c["name"])}" data-code="{c["code"]}" data-product="{e(c["product"])}" data-line="{e(c["line"])}" data-face="{root}{face}">
-<span class="face">{img(root, face)}{names}</span>
+    badge = {"soon": "준비 중", "private": "비공개"}.get(c["status"])
+    return f"""<li><a class="card c-{c["id"]}" href="{c["code"].lower()}/" data-find="{e(words)}" data-name="{e(c["name"])}" data-code="{c["code"]}" data-product="{e(c["product"])}" data-line="{e(c["line"])}" data-face="img/face/{c["id"]}.webp">
+{round_face("", c)}<h3>{e(c["name"])}</h3>
+<span class="product">{c["code"]} {e(c["product"])}</span>
 <span class="text">{e(c["line"])}</span>
-<span class="state">{state(c)}</span></a></li>"""
+<span class="trait">{e(c["trait"])}</span>{f'<span class="badge">{badge}</span>' if badge else ""}</a></li>"""
+
+
+def mate(root, c):
+    return f'<li><a class="mate c-{c["id"]}" href="{root}{c["code"].lower()}/">{round_face(root, c)}<span><b>{e(c["name"])}</b><span class="product">{c["code"]} {e(c["product"])}</span></span></a></li>'
+
+
+def making():
+    """우리는 이렇게 만듭니다: 그림 두 장과 한두 줄"""
+    who = {i: (i, ID[i]["color"]) for i in ("aegis", "prism", "scout", "noah", "snap")}
+    ring = [who[i] for i in ("aegis", "prism", "scout", "noah")]
+    link = {c["id"]: repo(c) for c in OTHERS}
+    return f"""<section class="making" id="making"><div class="wrap"><h2>우리는 이렇게 만듭니다</h2>
+<figure>{pictures.ring_wide(ring)}{pictures.ring_tall(ring)}
+<figcaption>HKC는 배운 것을 모아 두는 지식 센터이고 공개하지 않습니다. HSF는 제품들이 함께 쓰는 화면 디자인입니다. <a href="{link["hsf"]}">HSF 보기</a></figcaption></figure>
+<h3>기록 세 가지가 없으면 <span>새 버전이 나가지 못합니다</span></h3>
+<figure>{pictures.gate_wide(who["snap"])}{pictures.gate_tall(who["snap"])}
+<figcaption>서두르면 빼먹기 쉬워서, 올리는 순간에 발행 문이 확인합니다. 누구나 자기 저장소에 달 수 있습니다. <a href="{link["kit"]}">발행 문 세트 보기</a></figcaption></figure>
+</div></section>"""
 
 
 def wiki():
@@ -185,13 +211,12 @@ def wiki():
 
 def home():
     spots = "".join(f'<a class="spot s-{i}" href="{ID[i]["code"].lower()}/" data-cat="{i}" data-name="{e(ID[i]["name"])}" data-product="{e(ID[i]["product"])}" data-line="{e(ID[i]["line"])}" data-face="img/face/{i}.webp"><span class="sr">{e(ID[i]["name"])}, {e(ID[i]["product"])}</span></a>' for i in CAST)
-    rooms = "".join(f"""<section class="room r-{r["id"]}"><h2>{e(r["name"])}</h2><p>{e(r["about"])}</p><ul>{"".join(card("", c) for c in CATS if c["room"] == r["id"])}</ul></section>""" for r in DATA["rooms"])
-    also = "".join(f"""<li><a class="c-{c["id"]}" href="{repo(c)}" data-find="{e("|".join(c["keywords"]))}" data-name="{e(c["name"])}" data-code="{c["code"]}" data-product="{e(c["english"])}" data-line="{e(c["line"])}" data-face="img/paw.png"><b>{e(c["name"])} {c["code"]}</b><br>{e(c["line"])}<br><small>{state(c)}</small></a></li>""" for c in OTHERS)
+    rooms = "".join(f"""<section class="room{" wide" if r["id"] == "hall" else ""}"><header><h2>{e(r["name"])}</h2><p>{e(r["about"])}</p></header><ul>{"".join(card(c) for c in CATS if c["room"] == r["id"])}</ul></section>""" for r in DATA["rooms"])
     body = f"""<a class="skip" href="#cats">냥이 카드로 바로 가기</a>
 <div class="hero">
 {top("")}
 <main class="floor">
-<div class="say"><h1>{e(SITE["heading"])}</h1><p><span class="more-lead">{e(SITE["lead"][0])} </span>{e(SITE["lead"][1])}</p></div>
+<div class="say"><h1>{e(SITE["heading"])}</h1><p>{e(SITE["lead"])}</p></div>
 <div class="find" id="find" role="search">
 <div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
 <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="무엇을 하고 싶나요?" aria-label="냥이 찾기" aria-controls="found"><button type="button" id="clear" hidden>지우기</button></div>
@@ -199,20 +224,19 @@ def home():
 <div class="found" id="found" hidden></div><p class="sr" id="count" role="status"></p>
 </div>
 <div class="stage" id="stage"><div class="world" id="world">
-<picture><source media="(min-width: 1100px) and (min-resolution: 1.5dppx)" srcset="office/base-2336.webp"><img id="picture" src="office/base-1400.webp" width="2336" height="1752" fetchpriority="high" alt="고양이 열여섯 마리가 일하는 사무실. 가운데 위에서 아르콘이 지휘봉을 들고, 오른쪽 서재에서 네오가 빛나는 책을 읽는다"></picture>
+<picture><source media="(min-width: 1100px) and (min-resolution: 1.5dppx), (min-width: 2100px)" srcset="office/base-3952.webp"><img id="picture" src="office/base-2400.webp" width="3952" height="1752" fetchpriority="high" alt="고양이들이 함께 일하는 넓은 사무실. 가운데 위에서 아르콘이 지휘봉을 들고, 오른쪽 서재에서 별 모자를 쓴 네오가 커다란 책 위에 앉아 있다"></picture>
 <canvas id="moving" aria-hidden="true"></canvas>{spots}</div>
 <div class="tip" id="tip" role="status" hidden><b></b><i></i><p></p><small>한 번 더 누르면 열려요</small></div></div>
-<div class="now"><p class="example"><span>예시로 움직이는 화면</span><button type="button" class="pause" id="pause"><span>멈추기</span></button></p>
-<p class="line" id="line">아르콘이 일을 나누고, 네오가 지식을 건네요</p>
-<p class="hint"><span>아르콘의 지시</span><span class="know">네오의 지식</span></p></div>
+<div class="now"><p class="line" id="line">아르콘이 일을 나누고, 네오가 지식을 건네요</p>
+<p class="hint"><span>예시로 움직이는 화면</span><span class="order">아르콘의 지시</span><span class="know">네오의 지식</span></p>
+<button type="button" class="pause" id="pause"><span>멈추기</span></button></div>
 </main></div>
-<div class="plan" id="cats"><div class="wrap">{rooms}
-<section class="also"><h2>냥이는 없지만 함께 만든 것</h2><p>{len(OTHERS)}가지는 맡은 고양이가 없습니다. 이름을 누르면 GitHub 저장소로 갑니다.</p><ul>{also}</ul></section>
-<p class="asof">버전과 날짜는 {day(RELEASES["checked"])}에 확인한 공개 릴리스 기준입니다.</p></div></div>
+<div class="plan" id="cats"><div class="wrap">{rooms}</div></div>
+{making()}
 <dialog id="board" aria-labelledby="board-t"><div>
 <header><div><h2 id="board-t">아르콘의 지휘판</h2><p class="lead">지금 누가 무슨 일을 하는지 보여 주는 예시입니다. 실제 작업 기록이 아닙니다.</p></div><button type="button" data-close>닫기</button></header>
 <ul id="jobs"></ul><p id="nojobs">아직 맡은 일이 없어요. 화면이 움직이기 시작하면 여기에 나타나요.</p>
-<template id="job"><li><img src="img/paw.png" alt="" width="62" height="52"><div><b></b><q></q></div><span></span></li></template>
+<template id="job"><li><img src="img/paw.png" alt="" width="58" height="58"><div><b></b><q></q></div><span></span></li></template>
 <p class="dlinks"><a class="btn plain" href="mao/">아르콘이 맡은 프로그램 보기</a></p>
 </div></dialog>
 {wiki()}
@@ -229,10 +253,9 @@ def product(c):
         if r:  # 나중에 '바로 받기'(Windows)와 '설치 가이드'(Linux)를 더할 자리: 지금은 GitHub의 릴리스로만 보낸다
             buttons += f'<a class="btn main" href="{e(r["url"])}">GitHub에서 받기</a>'
         buttons += f'<a class="btn{"" if r else " main"}" href="{repo(c)}">GitHub에서 보기</a>'
-    version = {"private": "비공개로 만드는 중이라 소개만 합니다"}.get(c["status"]) or (f"최신 버전 {e(r['version'])}, {day(r['date'])}에 나왔습니다" if r else "아직 나온 버전이 없습니다")
-    if c["status"] == "early":
-        version += ". 초기 버전입니다"
-    seat = img(root, f"img/seat/{c['id']}.webp", f"사무실에서 본 {c['name']}의 자리", lazy=False, cls="seat") if c["id"] in CAST else ""
+    note = {"private": "비공개로 만드는 중이라 소개만 합니다", "soon": '<span class="chip">준비 중</span> 아직 받을 수 있는 버전이 없습니다'}.get(c["status"])
+    note = note or f"최신 버전 {e(r['version'])}{', 초기 버전입니다' if c['status'] == 'early' else ''}"
+    seat = img(root, f"img/seat/{c['id']}.webp", f"사무실에서 본 {c['name']}의 자리", lazy=False, cls="seat")
     shots = ""
     for i, s in enumerate(c.get("shots", []), 1):
         path = f"img/shot/{lower}-{i}.webp"
@@ -241,7 +264,7 @@ def product(c):
     done, nxt = ("".join(f"<li>{e(x)}</li>" for x in c.get(k, [])) for k in ("done", "next"))
     parts = [
         f'<p class="who">{e(c["who"])}</p>',
-        f'<section><h2>{"만들고 있는 일" if c["status"] == "soon" else "하는 일"}</h2><ul class="tasks">{"".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in c["tasks"])}</ul></section>',
+        f'<section><h2>{"만들려는 일" if c["id"] == "noah" else "만들고 있는 일" if c["status"] == "soon" else "하는 일"}</h2><ul class="tasks">{"".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in c["tasks"])}</ul></section>',
         f'<section class="notes"><h2>알아 두세요</h2><ul>{"".join(f"<li>{e(n)}</li>" for n in c["notes"])}</ul></section>',
         f'<section><h2>화면</h2><ul class="shots">{shots}</ul></section>' if shots else "",
         f'<section><h2>쓰는 모습</h2><video controls preload="none" src="{root}{e(c["video"])}"></video></section>' if c.get("video") else "",
@@ -250,23 +273,23 @@ def product(c):
     ]
     side = ""
     if c.get("env"):
-        side += f'<section><h2>필요한 환경</h2><dl>{"".join(f"<dt>{e(a)}</dt><dd>{e(b)}</dd>" for a, b in c["env"])}</dl></section>'
+        side += f'<section><h2>{"지금 상태" if c["id"] == "noah" else "필요한 환경"}</h2><dl>{"".join(f"<dt>{e(a)}</dt><dd>{e(b)}</dd>" for a, b in c["env"])}</dl></section>'
     if c["status"] == "private":
         side += "<section><h2>받는 방법</h2><p>공개하지 않은 제품이라 받을 수 없습니다.</p></section>"
     elif not r:
-        side += f"<section><h2>받는 방법</h2><p>아직 받을 수 있는 버전이 없습니다. 나오면 여기에서 바로 받을 수 있게 하겠습니다.</p></section>"
+        side += f"<section><h2>받는 방법</h2><p>아직 받을 수 있는 버전이 없습니다. 나오면 이 자리에서 알려 드리겠습니다.</p></section>"
     else:
         how = f'<p><a href="{repo(c, "README.md#" + c["install"])}">설치하는 순서 보기</a></p>' if c.get("install") else ""
         side += f'<section><h2>받는 방법</h2><p>GitHub의 릴리스 페이지에서 받습니다.</p><p><a href="{e(r["url"])}">{e(r["version"])} 받으러 가기</a></p>{how}</section>'
     room = next(x for x in DATA["rooms"] if x["id"] == c["room"])
-    mates = "".join(card(root, m, small=True) for m in CATS if m["room"] == c["room"] and m is not c)
+    mates = "".join(mate(root, m) for m in CATS if m["room"] == c["room"] and m is not c)
     body = f"""<a class="skip" href="#main">본문으로 바로 가기</a>
 {top(root)}
 <main id="main">
-<div class="head c-{c["id"]}"><div class="wrap">{img(root, f"img/face/{c['id']}.webp", f"{c['name']}의 얼굴", lazy=False, cls="cat")}
-<div><h1>{e(c["name"])}<small>{c["code"]} {e(c["product"])} <span lang="en">{e(c["english"])}</span></small></h1>
+<div class="head c-{c["id"]}"><div class="wrap">{round_face(root, c, f"{c['name']}의 얼굴", lazy=False)}
+<div><h1>{e(c["name"])}</h1><p class="product">{c["code"]} {e(c["product"])} <span lang="en">{e(c["english"])}</span></p>
 <p class="line">{e(c["line"])}</p>
-{f'<p class="go">{buttons}</p>' if buttons else ""}<p class="ver">{'<span class="chip">준비 중</span> ' if c["status"] == "soon" else ""}{version}</p></div>
+<p class="go">{buttons}<span class="ver">{note}</span></p></div>
 {seat}</div></div>
 <div class="wrap cols c-{c["id"]}"><div>{"".join(parts)}</div><aside aria-label="{e(c["name"])} 받기와 환경">{side}</aside></div>
 <section class="mates"><div class="wrap"><h2>{e(room["name"])}의 다른 냥이</h2><ul>{mates}</ul></div></section>
@@ -280,8 +303,7 @@ def about():
 
     def chip(code):
         c = BY[code]
-        cat = code in {x["code"] for x in CATS}
-        return f'<a href="{root + code.lower() + "/" if cat else repo(c)}">{img(root, f"img/face/{c['id']}.webp" if cat else "img/paw.png")}{e(c["name"])} {code}</a>'
+        return f'<a href="{root}{code.lower()}/">{img(root, f"img/face/{c["id"]}.webp")}{e(c["name"])} {code}</a>'
 
     parts = [
         f'<section class="wrap"><h2>세 가지 약속</h2><ul class="promise">{"".join(f"<li><h3>{e(t)}</h3><p>{e(p)}</p></li>" for t, p in a["promises"])}</ul></section>',
@@ -301,21 +323,27 @@ def about():
 
 
 def lost():
-    body = f"""{top("/")}<main class="lost">{img("/", "img/seat/trace.webp", "러그에서 낮잠 자는 트레이스", lazy=False)}<h1>이 자리에는 냥이가 없어요</h1><p>주소가 바뀌었거나 잘못 적혔습니다.</p><p><a class="btn" href="/">사무실로 돌아가기</a></p></main>{bottom()}"""
+    body = f"""{top("/")}<main class="lost">{img("/", "img/seat/trace.webp", "보라색 의자에 앉아 휴대폰을 들여다보는 트레이스", lazy=False)}<h1>이 자리에는 냥이가 없어요</h1><p>주소가 바뀌었거나 잘못 적혔습니다.</p><p><a class="btn" href="/">사무실로 돌아가기</a></p></main>{bottom()}"""
     return page("404.html", "찾을 수 없는 페이지 | HackNyang", body, root="/", cls="sheet", index=False)
 
 
 # ── 만든 CSS와 자료 ──
 def cats_css():
-    return "".join(f".c-{c['id']} {{ --c: {c['color']}; --c2: {light(c['color'])}; --on: {ink_on(c['color'])}; }}\n" for c in CATS + OTHERS) + ".c-prism.card .face, .head.c-prism { border-image: linear-gradient(90deg, #ff4d5e, #ffb020, #4cd07d, #4aa8ff, #8f5cff) 1; }\n"
+    out = "".join(f".c-{c['id']} {{ --c: {c['color']}; --deep: {deep(c['color'], pale(c['color'], 0.8))}; --pale: {pale(c['color'], 0.8)}; }}\n" for c in CATS)
+    return out + ".c-prism .ring { background: conic-gradient(#ff4d5e, #ffb020, #4cd07d, #4aa8ff, #8f5cff, #ff4d5e); }\n"
 
 
 def spots_css():
-    out = ""
+    (w, h), (vx, vy, vw, vh) = PARTS["size"], PARTS["view"]
+
+    def rule(name, x, y, dx, dy):
+        return f"{name} {{ left: {x / w:.3%}; top: {y / h:.3%}; width: {dx / w:.3%}; height: {dy / h:.3%}; }}\n"
+
+    out = rule("#moving", vx, vy, vw, vh)
     for cat, part in CAST.items():
         p = PARTS["path"][part]["body"]
         x0, x1, y0, y1 = min(p[::2]), max(p[::2]), min(p[1::2]), max(p[1::2])
-        out += f".s-{cat} {{ left: {x0 / 23.36:.2f}%; top: {y0 / 17.52:.2f}%; width: {(x1 - x0) / 23.36:.2f}%; height: {(y1 - y0) / 17.52:.2f}%; }}\n"
+        out += rule(f".s-{cat}", x0, y0, x1 - x0, y1 - y0)
     return out
 
 
@@ -331,7 +359,7 @@ def main():
     (OUT / "data").mkdir()
     shutil.copy(ROOT / "data/releases.json", OUT / "data/releases.json")
     files = {"index.html": home(), "about/index.html": about(), "404.html": lost(), "css/cats.css": cats_css(), "css/spots.css": spots_css(), "office/data.js": data_js(),
-             "css/noscript.css": ".find, .now, #moving { display: none; }\n", ".nojekyll": "", "robots.txt": f"User-agent: *\nAllow: /\nSitemap: {HOME}/sitemap.xml\n"}
+             "css/noscript.css": ".find, .now, #moving { display: none; }\n@media (max-width: 699px) { .stage { height: auto; aspect-ratio: 2750 / 1560; } .world { width: 143.7%; left: -23.6%; top: -7%; transform: none; } }\n", ".nojekyll": "", "robots.txt": f"User-agent: *\nAllow: /\nSitemap: {HOME}/sitemap.xml\n"}
     files |= {f"{c['code'].lower()}/index.html": product(c) for c in CATS}
     urls = "".join(f"<url><loc>{HOME}/{p}</loc></url>" for p in ["", "about/"] + [f"{c['code'].lower()}/" for c in CATS])
     files["sitemap.xml"] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
