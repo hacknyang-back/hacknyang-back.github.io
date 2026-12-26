@@ -24,7 +24,7 @@ const SEEN = 652;  // 휴대폰의 작은 사무실에서 보이는 왼쪽 끝
 const REACH = 1.5;  // 지시가 냥이에게 닿기까지(초)
 const FILL = { stuck: "#ffd5cf", pass: "#d3f3d9" };
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ease = (v) => v * v * (3 - 2 * v), mix = (a, b, v) => a + (b - a) * v;
-const FONT = "Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif";
+const FONT = getComputedStyle(document.documentElement).getPropertyValue("--round");  // 언어마다 다른 둥근 글꼴. site.css에 있다
 const NOTE = ["M-9,9 a7.5,5.6 -20 1 0 11,-1.5 L2,-12 C8,-10 12,-6 10,1 C9,-3 6,-5 5.4,-5.4 L5.4,8 a7.5,5.6 -20 0 1 -14.4,1 Z",
   "M-13,10 a6.4,4.8 -20 1 0 9.6,-1 L-3.4,-5 L9,-8 L9,4 a6.4,4.8 -20 1 0 3.6,3 L12.6,-15 L-7,-10.5 L-7,5.6 a6.4,4.8 -20 0 0 -6,4.4 Z"].map((d) => new Path2D(d));
 
@@ -452,7 +452,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
     walkers: Object.keys(walks),
     async start() {
       const at = (f) => new URL(f, base).href, [a, w, v] = await Promise.all([load(at("cats.webp")), load(at("walk.webp")), load(at("visit.webp")), picture.decode()]);
-      await document.fonts?.load(`27px Jua`, "냥이").catch(() => {});
+      await document.fonts?.load(`27px ${FONT}`, Object.values(names).join("")).catch(() => {});
       [img, atlas, steps] = [picture, a, [w, v]];
       new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(canvas);
       new ResizeObserver(size).observe(canvas);

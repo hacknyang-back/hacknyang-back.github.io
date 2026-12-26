@@ -2,7 +2,7 @@
 
     python tools/build.py
 
-글은 content/(영어는 content/en.json), 버전과 날짜는 data/releases.json, 그림과 코드는 src/에서 온다.
+글은 content/(다른 언어는 content/<언어>.json), 버전과 날짜는 data/releases.json, 그림과 코드는 src/에서 온다.
 """
 import json
 import re
@@ -26,22 +26,25 @@ def read(path):
 
 
 DATA, WIKI, OFFICE, SITE, RELEASES = read("content/cats.json"), read("content/wiki.json")["pages"], read("content/office.json")["jobs"], read("content/site.json"), read("data/releases.json")
-KOREAN, EN = (DATA, WIKI, OFFICE, SITE), read("content/en.json")
+KOREAN = (DATA, WIKI, OFFICE, SITE)
+TONGUES = {"ko": ("한국어", "ko_KR"), "en": ("English", "en_US"), "ja": ("日本語", "ja_JP"), "ru": ("Русский", "ru_RU"), "es": ("Español", "es_ES"), "id": ("Bahasa Indonesia", "id_ID")}  # 언어 단추에 나오는 차례
+TEXTS = {x: read(f"content/{x}.json") for x in TONGUES if x != "ko"}
+EN = TEXTS["en"]
 CATS = DATA["cats"]
 ID = {c["id"]: c for c in CATS}
 e = escape
 
 
-# ── 두 언어 ── 한국어로 다 만든 뒤 speak("en")으로 글을 바꿔 같은 틀로 영어를 만든다
-LANG, UP, USED, MISSING = "ko", "", set(), set()  # UP: 영어판은 en/ 안에 있어서 그림과 코드를 찾으려면 한 칸 올라간다
+# ── 여섯 언어 ── 한국어로 다 만든 뒤 speak("en")처럼 글을 바꿔 같은 틀로 다른 언어를 만든다
+LANG, UP, USED, MISSING = "ko", "", set(), set()  # UP: 다른 언어는 en/, ja/ 안에 있어서 그림과 코드를 찾으려면 한 칸 올라간다
 KEEP = {"id", "code", "color", "repo", "status", "room", "install", "roadmap", "src", "video", "cat", "page", "english"}
 
 
 def t(text):
-    """화면에 쓰는 글. 영어판에서는 content/en.json에서 짝을 찾는다."""
+    """화면에 쓰는 글. 다른 언어에서는 content/<언어>.json에서 짝을 찾는다."""
     if LANG == "ko" or not re.search("[가-힣ㄱ-ㅎ]", text):
         return text
-    pairs = EN["text"] | EN["later"]
+    pairs = TEXTS[LANG]["text"] | TEXTS[LANG]["later"]
     (USED if text in pairs else MISSING).add(text)
     return pairs.get(text, text)
 
@@ -54,18 +57,19 @@ def local(v, key=""):
     if isinstance(v, dict):
         out = {k: local(x, k) for k, x in v.items() if k not in ("name", "product", "tag", "keywords") or "trait" not in v}
         if "trait" in v:  # 냥이
-            out |= {"name": EN["names"][v["id"]], "product": v["english"], "tag": EN["tags"][v["id"]], "keywords": EN["keywords"][v["id"]]}
+            i, words = v["id"], TEXTS[LANG]
+            out |= {"name": words["names"][i], "product": words.get("products", {}).get(i, v["english"]), "tag": words.get("tags", {}).get(i, EN["names"][i]), "keywords": words["keywords"][i]}
         return out
     return [local(x) for x in v] if isinstance(v, list) else t(v) if isinstance(v, str) else v
 
 
 def speak(lang):
     global LANG, UP, DATA, WIKI, OFFICE, SITE, CATS, OTHERS, BY, ID
-    LANG, UP = lang, "../" if lang == "en" else ""
-    DATA, WIKI, OFFICE, SITE = map(local, KOREAN) if lang == "en" else KOREAN
+    LANG, UP = lang, "" if lang == "ko" else "../"
+    DATA, WIKI, OFFICE, SITE = KOREAN if lang == "ko" else map(local, KOREAN)
     CATS, OTHERS = DATA["cats"], DATA["others"]
     BY, ID = {c["code"]: c for c in CATS + OTHERS}, {c["id"]: c for c in CATS}
-    pictures.say, pictures.up = t, UP
+    pictures.say, pictures.up, pictures.latin = t, UP, 0.57 if LANG in ("ja", "ru", "es") else 0.5
 
 
 def table(name):
@@ -101,7 +105,14 @@ def img(root, path, alt="", lazy=True, cls=""):
 
 def day(iso):
     d = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(KST)
-    return f"{d:%B} {d.day}, {d.year}" if LANG == "en" else f"{d.year}년 {d.month}월 {d.day}일"
+    month = {"ru": "января февраля марта апреля мая июня июля августа сентября октября ноября декабря", "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre",
+             "id": "Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember"}.get(LANG, "January February March April May June July August September October November December").split()[d.month - 1]
+    return {"ko": f"{d.year}년 {d.month}월 {d.day}일", "en": f"{month} {d.day}, {d.year}", "ja": f"{d.year}年{d.month}月{d.day}日", "ru": f"{d.day} {month} {d.year} г.", "es": f"{d.day} de {month} de {d.year}", "id": f"{d.day} {month} {d.year}"}[LANG]
+
+
+def folder(lang):
+    """그 언어의 쪽이 들어 있는 폴더. 한국어는 맨 위에 있다."""
+    return "" if lang == "ko" else f"{lang}/"
 
 
 def repo(c, path=""):
@@ -139,11 +150,12 @@ def deep(hex_, on, want=5.0):
 
 # ── 틀 ──
 def page(path, title, body, *, root="", cls="", desc="", css=(), js=(), index=True, preload=""):
-    url, other = (f"{HOME}/{x}{path}" for x in (("en/", "") if LANG == "en" else ("", "en/")))
-    ko, en = sorted((url, other), key=lambda x: "/en/" in x)
+    url, fonts = f"{HOME}/{folder(LANG)}{path}", {"ja": ("body", "mark", "round", "round-ja"), "ru": ("body", "body-ru", "mark", "round"), "es": ("body", "mark", "round")}.get(LANG, ("body", "jua"))
+    others = "".join(f'<link rel="alternate" hreflang="{x}" href="{HOME}/{folder(x)}{path}">' for x in TONGUES) + f'<link rel="alternate" hreflang="x-default" href="{HOME}/en/{path}">'
+    early = "".join(f'<link rel="preload" href="{root}fonts/{x}.woff2" as="font" type="font/woff2" crossorigin>\n' for x in fonts)
     sheets = "".join(f'<link rel="stylesheet" href="{root}css/{c}">' for c in ("site.css", "cats.css", *css))
     scripts = "".join(f'<script type="module" src="{root}{j}"></script>' for j in js)
-    share = f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:locale" content="{"en_US" if LANG == "en" else "ko_KR"}"><meta property="og:url" content="{url}"><meta property="og:image" content="{HOME}/img/share.jpg"><meta name="twitter:card" content="summary_large_image">'
+    share = f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:locale" content="{TONGUES[LANG][1]}"><meta property="og:url" content="{url}"><meta property="og:image" content="{HOME}/img/share.jpg"><meta name="twitter:card" content="summary_large_image">'
     return f"""<!doctype html>
 <html lang="{LANG}">
 <head>
@@ -154,11 +166,9 @@ def page(path, title, body, *, root="", cls="", desc="", css=(), js=(), index=Tr
 <meta name="description" content="{e(desc)}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#e3efb0">
-{f'<link rel="canonical" href="{url}"><link rel="alternate" hreflang="ko" href="{ko}"><link rel="alternate" hreflang="en" href="{en}">{share}' if index else '<meta name="robots" content="noindex">'}
+{f'<link rel="canonical" href="{url}">{others}{share}' if index else '<meta name="robots" content="noindex">'}
 <link rel="icon" href="{root}img/paw.png" type="image/png">
-<link rel="preload" href="{root}fonts/body.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{root}fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
-{preload}{sheets}{scripts}
+{early}{preload}{sheets}{scripts}
 <noscript><link rel="stylesheet" href="{root}css/noscript.css"></noscript>
 </head>
 <body class="{cls}">
@@ -168,24 +178,37 @@ def page(path, title, body, *, root="", cls="", desc="", css=(), js=(), index=Tr
 """
 
 
+FIRST = ("ko", "en")  # 단추에 늘 보이는 언어. 나머지는 "다른 언어"를 누르면 나온다
+GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>'
+
+
+def remark(key):
+    """한국어에는 없는, 다른 언어에만 붙는 안내"""
+    return "다른 언어" if LANG == "ko" and key == "other" else TEXTS[LANG]["notes"][key]
+
+
+def tongues(root, path, which):
+    """같은 쪽의 다른 언어로 가는 링크. 언어 이름은 그 언어로 적는다."""
+    return "".join(f'<a href="{root + folder(x) + path or "./"}" lang="{x}" hreflang="{x}"{" aria-current=true" if x == LANG else ""}>{TONGUES[x][0]}</a>' for x in which)
+
+
 def top(root, base="", here="", path=""):
     """root는 그림과 코드가 있는 곳, base는 이 언어의 첫 화면, path는 언어를 바꿔도 그대로 볼 쪽"""
     def link(href, text, name):
         return f'<a href="{base}{href}"{" aria-current=page" if here == name else ""}>{t(text)}</a>'
 
-    def tongue(lang, name, to):
-        return f'<a href="{to or "./"}" lang="{lang}" hreflang="{lang}"{" aria-current=true" if lang == LANG else ""}>{name}</a>'
-
-    home = base or "./"
+    home, now = base or "./", " aria-current=true" if LANG not in FIRST else ""
     return f"""<header class="top">
 <a class="brand" href="{home}">{img(root, "img/paw.png", lazy=False)}HackNyang</a>
 <nav aria-label="{t("사이트")}">{link("#cats", "냥이 전체", "cats")}{link("about/", "소개", "about")}<a href="https://github.com/{OWNER}">GitHub</a></nav>
-<div class="lang" role="group" aria-label="언어 Language">{tongue("ko", "한국어", root + path)}{tongue("en", "English", f"{root}en/{path}")}</div>
+<div class="lang" role="group" aria-label="언어 Language">{tongues(root, path, FIRST)}<button type="button" popovertarget="tongues"{now}>{GLOBE}<span>{TONGUES[LANG][0] if now else remark("other")}</span></button></div>
+<div class="tongues" id="tongues" popover role="group" aria-label="{remark("other")}">{tongues(root, path, [x for x in TONGUES if x not in FIRST])}</div>
 </header>"""
 
 
-def bottom():
+def bottom(root, path=""):
     return f"""<footer class="foot"><div class="wrap">
+<p class="all">{tongues(root, path, TONGUES)}</p>
 <p>{t("이 사이트에는 쿠키도, 방문자를 세는 코드도 없습니다. 페이지를 보내 주는 GitHub는 접속 기록을 남길 수 있습니다.")}</p>
 <p>{t("버전과 날짜는 GitHub 릴리스에서 하루에 한 번 가져옵니다. {day} 기준입니다.").format(day=day(RELEASES["checked"]))}</p>
 <p><a href="https://github.com/{OWNER}/{OWNER}.github.io">{t("이 사이트를 만든 과정과 코드")}</a></p>
@@ -287,20 +310,20 @@ def home():
 <p class="dlinks"><a class="btn plain" href="mao/">{t("아르콘이 맡은 프로그램 보기")}</a></p>
 </div></dialog>
 {wiki()}
-{bottom()}"""
-    return page("", t("HackNyang, 서버와 보안을 맡은 고양이들"), body, root=UP, cls="home", desc=SITE["description"], css=("spots.css",), js=("js/find.js", "office/stage.js"),
+{bottom(UP)}"""
+    return page("", t("HackNyang, 서버와 보안을 맡은 고양이들"), body, root=UP, cls="home", desc=SITE["description"], css=("spots.css",), js=(f"js/words/{LANG}.js", "js/find.js", "office/stage.js"),
                 preload=f'<link rel="modulepreload" href="{UP}office/paint.js">')
 
 
 # ── 제품 ──
-def aside(text, tag="p"):
-    """영어판에만 덧붙이는 안내: 이어지는 문서나 화면이 한국어라는 것"""
-    return "" if LANG == "ko" else f'<p class="korean">{text}</p>' if tag == "p" else f' <span class="korean">({text})</span>'
+def aside(key, tag="p"):
+    """한국어가 아닌 쪽에만 덧붙이는 안내: 이어지는 문서나 화면이 어느 언어라는 것"""
+    return "" if LANG == "ko" or (key, LANG) == ("english", "en") else f'<p class="korean">{remark(key)}</p>' if tag == "p" else f' <span class="korean">({remark(key)})</span>'
 
 
 def product(c):
     root, r, lower = UP + "../", release(c), c["code"].lower()
-    buttons, english = "", EN["readme"].get(c["code"]) if LANG == "en" else None  # english: 영어 README에서 설치를 설명하는 자리
+    buttons, english = "", None if LANG == "ko" else EN["readme"].get(c["code"])  # english: 영어 README에서 설치를 설명하는 자리
     if c.get("repo"):
         if r:  # 나중에 '바로 받기'(Windows)와 '설치 가이드'(Linux)를 더할 자리: 지금은 GitHub의 릴리스로만 보낸다
             buttons += f'<a class="btn main" href="{e(r["url"])}">{t("GitHub에서 받기")}</a>'
@@ -318,21 +341,21 @@ def product(c):
         f'<p class="who">{e(c["who"])}</p>',
         f'<section><h2>{t("만들려는 일" if c["id"] == "noah" else "만들고 있는 일" if c["status"] == "soon" else "하는 일")}</h2><ul class="tasks">{"".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in c["tasks"])}</ul></section>',
         f'<section class="notes"><h2>{t("알아 두세요")}</h2><ul>{"".join(f"<li>{e(n)}</li>" for n in c["notes"])}</ul></section>',
-        f'<section><h2>{t("화면")}</h2>{aside("These pictures show the Korean screens.")}<ul class="shots">{shots}</ul></section>' if shots else "",
+        f'<section><h2>{t("화면")}</h2>{aside("shots")}<ul class="shots">{shots}</ul></section>' if shots else "",
         f'<section><h2>{t("쓰는 모습")}</h2><video controls preload="none" src="{root}{e(c["video"])}"></video></section>' if c.get("video") else "",
-        f'<section><h2>{t("로드맵")}</h2><div class="road"><div class="done"><h3>{t("된 것")}</h3><ul>{done}</ul></div><div><h3>{t("다음에 할 것")}</h3><ul>{nxt}</ul></div></div><p class="more"><a href="{repo(c, c["roadmap"])}">{t("저장소에서 자세히 보기")}</a>{aside("in Korean", "span")}</p></section>' if done else "",
-        f'<section><h2>{t("이렇게 만들었어요")}</h2>{aside("These documents are written in Korean.")}<ul class="links">{"".join(f"<li><a href={chr(34)}{repo(c, p)}{chr(34)}>{e(n)}</a></li>" for n, p in c["made"])}</ul></section>' if c.get("made") else "",
+        f'<section><h2>{t("로드맵")}</h2><div class="road"><div class="done"><h3>{t("된 것")}</h3><ul>{done}</ul></div><div><h3>{t("다음에 할 것")}</h3><ul>{nxt}</ul></div></div><p class="more"><a href="{repo(c, c["roadmap"])}">{t("저장소에서 자세히 보기")}</a>{aside("korean", "span")}</p></section>' if done else "",
+        f'<section><h2>{t("이렇게 만들었어요")}</h2>{aside("docs")}<ul class="links">{"".join(f"<li><a href={chr(34)}{repo(c, p)}{chr(34)}>{e(n)}</a></li>" for n, p in c["made"])}</ul></section>' if c.get("made") else "",
     ]
     side = ""
     if c.get("env"):
-        env = c["env"] + ([["Language of the screens", EN["screens"][c["code"]]]] if LANG == "en" and c["code"] in EN["screens"] else [])
+        env = c["env"] + ([[remark("screens"), remark(EN["screens"][c["code"]])]] if LANG != "ko" and c["code"] in EN["screens"] else [])
         side += f'<section><h2>{t("지금 상태" if c["id"] == "noah" else "필요한 환경")}</h2><dl>{"".join(f"<dt>{e(a)}</dt><dd>{e(b)}</dd>" for a, b in env)}</dl></section>'
     if c["status"] == "private":
         side += f"<section><h2>{t('받는 방법')}</h2><p>{t('공개하지 않은 제품이라 받을 수 없습니다.')}</p></section>"
     elif not r:
         side += f"<section><h2>{t('받는 방법')}</h2><p>{t('아직 받을 수 있는 버전이 없습니다. 나오면 이 자리에서 알려 드리겠습니다.')}</p></section>"
     else:
-        how = f'<p><a href="{repo(c, f"README.en.md#{english}" if english else "README.md#" + c["install"])}">{t("설치하는 순서 보기")}</a>{"" if english else aside("in Korean", "span")}</p>' if c.get("install") else ""
+        how = f'<p><a href="{repo(c, f"README.en.md#{english}" if english else "README.md#" + c["install"])}">{t("설치하는 순서 보기")}</a>{aside("english" if english else "korean", "span")}</p>' if c.get("install") else ""
         side += f'<section><h2>{t("받는 방법")}</h2><p>{t("GitHub의 릴리스 페이지에서 받습니다.")}</p><p><a href="{e(r["url"])}">{t("{v} 받으러 가기").format(v=e(r["version"]))}</a></p>{how}</section>'
     room = next(x for x in DATA["rooms"] if x["id"] == c["room"])
     mates = "".join(mate(root, "../", m) for m in CATS if m["room"] == c["room"] and m is not c)
@@ -347,7 +370,7 @@ def product(c):
 <div class="wrap cols c-{c["id"]}"><div>{"".join(parts)}</div><aside aria-label="{t("{name} 받기와 환경").format(name=e(c["name"]))}">{side}</aside></div>
 <section class="mates"><div class="wrap"><h2>{t("{room}의 다른 냥이").format(room=e(room["name"]))}</h2><ul>{mates}</ul></div></section>
 </main>
-{bottom()}"""
+{bottom(root, f"{lower}/")}"""
     return page(f"{lower}/", f"{c['name']} {c['code']}, {c['product']} | HackNyang", body, root=root, cls="sheet", desc=c["line"])
 
 
@@ -371,12 +394,12 @@ def about():
 <div class="intro"><div class="wrap"><div><h1>{t("왜 고양이가 서버를 지키나요?")}</h1>{"".join(f"<p>{e(p)}</p>" for p in a["why"])}</div>
 <img src="{root}img/share.jpg" alt="{t("고양이들이 일하는 사무실")}" width="1200" height="630"></div></div>
 {"".join(parts)}</main>
-{bottom()}"""
+{bottom(root, "about/")}"""
     return page("about/", t("HackNyang 소개"), body, root=root, cls="about sheet", desc=t("HackNyang의 프로그램을 왜 만들었고, 무엇을 약속하며, 어떤 냥이부터 보면 좋은지 소개합니다."))
 
 
 def lost():
-    body = f"""{top("/", "/")}<main class="lost">{img("/", "img/seat/trace.webp", "보라색 의자에 앉아 휴대폰을 들여다보는 트레이스", lazy=False)}<h1>이 자리에는 냥이가 없어요</h1><p>주소가 바뀌었거나 잘못 적혔습니다.</p><p><a class="btn" href="/">사무실로 돌아가기</a></p></main>{bottom()}"""
+    body = f"""{top("/", "/")}<main class="lost">{img("/", "img/seat/trace.webp", "보라색 의자에 앉아 휴대폰을 들여다보는 트레이스", lazy=False)}<h1>이 자리에는 냥이가 없어요</h1><p>주소가 바뀌었거나 잘못 적혔습니다.</p><p lang="en">No cat lives at this address. Pick a language below, or go back to the office.</p><p><a class="btn" href="/">사무실로 돌아가기</a></p></main>{bottom("/")}"""
     return page("404.html", "찾을 수 없는 페이지 | HackNyang", body, root="/", cls="sheet", index=False)
 
 
@@ -405,26 +428,29 @@ def talk():
     return {"names": {i: ID[i]["name"] for i in CAST}, "jobs": OFFICE, "pages": [{k: p.get(k) for k in ("id", "title", "at", "links", "start")} for p in WIKI]}
 
 
-def data_js(both):
-    return "// tools/build.py가 content/에서 만든 파일이다. 손으로 고치지 않는다.\n" + f"export const TALK = {json.dumps(both, ensure_ascii=False)};\n"
+def words_js():
+    """src/js/words/<언어>.js에 냥이 이름과 일의 내용을 덧붙인다. 페이지는 제 언어의 파일 하나만 받는다."""
+    return (SRC / f"js/words/{LANG}.js").read_text("utf-8") + f"\n// 여기부터는 tools/build.py가 content/에서 가져온 글이다\nObject.assign(TALK, {json.dumps(talk(), ensure_ascii=False)});\n"
 
 
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
-    shutil.copytree(SRC, OUT, ignore=shutil.ignore_patterns("glyphs.txt"))
+    shutil.copytree(SRC, OUT, ignore=shutil.ignore_patterns("glyphs.json"))
     (OUT / "data").mkdir()
     shutil.copy(ROOT / "data/releases.json", OUT / "data/releases.json")
-    files, both = {}, {}
-    for lang in ("en", "ko"):
+    files, wrong = {}, []
+    for lang in reversed(TONGUES):  # 한국어가 마지막이라, 아래의 404와 CSS는 한국어로 만든다
+        USED.clear(), MISSING.clear()
         speak(lang)
-        both[lang] = talk()
         pages = {"index.html": home(), "about/index.html": about()} | {f"{c['code'].lower()}/index.html": product(c) for c in CATS}
-        files |= {("en/" if lang == "en" else "") + name: text for name, text in pages.items()}
-    if MISSING or EN["text"].keys() - USED:
-        sys.exit("content/en.json을 고쳐 주세요.\n" + "".join(f"- 영어가 없음: {x}\n" for x in sorted(MISSING)) + "".join(f"- 이제 쓰지 않음: {x}\n" for x in sorted(EN["text"].keys() - USED)))
-    files |= {"404.html": lost(), "css/cats.css": cats_css(), "css/spots.css": spots_css(), "office/data.js": data_js(both),
+        files |= {folder(lang) + name: text for name, text in pages.items()} | {f"js/words/{lang}.js": words_js()}
+        spare = TEXTS[lang]["text"].keys() - USED if lang != "ko" else set()
+        wrong += [f"- {lang} 글이 없음: {x}" for x in sorted(MISSING)] + [f"- {lang} 이제 쓰지 않음: {x}" for x in sorted(spare)]
+    if wrong:
+        sys.exit("content/의 언어 파일을 고쳐 주세요.\n" + "\n".join(wrong))
+    files |= {"404.html": lost(), "css/cats.css": cats_css(), "css/spots.css": spots_css(),
              "css/noscript.css": ".find, .now, #moving { display: none; }\n", ".nojekyll": "", "robots.txt": f"User-agent: *\nAllow: /\nSitemap: {HOME}/sitemap.xml\n"}
-    urls = "".join(f"<url><loc>{HOME}/{up}{p}</loc></url>" for up in ("", "en/") for p in ["", "about/"] + [f"{c['code'].lower()}/" for c in CATS])
+    urls = "".join(f"<url><loc>{HOME}/{up}{p}</loc></url>" for up in map(folder, TONGUES) for p in ["", "about/"] + [f"{c['code'].lower()}/" for c in CATS])
     files["sitemap.xml"] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
     for name, text in files.items():
         (OUT / name).parent.mkdir(parents=True, exist_ok=True)

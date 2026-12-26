@@ -8,7 +8,8 @@
 4. 메일 주소, 내부 IP, 내 컴퓨터의 폴더 이름이 없는가 (페이지와 저장소의 모든 글)
 5. 그림에 찍은 기기나 위치 같은 숨은 정보가 없는가
 6. 글꼴에 빠진 글자가 없는가
-7. 한국어 쪽과 영어 쪽이 짝이 맞고, 영어 쪽에 옮기지 않은 한국어가 남아 있지 않은가
+7. 여섯 언어의 쪽이 짝이 맞고, 다른 언어의 쪽에 옮기지 않은 한국어가 남아 있지 않은가
+8. 언어 파일의 {name} 같은 자리가 한국어 글과 같은가
 """
 import json
 import re
@@ -17,6 +18,8 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+from glyphs import wanted
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT, OWNER, HOME = ROOT / "_site", "hacknyang-back", "https://hacknyang-back.github.io"
@@ -28,6 +31,7 @@ SECRET = {
     "내 컴퓨터의 폴더": re.compile(r"[A-Z]:[\\/]+Users[\\/]|/home/\w|/Users/\w|AppData"),
     "열쇠나 토큰": re.compile(r"gh[pousr]_\w{20,}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY"),
 }
+TONGUES = ["ko"] + sorted(f.stem for f in (ROOT / "content").glob("??.json"))
 problems = []
 
 
@@ -90,13 +94,20 @@ for path, p in pages.items():
     name = path.relative_to(OUT.resolve()).as_posix()
     if name == "404.html":
         continue
-    pair = {"ko": name.removeprefix("en/"), "en": "en/" + name.removeprefix("en/")}
-    for lang, want in pair.items():
+    here = name.split("/")[0] if name.split("/")[0] in TONGUES else "ko"
+    rest = name if here == "ko" else name.removeprefix(f"{here}/")
+    for lang in TONGUES:
+        want = rest if lang == "ko" else f"{lang}/{rest}"
         if lang not in p.other or inside(path, p.other[lang])[0] != (OUT / want).resolve():
             problems.append(f"{name}: 언어 단추가 {want}로 가지 않음")
-    if name.startswith("en/"):
+    if here != "ko":
         left = [w for w in p.words if re.search("[가-힣ㄱ-ㅎ]", w) and w not in ("한국어", "언어 Language")]
         problems += [f"{name}: 옮기지 않은 글 {w[:40]}" for w in left]
+for lang in TONGUES[1:]:
+    words = json.loads((ROOT / f"content/{lang}.json").read_text("utf-8"))
+    for ko, other in (words["text"] | words["later"]).items():
+        if sorted(re.findall(r"\{\w+\}", ko)) != sorted(re.findall(r"\{\w+\}", other)):
+            problems.append(f"content/{lang}.json: 자리가 다름 {ko[:40]}")
 
 listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True).stdout.split("\0")
 files = [f for f in OUT.rglob("*") if f.is_file()] + [ROOT / f for f in listed if f and (ROOT / f).is_file()]
@@ -116,10 +127,10 @@ for f in files:
         if any(k in b for k in (b"Exif\0", b"EXIF", b"XMP ", b"http://ns.adobe.com/xap", b"tEXt", b"iTXt")):
             problems.append(f"{name}: 그림에 숨은 정보")
 
-have = set((ROOT / "src/fonts/glyphs.txt").read_text("utf-8"))
-used = {c for f in OUT.rglob("*") if f.suffix in {".html", ".js", ".json"} for c in f.read_text("utf-8") if c >= " "}
-if used - have:
-    problems.append("글꼴에 없는 글자: " + "".join(sorted(used - have)) + " (tools/fonts.py를 돌리세요)")
+have = json.loads((ROOT / "src/fonts/glyphs.json").read_text("utf-8"))
+for font, letters in wanted().items():
+    if letters - set(have[font]):
+        problems.append(f"{font} 글꼴에 없는 글자: {''.join(sorted(letters - set(have[font])))} (tools/fonts.py를 돌리세요)")
 
 if problems:
     print(f"문제 {len(problems)}개", *problems, sep="\n- ")

@@ -1,11 +1,23 @@
 /* HackNyang 홈페이지. 색은 사무실 그림에서 가져왔다: 잔디, 크림색 벽, 갈색 테두리, 보라색 간판, 카드의 남색. */
 @font-face { font-family: Jua; src: url(../fonts/jua.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "HackNyang Body"; src: url(../fonts/body.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+/* 아래는 그 언어의 페이지에서만 내려받는다 */
+@font-face { font-family: "HackNyang Body Ru"; src: url(../fonts/body-ru.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "HackNyang Mark"; src: url(../fonts/mark.woff2) format("woff2"); font-display: swap; }  /* 상표 여덟 글자. 어느 언어에서나 같은 모양으로 */
+@font-face { font-family: "M PLUS Rounded 1c"; src: url(../fonts/round.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "M PLUS Rounded 1c Ja"; src: url(../fonts/round-ja.woff2) format("woff2"); font-display: swap; }
+/* 일본어 본문은 내려받지 않고 그 컴퓨터의 글꼴을 쓴다. 윈도우의 Yu Gothic은 보통 굵기가 가늘어서 한 단계 굵은 것을 고른다 */
+@font-face { font-family: "Yu Gothic M"; src: local("Yu Gothic Medium"), local("YuGothic-Medium"); font-weight: 400 500; }
+@font-face { font-family: "Yu Gothic M"; src: local("Yu Gothic Bold"), local("YuGothic-Bold"); font-weight: 600 700; }
 :root {
   --lawn: #e3efb0; --lawn-deep: #cfe08c; --wall: #fffaf0; --ink: #3b2519; --soft: #6b5546; --plum: #5a3f9e;
   --sky: #59b7ff; --gold: #f2b01e; --line: #e4d8c4; --c: var(--plum);
   --body: "HackNyang Body", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; --round: Jua, var(--body);
 }
+:root:lang(ja) { --body: "HackNyang Body", "Hiragino Sans", "Noto Sans JP", "Yu Gothic M", Meiryo, "Noto Sans CJK JP", sans-serif; --round: "M PLUS Rounded 1c", "M PLUS Rounded 1c Ja", var(--body); }
+:root:lang(ru) { --body: "HackNyang Body Ru", "HackNyang Body", "Segoe UI", Roboto, sans-serif; }
+:root:lang(ru), :root:lang(es) { --round: "M PLUS Rounded 1c", var(--body); }
+:root:lang(ja) body { word-break: normal; line-break: strict; } :root:lang(ja) :is(h1, h2, h3, b, .text, .line, .trait, .product) { word-break: auto-phrase; }  /* 일본어는 띄어쓰기가 없어 글자 사이에서 줄을 바꾼다 */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
 body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.65 var(--body); word-break: keep-all; overflow-wrap: anywhere; }
@@ -26,14 +38,21 @@ button { cursor: pointer; }
 
 /* 위아래 띠 */
 .top { display: flex; align-items: center; gap: 28px; height: 64px; padding-inline: 28px; }
-.brand { display: flex; align-items: center; gap: 10px; font: 400 25px/1 var(--round); text-decoration: none; color: var(--plum); }
+.brand { display: flex; align-items: center; gap: 10px; font: 400 25px/1 Jua, var(--round); text-decoration: none; color: var(--plum); }
+:root:is(:lang(ja), :lang(ru), :lang(es)) .brand { font-family: "HackNyang Mark", var(--round); }
 .brand img { width: 34px; height: 34px; }
 .brand, .top nav a { white-space: nowrap; }
 .top nav { margin-left: auto; display: flex; gap: 26px; font-weight: 600; }
 .top nav a { text-decoration: none; padding: 8px 2px; }
 .top nav a:hover, .top nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--gold); }
 .lang { flex: none; display: flex; border: 2.5px solid var(--ink); border-radius: 999px; background: #fffaf0; font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; }
-.lang a { position: relative; padding: 7px 11px; border-radius: 999px; text-decoration: none; } .lang a::after { content: ""; position: absolute; inset: -9px 0; } .lang a[aria-current] { background: var(--ink); color: #fff; } .lang a:not([aria-current]):hover { text-decoration: underline; text-underline-offset: 3px; }
+.lang :is(a, button) { position: relative; padding: 7px 11px; border: 0; border-radius: 999px; background: none; font-weight: 700; line-height: 1; text-decoration: none; } .lang :is(a, button)::before { content: ""; position: absolute; inset: -9px 0; }
+.lang [aria-current] { background: var(--ink); color: #fff; } .lang :not([aria-current]):is(a, button):hover { text-decoration: underline; text-underline-offset: 3px; }
+.lang button { display: flex; align-items: center; gap: 5px; padding-left: 9px; } .lang svg { flex: none; width: 15px; height: 15px; margin-block: -1px; } .lang button::after { content: ""; border: solid; border-width: 0 2px 2px 0; width: 7px; height: 7px; margin: -4px 1px 0 2px; transform: rotate(45deg); }
+.tongues { position: absolute; inset: 54px 28px auto auto; margin: 0; padding: 6px; border: 2.5px solid var(--ink); border-radius: 14px; background: #fffaf0; color: var(--ink); font-size: 15.5px; font-weight: 600; line-height: 1.3; }
+.tongues a { display: block; min-width: 158px; padding: 11px 14px; border-radius: 9px; text-decoration: none; } .tongues a:hover { background: #f1f6d8; } .tongues a[aria-current] { background: var(--ink); color: #fff; }
+@supports not selector(:popover-open) { .lang button, .tongues { display: none; } }  /* 오래된 브라우저에서는 맨 아래의 언어 링크를 쓴다 */
+.all { display: flex; flex-wrap: wrap; gap: 0 20px; } .all a[aria-current] { font-weight: 700; text-decoration: none; }
 .korean { font-size: 15px; color: var(--soft); } p.korean { margin: -10px 0 16px; }
 .home { background: var(--lawn); }
 .foot { border-top: 3px solid var(--ink); background: var(--wall); padding-block: 34px 44px; font-size: 15px; color: var(--soft); }
@@ -78,8 +97,9 @@ button { cursor: pointer; }
   .now { position: absolute; left: 24px; bottom: 20px; z-index: 3; width: 456px; background: #fffaf0e6; border-radius: 14px; padding: 8px 9px 8px 16px; }
   .now .hint { flex-wrap: nowrap; white-space: nowrap; }
 }
+@media (min-width: 1100px) { :root:is(:lang(ja), :lang(ru), :lang(es), :lang(id)) .say h1 { font-size: 23px; } }  /* 글이 길어 지붕에 닿지 않게 */
 @media (min-width: 1100px) and (max-width: 1500px) {
-  .hero .top { height: 50px; } .say { top: 52px; } .say h1 { font-size: 21px; } .say p, .find .words { display: none; }
+  .hero .top { height: 50px; } .say { top: 52px; } .say h1 { font-size: 21px; } :root:is(:lang(ja), :lang(ru), :lang(es), :lang(id)) .say h1 { font-size: 18.5px; } .say p, .find .words { display: none; }
   .find { top: 86px; width: 210px; } .now { width: 440px; bottom: 14px; left: 20px; padding-left: 14px; } .now .line { font-size: 15px; }
 }
 @media (min-width: 1100px) and (min-aspect-ratio: 9/4) { .world > picture { -webkit-mask: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); mask: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); } }
@@ -147,6 +167,7 @@ html:has(#big[open]) { overflow: hidden; }
 .making .wrap { width: min(1120px, 100% - 48px); }
 .making figure { margin-top: 18px; }
 .making svg { display: block; width: 100%; height: auto; border: 3px solid var(--ink); border-radius: 18px; }
+.making text[font-family] { font-family: var(--round); }
 .making svg.tall { display: none; max-width: 420px; margin-inline: auto; }
 .making figcaption { margin-top: 14px; text-align: center; font-size: 17px; text-wrap: balance; }
 .making figcaption a { display: inline-block; padding-block: 6px; font-weight: 700; white-space: nowrap; }
@@ -284,11 +305,12 @@ dialog .lead { font-size: 16px; color: var(--soft); margin-top: 2px; }
   .paths li { grid-template-columns: 1fr; }
   .making svg.wide { display: none; } .making svg.tall { display: block; }
 }
+@media (min-width: 700px) and (max-width: 860px) { .top { gap: 14px; padding-inline: 16px; } .brand { font-size: 22px; gap: 8px; } .top nav { gap: 13px; font-size: 16px; } .lang { font-size: 13px; } .tongues { inset: 54px 16px auto auto; } }
 @media (max-width: 699px) {
   body { font-size: 16.5px; }
   .wrap { width: calc(100% - 28px); }
-  .top { height: 54px; padding-inline: 14px; gap: 14px; } .brand { font-size: 22px; } .brand img { width: 29px; height: 29px; } .top nav { gap: 18px; font-size: 16px; }
-  .top { position: relative; z-index: 3; } .lang { position: absolute; right: 14px; top: calc(100% + 9px); font-size: 13px; border-width: 2px; } .lang a { padding: 6px 10px; } .home .lang { top: calc(100% + 29px); }  /* 윗줄이 꽉 차서 바로 아래 오른쪽 빈자리에 둔다 */
+  .top { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; height: auto; padding: 8px 14px; } .brand { font-size: 22px; } .brand img { width: 29px; height: 29px; } .top nav { justify-self: end; gap: 18px; font-size: 16px; } :root:is(:lang(ru), :lang(es), :lang(id)) .top nav { gap: 11px; }
+  .top { position: relative; z-index: 3; } .lang { grid-column: 1 / -1; margin-top: 3px; font-size: 13.5px; border-width: 2px; } .lang :is(a, button) { flex: auto; justify-content: center; padding: 7px 9px; text-align: center; } .tongues { inset: 88px 14px auto auto; }  /* 윗줄이 꽉 차서 한 줄을 따로 준다 */
   .say, .find, .now { padding-inline: 14px; } .say h1 { font-size: 26px; } .say p { font-size: 15.5px; margin-top: 1px; }
   .find { padding-top: 8px; } .box input { font-size: 16.5px; }
   .words { flex-wrap: nowrap; overflow-x: auto; margin: 8px -14px 0; padding: 0 14px 2px; scrollbar-width: none; } .words button { flex: none; min-height: 38px; padding-inline: 13px; font-size: 15px; }
@@ -296,7 +318,7 @@ dialog .lead { font-size: 16px; color: var(--soft); margin-top: 2px; }
   /* 사무실은 폭에 맞춰 통째로 보이고, 소개는 사무실을 가리지 않게 그 아래에 편다 */
   .stage { aspect-ratio: 2750 / 1690; margin-top: 4px; } .world { top: -3.6%; }
   :root { --under: on; } .now { position: relative; } .now .tip { inset: 2px 10px auto; width: auto; max-width: none; transform: none; padding: 9px 14px; }
-  .now { padding-block: 8px 10px; } .now .line { font-size: 16px; min-height: 2.8em; display: flex; align-items: center; } .now .hint { font-size: 13px; grid-column: 1 / -1; flex-wrap: nowrap; white-space: nowrap; } .pause { grid-area: 1 / 2; }
+  .now { padding-block: 8px 10px; } .now .line { font-size: 16px; min-height: 2.8em; display: flex; align-items: center; } :root:is(:lang(ja), :lang(ru), :lang(es)) .now .line { font-size: 14.5px; } .now .hint { font-size: 13px; grid-column: 1 / -1; flex-wrap: nowrap; white-space: nowrap; } .pause { grid-area: 1 / 2; }
   .plan { padding-block: 30px 20px; } .plan > .wrap { width: calc(100% - 28px); gap: 26px; } .room header { flex-wrap: wrap; gap: 6px 12px; margin-bottom: 12px; } .room h2 { font-size: 19px; } .room header p { font-size: 15px; }
   .room li { margin-bottom: 12px; } .room.wide { --ring: 104px; } .card { --ring: 104px; padding: 18px 16px 14px; } .card h3 { font-size: 25px; margin-top: 9px; } .card .text { margin-top: 7px; } .card .trait { margin-top: 9px; }
   .making { padding-block: 34px 46px; } .making .wrap { width: calc(100% - 28px); } .making h2 { font-size: 27px; } .making h3 { font-size: 22px; margin-top: 42px; } .making figcaption { font-size: 16px; }
@@ -311,20 +333,21 @@ dialog .lead { font-size: 16px; color: var(--soft); margin-top: 2px; }
 }
 @media (max-width: 899px) { .room.wide { --ring: 124px; } .room.wide ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 599px) { .room ul, .room.wide ul { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 389px) { .brand { font-size: 20px; gap: 7px; } .top nav { gap: 13px; font-size: 15px; } :lang(en) .now .hint { column-gap: 7px; } }
+@media (max-width: 389px) { .brand { font-size: 20px; gap: 7px; } .top nav { gap: 13px; font-size: 15px; } :lang(en) .now .hint { column-gap: 7px; } :root:is(:lang(ru), :lang(es), :lang(id)) .top nav { gap: 9px; } }
+@media (max-width: 345px) { .making h3 { font-size: 19px; } .making h3 span { white-space: normal; } .top { column-gap: 8px; } .brand { font-size: 17px; gap: 6px; } .brand img { width: 25px; height: 25px; } .top nav { gap: 10px; font-size: 14px; } :root:is(:lang(ru), :lang(es), :lang(id)) .top nav { gap: 7px; } }
 /* 휴대폰을 가로로 돌렸을 때: PC처럼 글을 왼쪽 잔디에 얹고 건물 전체를 화면 높이에 맞춘다. 폭의 아래 끝은 글자판이 올라온 세로 화면과 헷갈리지 않으려고 둔다 */
 @media (min-width: 560px) and (max-width: 1099px) and (max-height: 500px) {
   :root { --under: on; } .now .tip { inset: auto auto 0 0; width: 218px; max-width: none; transform: none; padding: 8px 12px; } .now:has(.tip:not([hidden])) { z-index: 5; } .now .tip b { font-size: 18px; } .now .tip i, .now .tip p, .now .tip small { font-size: 13.5px; }
   .hero { --h: max(100svh, 250px); --s: min((var(--h) - 14px) / 1528, (100vw - 230px) / 2675); height: var(--h); overflow: hidden; }
-  .hero .top { position: absolute; inset: 0 0 auto; height: 44px; padding-inline: 16px; } .hero .brand { font-size: 20px; } .hero .brand img { width: 26px; height: 26px; } .hero .top nav { gap: 18px; font-size: 15px; }
-  .say, .find, .now { position: absolute; left: 16px; z-index: 3; padding: 0; } .say { top: 46px; width: 190px; pointer-events: none; } .say h1 { font-size: 19px; } .say p, .words, .now .hint { display: none; }
+  .hero .top { position: absolute; inset: 0 0 auto; display: flex; gap: 12px; height: 44px; padding: 0 16px; } .hero .lang { margin: 0; font-size: 12.5px; } .hero .lang :is(a, button) { flex: none; padding: 6px 8px; } .home .tongues { inset: 44px 16px auto auto; } .hero .brand { font-size: 20px; } .hero .brand img { width: 26px; height: 26px; } .hero .top nav { gap: 14px; font-size: 14.5px; }
+  .say, .find, .now { position: absolute; left: 16px; z-index: 3; padding: 0; } .say { top: 46px; width: 190px; pointer-events: none; } .say h1 { font-size: 19px; } :root:lang(ja) .say h1 { font-size: 15.5px; } .say p, .words, .now .hint { display: none; }
   .find { top: 98px; z-index: 4; width: 186px; } .box { height: 40px; } .box input { font-size: 16px; } :lang(en) .box input::placeholder { letter-spacing: -.45px; } .found { left: 0; right: auto; top: 44px; width: 320px; max-height: calc(100svh - 150px); }
   .stage { position: absolute; inset: 0; margin: 0; aspect-ratio: auto; } .world { width: calc(var(--s) * 3952); height: calc(var(--s) * 1752); aspect-ratio: auto; top: calc((var(--h) - var(--s) * 1528) * .6 - var(--s) * 139); left: calc(100vw - var(--s) * 3385); }
   .world > picture { -webkit-mask: linear-gradient(90deg, #0000, #000 9%); mask: linear-gradient(90deg, #0000, #000 9%); }
-  .now { left: 10px; bottom: 8px; width: 192px; grid-template-columns: 1fr; gap: 5px; justify-items: start; padding: 6px 8px 8px; background: #fffaf0e6; border-radius: 12px; } .now .line { font-size: 14px; min-height: 0; } .pause { grid-area: auto; min-height: 36px; }
+  .now { left: 10px; bottom: 8px; width: 192px; grid-template-columns: 1fr; gap: 5px; justify-items: start; padding: 6px 8px 8px; background: #fffaf0e6; border-radius: 12px; } .now .line { font-size: 14px; min-height: 0; } :root:is(:lang(ja), :lang(ru), :lang(es)) .now .line { font-size: 12.5px; } .pause { grid-area: auto; min-height: 36px; }
 }
 @media (max-width: 699px) and (any-pointer: coarse), (min-width: 560px) and (max-width: 1099px) and (max-height: 500px) and (any-pointer: coarse) { .enlarge { display: inline-flex; } }
-@media (min-width: 560px) and (max-width: 1099px) and (max-height: 500px) { .enlarge { left: 200px; right: auto; }
+@media (min-width: 560px) and (max-width: 1099px) and (max-height: 500px) { .enlarge { left: 212px; right: auto; top: 48px; }
   #big .tip, #big .tip.high { inset: auto auto 10px 10px; margin: 0; width: 236px; padding: 9px 13px; } #big .tip.far { left: auto; right: 10px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 @media print { .top nav, .lang, .find, .now, .stage { display: none; } }

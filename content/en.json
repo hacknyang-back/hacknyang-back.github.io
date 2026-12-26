@@ -1,5 +1,5 @@
 {
-  "_": "영어판의 글. text는 한국어 글 그대로를 열쇠로 삼는다. 그래서 한국어를 고치면 짝이 없어지고, tools/build.py가 멈춰서 영어도 고치라고 알려 준다. {name} 같은 자리는 그대로 둔다. screens는 제품 화면의 언어, later는 내용이 오면 나타날 제목, readme는 영어 README가 있는 저장소에서 설치를 설명하는 자리다(2026-12-26에 저장소에서 확인).",
+  "_": "이 언어의 글. text는 한국어 글 그대로를 열쇠로 삼는다. 그래서 한국어를 고치면 짝이 없어지고, tools/build.py가 멈춰서 다른 언어도 고치라고 알려 준다. {name} 같은 자리는 그대로 둔다. notes는 한국어에는 없는 안내, later는 내용이 오면 나타날 제목이다. screens는 제품 화면의 언어(ko, en), readme는 영어 README가 있는 저장소에서 설치를 설명하는 자리로, 모든 언어가 함께 쓴다(2026-12-26에 저장소에서 확인).",
   "names": {
     "archon": "Archon",
     "neo": "Neo",
@@ -63,24 +63,34 @@
     "snap": ["capture", "screen", "lecture", "drawing", "screenshot", "recording", "class", "teaching", "annotation"],
     "flow": ["work", "flowchart", "workflow", "new employee", "onboarding", "guide", "manual", "procedure"]
   },
+  "notes": {
+    "other": "Other languages",
+    "shots": "These pictures show the Korean screens.",
+    "docs": "These documents are written in Korean.",
+    "korean": "in Korean",
+    "english": "in English",
+    "screens": "Language of the screens",
+    "ko": "Korean",
+    "ko en": "Korean and English"
+  },
   "screens": {
-    "MAO": "Korean",
-    "LAC": "Korean and English",
-    "DAC": "Korean and English",
-    "KAC": "Korean",
-    "DBOC": "Korean",
-    "FAC": "Korean and English",
-    "KSC": "Korean and English",
-    "SOC": "Korean and English",
-    "SAC": "Korean",
-    "DFC": "Korean and English",
-    "MFC": "Korean",
-    "FRC": "Korean",
-    "ITOC": "Korean and English",
-    "TAC": "Korean",
-    "PVC": "Korean",
-    "SCC": "Korean",
-    "WFC": "Korean and English"
+    "MAO": "ko",
+    "LAC": "ko en",
+    "DAC": "ko en",
+    "KAC": "ko",
+    "DBOC": "ko",
+    "FAC": "ko en",
+    "KSC": "ko en",
+    "SOC": "ko en",
+    "SAC": "ko",
+    "DFC": "ko en",
+    "MFC": "ko",
+    "FRC": "ko",
+    "ITOC": "ko en",
+    "TAC": "ko",
+    "PVC": "ko",
+    "SCC": "ko",
+    "WFC": "ko en"
   },
   "readme": {
     "MAO": "quick-start",
