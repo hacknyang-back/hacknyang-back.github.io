@@ -1,5 +1,6 @@
 // 문에 손님이 오는 장면: 손님이 길을 걸어와 문을 두드리면, 프리즘이 나가 무지갯빛으로 살펴보고 문을 열어 준다.
 // 무엇을 언제 할지는 story.js가 정하고, 여기에는 길과 문과 빛이 있다. 좌표는 모두 바탕 그림의 점이다.
+import { soft } from "./soft.js";
 import { floorAt, length } from "./walk.js";
 import { WALK } from "./walk-parts.js";
 
@@ -9,18 +10,35 @@ const STEP = [[1336, 1370], [1288, 1394]];  // 두드린 뒤 한 걸음 물러�
 const LOBBY = [[1288, 1394], [1340, 1366], [1366, 1348], [1440, 1308], [1505, 1268], [1580, 1230], [1650, 1192], [1705, 1180], [1800, 1200], [1836, 1262], [1840, 1306]];  // 문에서 아틀라스의 책상 앞까지
 const HALL = [[2799, 1290], [2700, 1130], [2590, 1150], [2440, 1195], [2290, 1165], [2205, 1160], [2060, 1165], [1950, 1172], [1870, 1200], [1800, 1192], [1650, 1186], [1560, 1214], [1405, 1222]];  // 프리즘의 자리에서 문 안쪽까지
 const RAINBOW = ["#ff5a5f", "#ff9f43", "#ffe066", "#5fd38d", "#4dabf7", "#9b6dff"];
-const SCAN = 2.6;  // 빛으로 살피는 시간(초)
+const SCAN = 2.1;  // 빛으로 살피는 시간(초)
+const WIDE = 66, FAN = 150;  // 무지개의 반폭과, 미리 그려 둔 길이
+const PACE = 245, BRISK = 235;  // 길에서, 사무실 안에서 손님의 빠르기(초당 점)
+/** x에서 시작하는 길 */
+const from = (x) => { const i = ROAD.findIndex((p) => p[0] > x), [a, b] = [ROAD[i - 1], ROAD[i]]; return a ? [[x, a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])], ...ROAD.slice(i)] : ROAD; };
 const back = (way) => [...way].reverse(), clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => v * v * (3 - 2 * v);
 const shape = (a) => { const p = new Path2D(); for (let j = 0; j < a.length; j += 2) p.lineTo(a[j], a[j + 1]); p.closePath(); return p; };
 const bounds = (a) => { const x = a.filter((_, i) => !(i & 1)), y = a.filter((_, i) => i & 1); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
 
 export function createVisit({ g, act, wait, now }) {
   const { go, stand, pose, out, drop } = act;
-  let doorway = 0, want = 0, light = null, tick = null, made = null;
+  let doorway = 0, want = 0, light = null, tick = null, made = null, lights = null, road = ROAD;
 
   /** 문이 여닫히는 만큼 움직인다 */
   const step = (dt) => { doorway += Math.sign(want - doorway) * Math.min(Math.abs(want - doorway), dt / .55); };
 
+  /** 유리로 들어가는 흰빛, 무지개, 유리의 반짝임. 무지개는 유리에서 시작하고, 길이는 그릴 때 늘인다 */
+  const kindle = () => ({
+    ray: soft(190, 112, (q) => {
+      const c = q.createLinearGradient(10, 10, 180, 102); c.addColorStop(0, "rgba(255,255,255,0)"); c.addColorStop(.6, "#fff");
+      q.lineCap = "round"; q.strokeStyle = c;
+      for (const w of [17, 8]) { q.lineWidth = w; q.beginPath(); q.moveTo(10, 10); q.lineTo(180, 102); q.stroke(); }
+    }),
+    fan: soft(WIDE * 2 + 2, FAN, (q) => RAINBOW.forEach((hue, i) => {
+      const l = 1 + i * WIDE / 3, c = q.createLinearGradient(0, 0, 0, FAN); c.addColorStop(0, hue); c.addColorStop(1, hue + "8c");
+      q.fillStyle = c; q.beginPath(); q.moveTo(WIDE + 1, 0); q.lineTo(l, FAN); q.lineTo(l + WIDE / 3 + .6, FAN); q.closePath(); q.fill();
+    })),
+    halo: soft(92, 92, (q) => { const c = q.createRadialGradient(46, 46, 2, 46, 46, 46); c.addColorStop(0, "rgba(255,255,255,.95)"); c.addColorStop(1, "rgba(255,255,255,0)"); q.fillStyle = c; q.fillRect(0, 0, 92, 92); }),
+  });
   /** 문의 조각을 바탕 그림에서 오려 둔다. 화면 크기가 바뀔 때마다 paint.js의 build가 부른다 */
   function build(cut, copy) {
     const piece = (path, holes = []) => {
@@ -35,6 +53,7 @@ export function createVisit({ g, act, wait, now }) {
       return [one, shape(path)];
     };
     made = { shut: piece(DOOR.wall)[0], open: piece(DOOR.wall, [DOOR.hole])[0], awning: piece(DOOR.awning)[0], left: leaf(1311.5, 1364.5), right: leaf(1364.5, 1419.5) };
+    lights ??= kindle();
   }
   /** 열린 문. 냥이보다 먼저 그린다 */
   function under(put) {
@@ -63,19 +82,12 @@ export function createVisit({ g, act, wait, now }) {
   function shine(star, big) {
     if (light && out("prism") && out("guest")) {
       const t = now() - light, p = pose("prism"), q = pose("guest"), x = p.x - 43, y = p.y - 64, a = clamp(t * 5) * clamp((SCAN - t) * 5);
-      const reach = q.y - 150 + 150 * (.5 - .5 * Math.cos(t / SCAN * TAU)), wide = 66;
+      const reach = q.y - 150 + 150 * (.5 - .5 * Math.cos(t / SCAN * TAU));
       g.save(); g.globalAlpha = a; g.lineCap = "round";
-      const ray = g.createLinearGradient(x - 170, y - 92, x, y); ray.addColorStop(0, "rgba(255,255,255,0)"); ray.addColorStop(.6, "#fff");
-      g.strokeStyle = ray;
-      for (const w of [17, 8]) { g.lineWidth = w; g.beginPath(); g.moveTo(x - 170, y - 92); g.lineTo(x, y); g.stroke(); }
-      RAINBOW.forEach((hue, i) => {
-        const l = q.x - wide + i * wide / 3, r = l + wide / 3 + .6, fade = g.createLinearGradient(0, y, 0, reach);
-        fade.addColorStop(0, hue); fade.addColorStop(1, hue + "8c");
-        g.fillStyle = fade; g.beginPath(); g.moveTo(x, y); g.lineTo(l, reach); g.lineTo(r, reach); g.closePath(); g.fill();
-      });
-      g.lineWidth = 5; g.strokeStyle = "#fff"; g.beginPath(); g.moveTo(q.x - wide, reach); g.lineTo(q.x + wide, reach); g.stroke();
-      const glow = g.createRadialGradient(x, y, 2, x, y, 46); glow.addColorStop(0, "rgba(255,255,255,.95)"); glow.addColorStop(1, "rgba(255,255,255,0)");
-      g.fillStyle = glow; g.beginPath(); g.arc(x, y, 46, 0, TAU); g.fill();
+      g.drawImage(lights.ray, x - 180, y - 102, 190, 112);
+      g.save(); g.transform(1, 0, (q.x - x) / FAN, (reach - y) / FAN, x, y); g.drawImage(lights.fan, -WIDE - 1, 0, WIDE * 2 + 2, FAN); g.restore();
+      g.lineWidth = 5; g.strokeStyle = "#fff"; g.beginPath(); g.moveTo(q.x - WIDE, reach); g.lineTo(q.x + WIDE, reach); g.stroke();
+      g.drawImage(lights.halo, x - 46, y - 46, 92, 92);
       g.restore();
     }
     if (tick && out("guest")) {
@@ -91,22 +103,24 @@ export function createVisit({ g, act, wait, now }) {
 
   return {
     build, step, under, over, shine,
-    /** 손님이 길을 걸어와 문 앞에 선다 */
-    async come() { await go("guest", ROAD, 230); stand("guest", { up: true }); },
+    /** 손님이 길을 걸어와 문 앞에 선다. 창이 좁으면 길의 앞부분이 안 보이므로, 보이는 왼쪽 끝(edge)의 바로 바깥에서 나선다 */
+    async come(edge) { road = from(Math.min(edge, 700) - 70); await go("guest", road, PACE); stand("guest", { up: true }); },
+    /** 손님이 문 앞까지 오는 시간과 프리즘이 문까지 가는 시간의 차이(초). 프리즘은 이만큼 늦게 일어난다 */
+    get slack() { return Math.max(0, (length(road) / PACE) - length(HALL) / 275); },
     async knock() { stand("guest", { up: true, knock: now() }); await wait(1.44); stand("guest", { up: true, far: 0 }); },
     /** 프리즘이 문 안쪽으로 나간다 */
     async meet() { await go("prism", HALL, 275); stand("prism", { left: true }); },
     /** 손님이 한 걸음 물러서면 빛으로 살핀다 */
-    async scan() { await go("guest", STEP, 150); stand("guest"); await wait(.25); light = now(); await wait(SCAN); light = null; tick = now(); stand("prism", { left: true, set: "hello" }); await wait(.9); },
-    async open(v) { want = v ? 1 : 0; await wait(.6); },
+    async scan() { await go("guest", STEP, 150); stand("guest"); await wait(.1); light = now(); await wait(SCAN); light = null; tick = now(); stand("prism", { left: true, set: "hello" }); await wait(.6); },
+    async open(v) { want = v ? 1 : 0; await wait(.4); },
     /** 손님이 들어와 아틀라스의 책상 앞에 선다. 문은 지나간 뒤에 닫힌다 */
-    async enter() { const done = go("guest", LOBBY, 215); await wait(1.3); want = 0; await done; stand("guest", { up: true, far: 0 }); },
+    async enter() { const done = go("guest", LOBBY, BRISK); await wait(1.3); want = 0; await done; stand("guest", { up: true, far: 0 }); },
     /** 손님이 왔던 길로 돌아간다. 문 앞에 거의 다 왔을 때 문이 열린다 */
     async leave() {
       stand("prism", { left: true });
-      const done = go("guest", back(LOBBY), 215); await wait(length(LOBBY) / 215 - 1.4); want = 1; stand("prism", { left: true, set: "hello" });
+      const done = go("guest", back(LOBBY), BRISK); await wait(length(LOBBY) / BRISK - 1.4); want = 1; stand("prism", { left: true, set: "hello" });
       await done; want = 0;
-      go("guest", [LOBBY[0], ...back(ROAD.slice(0, -2))], 230).then(() => drop("guest"));
+      go("guest", [LOBBY[0], ...back(road.slice(0, -2))], PACE).then(() => drop("guest"));
       await wait(.9);
     },
     async home() { await go("prism", back(HALL), 250); drop("prism"); },

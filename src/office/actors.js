@@ -1,10 +1,12 @@
-// 자리를 떠나 장면을 연기하는 고양이: 문에 오는 손님, 마중 나가는 프리즘, 담을 넘는 낮잠 고양이.
-// 여기에는 걷기, 서기, 뛰어넘기, 몸을 낮추기만 있다. 어디로 언제 가는지는 visit.js와 nap.js가 정한다.
+// 자리를 떠나 장면을 연기하는 고양이: 문에 오는 손님, 마중 나가는 프리즘, 담을 넘는 낮잠 고양이, 연못가를 걷는 액세스.
+// 여기에는 걷기, 서기, 뛰어넘기, 몸을 낮추기만 있다. 어디로 언제 가는지는 visit.js, nap.js, pond.js가 정한다.
 import { along, length } from "./walk.js";
+import { WALK } from "./walk-parts.js";
 
 const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, u) => a + (b - a) * u;
 
-export function createActors(now) {
+/** halted(id): 지금 멈춰 세울 고양이인가 */
+export function createActors(now, halted) {
   const cast = {};
   const at = (id) => { const p = pose(id); return [p.x, p.y]; };
   /** 길을 끝까지 걷는다. 다 걸으면 끝나는 약속을 준다 */
@@ -23,12 +25,13 @@ export function createActors(now) {
       return { id, x: mix(from[0], to[0], u), y: mix(from[1], to[1], u), lift: 4 * high * u * (1 - u), left, up: false, set: sets[u < .5 ? 0 : 1], far: 0, flat, u, lean: (left ? -1 : 1) * mix(-.1, .12, u) };
     }
     const p = along(a.way, a.s);
-    if (!a.look) return { ...p, id, up: p.up && id !== "prism", far: a.far, flat };  // 프리즘은 앞모습 그림만 있다
+    if (!a.look) return { ...p, id, up: p.up && "back" in WALK.cats[id], far: a.far, flat };  // 프리즘과 액세스는 앞모습 그림만 있다
     const { knock, wiggle, ...look } = a.look, tap = knock && (now() - knock) % .72 < .5 && (now() - knock) % .24 < .12;
     return { ...p, id, ...look, far: knock && !tap ? 78 : look.far, flat, x: p.x + (wiggle ? Math.sin(now() * 34) * 2.2 : 0) };
   }
   function step(dt) {
     for (const a of Object.values(cast)) {
+      if (halted(a.id)) continue;
       if (a.leap) {
         if (now() - a.leap.since < a.leap.secs) continue;
         const { to, left } = a.leap, { then } = a;

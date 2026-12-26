@@ -9,6 +9,7 @@
     big/*.png    같은 그림을 원본에서 세 배 크기로 뽑은 것. 카드와 제품 페이지에 또렷하게 쓴다
     walk/*.png   문에 손님이 오는 장면의 걷는 그림. prism-front-1~4, guest-front-1~4, guest-back-1~4, prism-front-hello(투명. tools/steps.py가 오려 준다. 그림 1.2점이 사무실 1점)
                  낮잠 고양이가 산책하는 장면: sleeper-front-1~4, sleeper-back-1~4, sleeper-pose-stretch, crouch, leap, land
+                 액세스가 연못가를 걷는 그림: access-front-1~4(tools/stride.py가 만든다)
     tower.png    낮잠 고양이와 zZ 풍선이 없는 빈 캣타워. 놓을 자리는 아래의 TOWER
 
 하는 일
@@ -16,7 +17,7 @@
     2. v1.0.0의 자리표를 새 그림에 맞게 오른쪽으로 640점 옮기고, 새 냥이의 테두리와 꼬리와 눈을 더한다
     3. 움직임에 쓸 조각을 한 장(cats.webp)에 모은다
     4. 카드의 둥근 얼굴과 제품 페이지의 자리 그림을 자른다. 모두 같은 사무실 그림에서 나온다
-    5. 손님과 프리즘과 낮잠 고양이의 걷는 그림을 한 장(visit.webp)에 모은다
+    5. 손님과 프리즘과 낮잠 고양이와 액세스의 걷는 그림을 한 장(visit.webp)에 모은다
 """
 import io
 import json
@@ -83,7 +84,9 @@ DOOR = dict(
 TOWER = (912, 408)  # 빈 캣타워 그림의 왼쪽 위
 # 담 밖에 있는 고양이를 가리는 나무와 이지스 뒤의 덤불. 아래로 이어진 담까지 자를 네모(x0, y0, x1, y1)
 COVER = {"tree": (2190, 340, 2400, 640), "bush": (1030, 312, 1236, 600)}
-CHAIR = (2728, 1137, 112, 166)  # 프리즘이 일어난 자리. 바닥에 그려 둔 그림자를 걷어 낸다
+CHAIR = (2724, 1130, 156, 176)  # 프리즘이 일어난 자리. 바닥에 그려 둔 그림자를 걷어 낸다. 앞발이 책상 위에 있어서 모니터까지 넓게 덮는다
+LAWN = (888, 1260, 190, 190)  # 액세스가 일어난 자리. 서버만 남는다
+SHADE = [(961, 1431, 52, 15), (1013, 1431, 34, 11)]  # 액세스와 서버의 그림자(가운데와 반지름). 걸을 때는 서버의 것만 다시 그린다
 
 
 def old(name):
@@ -126,6 +129,31 @@ def enlarge(a, warp=1.3, sharp=.7):
     gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
     b = cv2.remap(b, gx - ux, gy - uy, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     return (b + (b - cv2.GaussianBlur(b, (0, 0), 1.8)) * sharp).clip(0, 255)
+
+
+def shade(shape, ovals, tone=(.80, .84, .74)):
+    """풀밭에 진 그림자. 바탕에 곱할 값"""
+    k = 4
+    m = np.zeros((shape[0] * k, shape[1] * k), np.uint8)
+    for x, y, a, b in ovals:
+        cv2.ellipse(m, (round(x * k), round(y * k)), (round(a * k), round(b * k)), 0, 0, 360, 255, -1)
+    m = cv2.GaussianBlur(cv2.resize(m, (shape[1], shape[0]), interpolation=cv2.INTER_AREA).astype(np.float32) / 255, (0, 0), .8)[..., None]
+    return 1 - m + m * np.float32(tone)
+
+
+def server(big):
+    """액세스의 큰 그림에서 서버만 떼어 낸다. 꽂혀 있던 전선은 같은 면의 색으로 메운다"""
+    a = big[..., :3].astype(np.float32)
+    a[472:499, 354:375] = a[452:464, 354:375].mean(0)  # 왼쪽 모서리는 위아래로 똑같다
+    for y in range(457, 495):
+        for x in range(375, 402):
+            if y > 458 + (x - 375) * .24:
+                a[y, x] = a[round(y + (404 - x) * .24), 402:407].mean(0)
+    edge = [(357, 395), (357, 489), (361, 500), (367, 507), (425, 526), (438, 527), (492, 500), (498, 490), (498, 380), (490, 371), (430, 358), (418, 359), (365, 382), (358, 390)]
+    m = region(edge, *a.shape[1::-1]).astype(np.float32) / 255 * (big[..., 3] / 255)
+    size = (a.shape[1] // BIG, a.shape[0] // BIG)
+    thin = cv2.resize(m, size, interpolation=cv2.INTER_AREA)[..., None]
+    return cv2.resize(a * m[..., None], size, interpolation=cv2.INTER_AREA), thin  # 투명도를 곱한 색과 투명도
 
 
 def main(src):
@@ -212,12 +240,18 @@ def main(src):
 
     # 손님이 오는 장면의 그림. 이미 있는 walk.webp는 건드리지 않고 한 장을 따로 만든다
     steps = {p.stem: Image.open(p).convert("RGBA") for p in sorted((src / "walk").glob("*.png"))}
-    cx, cy, cw, ch = CHAIR
-    floor = empty[cy : cy + ch, cx : cx + cw].astype(np.float32)
-    tint = floor[..., 2] / np.maximum(floor[..., 0], 1)  # 그림자는 바닥색에 (.86, .84, .80)을 곱한 것이라 파란빛이 준다
-    dark = np.where(floor.min(2) > 150, ((1.138 - tint) / .086).clip(0, 1), 0)[..., None]
-    dark[: 1258 - cy] = 0
-    steps["seat"] = Image.fromarray((floor / (1 - dark + dark * np.float32([.86, .84, .80]))).clip(0, 255).round().astype(np.uint8)).convert("RGBA")
+    dark = shade((H, W), [(2788, 1284, 55, 17)], (.86, .84, .80))
+    teal = (empty[..., 1] > empty[..., 0]) & (empty.min(2) > 120)  # 바닥만. 책상은 그대로 둔다
+    floor = np.where(teal[..., None], empty / dark, empty)
+    more = 4  # 빈자리 조각은 이만큼 넓게 담아 둔다. 압축하면 투명한 곳과 닿은 가장자리의 색이 변해서 줄이 보인다
+    piece = lambda a, x, y, w, h: Image.fromarray(a[y - more : y + h + more, x - more : x + w + more].clip(0, 255).round().astype(np.uint8)).convert("RGBA")
+    steps["seat"] = piece(floor, *CHAIR)
+    grass = empty / shade((H, W), SHADE) * shade((H, W), [(1036, 1435, 31, 10)])
+    paint, thin = server(big["access"])
+    ax, ay = NEW["access"]["at"]
+    here = grass[ay : ay + thin.shape[0], ax : ax + thin.shape[1]]
+    here[:] = here * (1 - thin) + paint
+    steps["lawn"] = piece(grass, *LAWN)
     steps["tower"] = Image.open(src / "tower.png").convert("RGBA")
     x = y = tall = 0
     spot = {}
@@ -240,7 +274,8 @@ def main(src):
         if name.count("-") == 2:
             who, side, n = name.split("-")
             walk["cats"].setdefault(who, {"on": 1}).setdefault(side if n.isdigit() else n, []).append(frame(name))
-    walk["seat"]["prism"] = [*CHAIR, *spot["seat"], 1]
+    for who, name, r in (("prism", "seat", CHAIR), ("access", "lawn", LAWN)):
+        walk["seat"][who] = [*r, spot[name][0] + more, spot[name][1] + more, 1]
     walk["seat"]["sleeper"] = [*TOWER, *steps["tower"].size, *spot["tower"], 1]
     bare = Image.fromarray(room)  # 캣타워의 두 고양이가 없는 사무실
     bare.paste(steps["tower"], TOWER)
