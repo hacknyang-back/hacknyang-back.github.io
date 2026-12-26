@@ -1,4 +1,6 @@
 // 냥이 찾기. 자료는 이미 화면에 있는 카드에서 읽는다. 밖에 묻지 않고, 친 말도 남기지 않는다.
+import { LANG, WORDS } from "./words.js";
+
 const input = document.querySelector("#q"), found = document.querySelector("#found"), clear = document.querySelector("#clear"), say = document.querySelector("#count");
 const plain = (s) => s.toLowerCase().replace(/[\s·/.,-]+/g, "");
 const FIRST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", MIDDLE = "ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅗㅏ ㅗㅐ ㅗㅣ ㅛ ㅜ ㅜㅓ ㅜㅔ ㅜㅣ ㅠ ㅡ ㅡㅣ ㅣ".split(" "), LAST = " ㄱ ㄲ ㄱㅅ ㄴ ㄴㅈ ㄴㅎ ㄷ ㄹ ㄹㄱ ㄹㅁ ㄹㅂ ㄹㅅ ㄹㅌ ㄹㅍ ㄹㅎ ㅁ ㅂ ㅂㅅ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ".split(" ");
@@ -7,7 +9,18 @@ const jamo = (s) => [...plain(s)].map((c) => { const n = c.charCodeAt(0) - 0xac0
 const initials = (s) => [...plain(s)].map((c) => { const n = c.charCodeAt(0) - 0xac00; return n >= 0 && n < 11172 ? FIRST[Math.floor(n / 588)] : c; }).join("");
 const cards = [...document.querySelectorAll("[data-find]")].map((a) => ({ a, name: a.dataset.name, code: a.dataset.code, words: a.dataset.find.split("|"), text: jamo(a.dataset.product + a.dataset.line) }));
 
+/** 영어는 단어의 앞부분으로 찾는다. 가운데까지 보면 AI를 찾을 때 container도 나온다 */
+const split = (s) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), SMALL = new Set("a an and are do for from how i in is it me my of on or the to want with".split(" "));
+function english(card, q) {
+  const ask = split(q), key = ask.filter((w) => !SMALL.has(w)), names = [card.name, card.code, ...card.words], words = names.flatMap(split), text = split(card.a.dataset.product + " " + card.a.dataset.line);
+  if (!ask.length) return 0;
+  if (names.some((n) => plain(n) === plain(q))) return 5;
+  if (names.some((n) => plain(n).startsWith(plain(q)))) return 4;
+  const hit = (list) => key.filter((w) => list.some((x) => x.startsWith(w) || x.length > 4 && w.startsWith(x))).length;
+  return hit(words) === key.length && key.length ? 3 : hit(words) ? 2 : hit(text) ? 1 : 0;
+}
 function score(card, q) {
+  if (LANG === "en") return english(card, q);
   const j = jamo(q), all = [card.name, card.code, ...card.words];
   if (all.some((w) => plain(w) === plain(q))) return 5;
   if (all.some((w) => jamo(w).startsWith(j))) return 4;
@@ -20,15 +33,15 @@ function search() {
   const q = input.value.trim();
   clear.hidden = !q; found.hidden = !q;
   if (!q) { say.textContent = ""; return; }
-  const hits = cards.map((c) => [score(c, q), c]).filter(([s]) => s).sort((a, b) => b[0] - a[0]).map(([, c]) => c);
+  const hits = cards.map((c) => [score(c, q), c]).filter(([s]) => s).sort((a, b) => b[0] - a[0]).filter(([s], _, all) => LANG === "ko" || s > 2 || all[0][0] < 3).map(([, c]) => c);  // 영어는 모두 맞은 냥이가 있으면 일부만 맞은 냥이는 보이지 않는다
   found.replaceChildren(...hits.map(({ a }) => {
     const one = document.createElement("a"), img = document.createElement("img"), box = document.createElement("span"), b = document.createElement("b"), small = document.createElement("small");
     one.href = a.href; img.src = a.dataset.face; img.alt = ""; b.textContent = `${a.dataset.name} ${a.dataset.code}`; small.textContent = a.dataset.line;
     box.append(b, small); one.append(img, box);
     return one;
   }));
-  if (!hits.length) { const p = document.createElement("p"); p.textContent = `‘${q}’에 맞는 냥이를 찾지 못했어요. 다른 말로 찾거나 아래 카드에서 둘러보세요.`; found.append(p); }
-  say.textContent = hits.length ? `냥이 ${hits.length}마리를 찾았어요` : "맞는 냥이가 없어요";
+  if (!hits.length) { const p = document.createElement("p"); p.textContent = WORDS.none(q); found.append(p); }
+  say.textContent = WORDS.count(hits.length);
 }
 input.addEventListener("input", search);
 input.addEventListener("keydown", (e) => {

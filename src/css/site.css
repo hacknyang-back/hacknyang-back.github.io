@@ -32,6 +32,9 @@ button { cursor: pointer; }
 .top nav { margin-left: auto; display: flex; gap: 26px; font-weight: 600; }
 .top nav a { text-decoration: none; padding: 8px 2px; }
 .top nav a:hover, .top nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--gold); }
+.lang { flex: none; display: flex; border: 2.5px solid var(--ink); border-radius: 999px; background: #fffaf0; font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.lang a { position: relative; padding: 7px 11px; border-radius: 999px; text-decoration: none; } .lang a::after { content: ""; position: absolute; inset: -9px 0; } .lang a[aria-current] { background: var(--ink); color: #fff; } .lang a:not([aria-current]):hover { text-decoration: underline; text-underline-offset: 3px; }
+.korean { font-size: 15px; color: var(--soft); } p.korean { margin: -10px 0 16px; }
 .home { background: var(--lawn); }
 .foot { border-top: 3px solid var(--ink); background: var(--wall); padding-block: 34px 44px; font-size: 15px; color: var(--soft); }
 .foot .wrap { display: grid; gap: 8px; }
@@ -285,6 +288,7 @@ dialog .lead { font-size: 16px; color: var(--soft); margin-top: 2px; }
   body { font-size: 16.5px; }
   .wrap { width: calc(100% - 28px); }
   .top { height: 54px; padding-inline: 14px; gap: 14px; } .brand { font-size: 22px; } .brand img { width: 29px; height: 29px; } .top nav { gap: 18px; font-size: 16px; }
+  .top { position: relative; z-index: 3; } .lang { position: absolute; right: 14px; top: calc(100% + 9px); font-size: 13px; border-width: 2px; } .lang a { padding: 6px 10px; } .home .lang { top: calc(100% + 29px); }  /* 윗줄이 꽉 차서 바로 아래 오른쪽 빈자리에 둔다 */
   .say, .find, .now { padding-inline: 14px; } .say h1 { font-size: 26px; } .say p { font-size: 15.5px; margin-top: 1px; }
   .find { padding-top: 8px; } .box input { font-size: 16.5px; }
   .words { flex-wrap: nowrap; overflow-x: auto; margin: 8px -14px 0; padding: 0 14px 2px; scrollbar-width: none; } .words button { flex: none; min-height: 38px; padding-inline: 13px; font-size: 15px; }
@@ -300,21 +304,21 @@ dialog .lead { font-size: 16px; color: var(--soft); margin-top: 2px; }
   .btn { padding-inline: 17px; }
   h2 { font-size: 24px; } .cols { padding-block: 30px 44px; } .who { font-size: 17.5px; margin-bottom: 34px; } .cols section + section { margin-top: 42px; }
   .shots, .road { grid-template-columns: 1fr; gap: 22px; }
-  .about h1 { font-size: 32px; } .about .intro .wrap { padding-block: 26px 32px; } .about .intro p { font-size: 17px; }
+  .about h1 { font-size: 32px; } .about .intro .wrap { padding-block: 48px 32px; } .about .intro p { font-size: 17px; }
   dialog > div { padding: 18px 16px 20px; } dialog h2 { font-size: 24px; }
   #jobs li { grid-template-columns: 56px minmax(0, 1fr); } #jobs img { width: 56px; } #jobs span { grid-column: 2; justify-self: start; margin-bottom: 4px; }
   #wiki .net text { font-size: 42px; stroke-width: 12px; visibility: hidden; transform: translateY(22px); } #wiki circle:not(.hit) { r: 13px; stroke-width: 5; } #wiki line { stroke-width: 4; } #wiki line.near { stroke-width: 6; } #wiki circle.hit { r: 44px; } #wiki .net .now text { visibility: visible; } #wiki article { padding: 14px 16px; }
 }
 @media (max-width: 899px) { .room.wide { --ring: 124px; } .room.wide ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 599px) { .room ul, .room.wide ul { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 389px) { .brand { font-size: 20px; gap: 7px; } .top nav { gap: 13px; font-size: 15px; } }
+@media (max-width: 389px) { .brand { font-size: 20px; gap: 7px; } .top nav { gap: 13px; font-size: 15px; } :lang(en) .now .hint { column-gap: 7px; } }
 /* 휴대폰을 가로로 돌렸을 때: PC처럼 글을 왼쪽 잔디에 얹고 건물 전체를 화면 높이에 맞춘다. 폭의 아래 끝은 글자판이 올라온 세로 화면과 헷갈리지 않으려고 둔다 */
 @media (min-width: 560px) and (max-width: 1099px) and (max-height: 500px) {
   :root { --under: on; } .now .tip { inset: auto auto 0 0; width: 218px; max-width: none; transform: none; padding: 8px 12px; } .now:has(.tip:not([hidden])) { z-index: 5; } .now .tip b { font-size: 18px; } .now .tip i, .now .tip p, .now .tip small { font-size: 13.5px; }
   .hero { --h: max(100svh, 250px); --s: min((var(--h) - 14px) / 1528, (100vw - 230px) / 2675); height: var(--h); overflow: hidden; }
   .hero .top { position: absolute; inset: 0 0 auto; height: 44px; padding-inline: 16px; } .hero .brand { font-size: 20px; } .hero .brand img { width: 26px; height: 26px; } .hero .top nav { gap: 18px; font-size: 15px; }
   .say, .find, .now { position: absolute; left: 16px; z-index: 3; padding: 0; } .say { top: 46px; width: 190px; pointer-events: none; } .say h1 { font-size: 19px; } .say p, .words, .now .hint { display: none; }
-  .find { top: 98px; z-index: 4; width: 186px; } .box { height: 40px; } .box input { font-size: 16px; } .found { left: 0; right: auto; top: 44px; width: 320px; max-height: calc(100svh - 150px); }
+  .find { top: 98px; z-index: 4; width: 186px; } .box { height: 40px; } .box input { font-size: 16px; } :lang(en) .box input::placeholder { letter-spacing: -.45px; } .found { left: 0; right: auto; top: 44px; width: 320px; max-height: calc(100svh - 150px); }
   .stage { position: absolute; inset: 0; margin: 0; aspect-ratio: auto; } .world { width: calc(var(--s) * 3952); height: calc(var(--s) * 1752); aspect-ratio: auto; top: calc((var(--h) - var(--s) * 1528) * .6 - var(--s) * 139); left: calc(100vw - var(--s) * 3385); }
   .world > picture { -webkit-mask: linear-gradient(90deg, #0000, #000 9%); mask: linear-gradient(90deg, #0000, #000 9%); }
   .now { left: 10px; bottom: 8px; width: 192px; grid-template-columns: 1fr; gap: 5px; justify-items: start; padding: 6px 8px 8px; background: #fffaf0e6; border-radius: 12px; } .now .line { font-size: 14px; min-height: 0; } .pause { grid-area: auto; min-height: 36px; }
@@ -323,4 +327,4 @@ dialog .lead { font-size: 16px; color: var(--soft); margin-top: 2px; }
 @media (min-width: 560px) and (max-width: 1099px) and (max-height: 500px) { .enlarge { left: 200px; right: auto; }
   #big .tip, #big .tip.high { inset: auto auto 10px 10px; margin: 0; width: 236px; padding: 9px 13px; } #big .tip.far { left: auto; right: 10px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
-@media print { .top nav, .find, .now, .stage { display: none; } }
+@media print { .top nav, .lang, .find, .now, .stage { display: none; } }

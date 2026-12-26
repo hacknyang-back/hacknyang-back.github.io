@@ -3,13 +3,14 @@
 넓은 화면용(wide)과 휴대폰용(tall)을 따로 그린다. 냥이는 새로 그리지 않고 카드의 얼굴 그림을 그대로 쓴다.
 style 속성은 CSP가 막으므로 모두 표현 속성으로 적는다.
 """
+say, up = str, ""  # build.py가 바꿔 준다. say: 글을 지금 만드는 언어로, up: 영어판에서 그림이 있는 곳까지
 INK, ROAD, GRASS, TUFT = "#3b2519", "#5d5048", "#dcebaf", "#9dba62"
 PLUM, BLUE, RED, NOTE, GREEN, CREAM = "#5a3f9e", "#2457c5", "#cf3f2a", "#ffe07a", "#27834a", "#fffaf0"
 JUA = ' font-family="Jua"'
 
 
 def text(x, y, s, size=18, anchor="middle", fill=INK, bold=True, extra=""):
-    return f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" fill="{fill}"{" font-weight=" + chr(34) + "700" + chr(34) if bold else ""}{extra}>{s}</text>'
+    return f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" fill="{fill}"{" font-weight=" + chr(34) + "700" + chr(34) if bold else ""}{extra}>{say(s) if isinstance(s, str) else s}</text>'
 
 
 def path(d, stroke=INK, width=2.5, fill="none", extra=""):
@@ -40,11 +41,11 @@ class Drawing:
         """카드와 같은 둥근 얼굴"""
         i, color = who
         self.add(f'<circle cx="{x}" cy="{y}" r="{r + 5}" fill="{color}" stroke="{INK}" stroke-width="2.5"/>',
-                 f'<image href="img/face/{i}.webp" x="{x - r}" y="{y - r}" width="{2 * r}" height="{2 * r}" clip-path="url(#{self.name}-round)"/>')
+                 f'<image href="{up}img/face/{i}.webp" x="{x - r}" y="{y - r}" width="{2 * r}" height="{2 * r}" clip-path="url(#{self.name}-round)"/>')
 
     def html(self, cls):
         clip = f'<defs><clipPath id="{self.name}-round" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>'
-        return f'<svg class="{cls}" viewBox="0 0 {self.w} {self.h}" role="img" aria-label="{self.alt}">{clip}{self.body}</svg>'
+        return f'<svg class="{cls}" viewBox="0 0 {self.w} {self.h}" role="img" aria-label="{say(self.alt)}">{clip}{self.body}</svg>'
 
 
 def door(x, y, label, deep, w=112, fill=PLUM, size=20):
@@ -82,7 +83,7 @@ def flag(x, y):
 
 def sign(x, y, n, verb, sub, size=37, small=18.5, left=False):
     """번호, 큰 글, 작은 글. left면 x에서 시작하고 아니면 가운데에 놓는다."""
-    wide = len(verb) * size * 0.86
+    wide = len(say(verb)) * size * (0.86 if any(c > "가" for c in say(verb)) else 0.5)
     a = x if left else x - (wide + size * 0.5 + 14) / 2 + size * 0.5
     r = size * 0.5
     return (f'<circle cx="{a:.0f}" cy="{y - size * 0.33:.0f}" r="{r:.0f}" fill="{PLUM}"/>' + text(round(a), round(y - size * 0.33 + size * 0.21), n, round(size * 0.6), fill="#fff", bold=False, extra=JUA)
@@ -150,6 +151,7 @@ THREE = (("배운 것 세 줄", "정한 것, 실수한 것, 남길 말"), ("시�
 
 def slips(x, y, n, w=112, h=29, size=16.5):
     """버전 위에 쌓이는 기록. y는 맨 아래 장의 밑."""
+    size = size if say("시험") == "시험" else 15  # 영어는 글이 길다
     return "".join(rect(x - w / 2, y - (i + 1) * (h + 2), w, h, NOTE, width=2, rx=4) + text(x, y - (i + 1) * (h + 2) + 20.5, THREE[i][0], size) for i in range(n))
 
 

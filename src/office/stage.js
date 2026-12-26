@@ -1,9 +1,11 @@
 // 첫 화면의 사무실: 그림 위의 링크, 소개 풍선, 멈추기, 지휘판과 위키 창, 휴대폰의 크게 보기.
-import { JOBS, NAMES, PAGES } from "./data.js";
+import { TALK } from "./data.js";
 import { W, H, createPaint } from "./paint.js";
 import { createStory } from "./story.js";
+import { LANG, WORDS } from "../js/words.js";
 
 const $ = (q, from = document) => from.querySelector(q), stage = $("#stage"), world = $("#world"), tip = $("#tip"), line = $("#line"), button = $("#pause"), big = $("#big"), pan = $("#pan");
+const { names: NAMES, jobs: JOBS, pages: PAGES } = TALK[LANG];
 const spots = [...document.querySelectorAll(".spot")], still = matchMedia("(prefers-reduced-motion: reduce)");
 const number = Object.fromEntries(PAGES.map((p, i) => [p.id, i])), pages = PAGES.map((p) => ({ ...p, links: p.links.map((id) => number[id]) }));
 let held = null, board = [];
@@ -101,7 +103,7 @@ tip.addEventListener("click", () => held && go(held));
 addEventListener("pageshow", () => hold(null));
 
 // ── 멈추기 ──
-function label(on) { button.setAttribute("aria-pressed", String(!on)); $("span", button).textContent = on ? "멈추기" : "움직이기"; button.classList.toggle("off", !on); }
+function label(on) { button.setAttribute("aria-pressed", String(!on)); $("span", button).textContent = on ? WORDS.pause : WORDS.play; button.classList.toggle("off", !on); }
 button.addEventListener("click", () => {
   const on = button.classList.contains("off");
   label(on);

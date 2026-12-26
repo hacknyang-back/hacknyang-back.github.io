@@ -8,6 +8,7 @@
 4. 메일 주소, 내부 IP, 내 컴퓨터의 폴더 이름이 없는가 (페이지와 저장소의 모든 글)
 5. 그림에 찍은 기기나 위치 같은 숨은 정보가 없는가
 6. 글꼴에 빠진 글자가 없는가
+7. 한국어 쪽과 영어 쪽이 짝이 맞고, 영어 쪽에 옮기지 않은 한국어가 남아 있지 않은가
 """
 import json
 import re
@@ -34,6 +35,7 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.links, self.loads, self.ids, self.text = [], [], set(), []
+        self.words, self.other = [], {}  # 사람이 읽거나 듣는 글, 언어 단추가 가리키는 곳
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -43,9 +45,15 @@ class Page(HTMLParser):
             self.ids.add(a["id"])
         for key in ("href", "src", "srcset"):
             if a.get(key):
-                (self.links if tag == "a" or a.get("rel") == "canonical" else self.loads).append(a[key])
+                (self.links if tag == "a" or a.get("rel") in ("canonical", "alternate") else self.loads).append(a[key])
         if tag == "img" and "alt" not in a:
             self.text.append("\0그림에 alt가 없음: " + a.get("src", ""))
+        self.words += [v for k, v in a.items() if v and k in ("alt", "title", "placeholder", "aria-label", "content") or v and k.startswith("data-") and k != "data-face"]
+        if tag == "a" and a.get("hreflang"):
+            self.other[a["hreflang"]] = a["href"]
+
+    def handle_data(self, data):
+        self.words.append(data)
 
 
 def inside(page, link):
@@ -77,6 +85,18 @@ for path, p in pages.items():
             problems.append(f"{name}: 없는 파일 {link}")
         elif mark and target in pages and mark not in pages[target].ids:
             problems.append(f"{name}: 없는 자리 {link}")
+
+for path, p in pages.items():
+    name = path.relative_to(OUT.resolve()).as_posix()
+    if name == "404.html":
+        continue
+    pair = {"ko": name.removeprefix("en/"), "en": "en/" + name.removeprefix("en/")}
+    for lang, want in pair.items():
+        if lang not in p.other or inside(path, p.other[lang])[0] != (OUT / want).resolve():
+            problems.append(f"{name}: 언어 단추가 {want}로 가지 않음")
+    if name.startswith("en/"):
+        left = [w for w in p.words if re.search("[가-힣ㄱ-ㅎ]", w) and w not in ("한국어", "언어 Language")]
+        problems += [f"{name}: 옮기지 않은 글 {w[:40]}" for w in left]
 
 listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True).stdout.split("\0")
 files = [f for f in OUT.rglob("*") if f.is_file()] + [ROOT / f for f in listed if f and (ROOT / f).is_file()]
