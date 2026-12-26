@@ -55,7 +55,7 @@ const tall = (id) => WALK.cats[id].front[0][3] / WALK.scale;
 /** names: 냥이마다의 이름, pages: 지식 그물의 점 [{ at, links: [번호] }], known: 처음부터 보이는 점의 번호 */
 export function createPaint({ canvas, picture, base, names, pages, known, onFrame }) {
   const g = canvas.getContext("2d"), box = PARTS.box;
-  let img = null, atlas = null, steps = null, glow = null, k = 1, dpr = 1, clock = 0, on = true, still = false, held = null, raf = 0, last = 0, acc = 0, seen = true, shine = 0;
+  let img = null, atlas = null, steps = null, glow = null, k = 1, dpr = 1, clock = 0, on = true, still = false, held = null, raf = 0, last = 0, acc = 0, seen = true, shine = 0, tiny = false;
   const cats = Object.fromEntries(CAST.map((o) => [o.id, { st: "rest", label: "", at: LONG_AGO, flash: null }]));
   const walks = Object.fromEntries(CAST.filter((o) => o.c.walks).map((o) => [o.id, { id: o.id, way: trail(o.id, "neo"), s: 0, at: "home", to: "home", goal: "neo", spot: 0, stay: 0, stuck: 0, v: PACE, far: 0, back: false, side: 1, due: null, orb: false, got: 0, until: 0, then: null }]));
   const notes = new Map(), hops = {}, timers = [];
@@ -184,7 +184,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
     if (made.tail) { g.save(); g.translate(...o.tp); g.rotate(wag * Math.PI / 180); g.translate(-o.tp[0], -o.tp[1]); put(made.tail); g.restore(); }
     g.save(); g.translate(...foot); g.rotate(lean * Math.PI / 180); g.scale(1 - (up - 1) * .35, up);
     g.translate(-foot[0], -foot[1]);
-    if (held === o) { g.strokeStyle = o.id === "neo" ? "#bfe6ff" : "#ffc93c"; g.lineWidth = 13; g.lineJoin = "round"; g.stroke(o.body); }
+    if (held === o) { g.strokeStyle = o.id === "neo" ? "#bfe6ff" : "#ffc93c"; g.lineWidth = tiny ? 30 : 13; g.lineJoin = "round"; g.stroke(o.body); }
     put(made.body);
     if (o.eyes.length && !still) blink(o, made, c);
     if (made.arm) {
@@ -347,7 +347,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
     }
   }
   function bubble(x, y, text, o = {}) {
-    const fs = Math.max(27, 14 * dpr / k);
+    const fs = Math.max(27, (tiny ? 11.5 : 14) * dpr / k);
     g.font = `${fs}px ${FONT}`;
     const w = g.measureText(text).width + fs * 1.25 + (o.dot ? fs * .7 : 0), h = fs * 1.72, tip = fs * .5, r = h / 2;
     x = clamp(x, VX + w / 2 + 8, VX + VW - w / 2 - 8);
@@ -359,10 +359,13 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
     if (o.dot) { g.fillStyle = "#35b06a"; g.beginPath(); g.arc(tx + fs * .2, y0 + h / 2, fs * .23 * (still ? 1 : 1 + .25 * Math.sin(clock * 6)), 0, TAU); g.fill(); tx += fs * .7; }
     g.fillStyle = INK; g.textBaseline = "middle"; g.textAlign = "left"; g.fillText(text, tx, y0 + h / 2 + fs * .05); g.restore();
   }
+  /** 휴대폰 폭에서는 이름표 스무 장이 냥이를 덮는다. 누른 냥이, 아니면 방금 말을 꺼낸 냥이 하나만 이름과 말풍선을 단다 */
+  const since = (o) => cats[o.id].label ? cats[o.id].at : cats[o.id].flash && clock < cats[o.id].flash.end ? cats[o.id].flash.at : LONG_AGO;
   function talk() {
+    const lead = tiny && (held ?? CAST.reduce((a, b) => since(b) > since(a) ? b : a)), shown = (o) => !tiny || o === lead && (o === held || since(o) > LONG_AGO);
     for (const o of CAST) {  // 이름표
-      if (!names[o.id]) continue;
-      const fs = Math.max(23, 12.5 * dpr / k), r = away(o) && rect(o), [x, y] = r ? [(r[0] + r[2]) / 2, r[3] + fs * .35] : TAG[o.id] ?? [o.foot[0], o.foot[1] + fs * .35], h = fs * 1.45;
+      if (!names[o.id] || !shown(o)) continue;
+      const fs = Math.max(23, (tiny ? 11.5 : 12.5) * dpr / k), r = away(o) && rect(o), [x, y] = r ? [(r[0] + r[2]) / 2, r[3] + fs * .35] : TAG[o.id] ?? [o.foot[0], o.foot[1] + fs * .35], h = fs * 1.45;
       g.font = `${fs}px ${FONT}`;
       const w = g.measureText(names[o.id]).width + fs;
       g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); g.fillStyle = o.id === "archon" ? "#ffc93c" : o.id === "neo" ? "#bfe6ff" : INK; g.fill();
@@ -370,7 +373,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
     }
     for (const o of CAST) {
       const now = cats[o.id], [x, y] = head(o);
-      if (held === o) continue;  // 소개 풍선과 겹치지 않게
+      if (held === o || !shown(o)) continue;  // 소개 풍선과 겹치지 않게
       if (now.label) bubble(x, y, now.label, { dot: now.st === "work", fill: FILL[now.st], pop: clock - now.at });
       else if (now.flash && clock < now.flash.end) bubble(x, y, now.flash.label, { fill: now.flash.fill, pop: clock - now.flash.at });
     }
@@ -411,7 +414,8 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
   }
   const wake = () => { if (live() && !raf) { last = 0; raf = requestAnimationFrame(tick); } };
   function size() {
-    dpr = Math.min(2, devicePixelRatio || 1);
+    tiny = canvas.clientWidth < 640;
+    dpr = Math.min(tiny ? 3 : 2, devicePixelRatio || 1);
     const w = Math.min(VW, Math.round(canvas.clientWidth * dpr));
     if (!w || !img || canvas.width === w) return;
     canvas.width = w; canvas.height = Math.round(w * VH / VW); k = w / VW; dpr = w / canvas.clientWidth;

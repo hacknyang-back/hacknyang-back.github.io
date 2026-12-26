@@ -1,4 +1,4 @@
-// 첫 화면의 사무실: 그림 위의 링크, 소개 풍선, 멈추기, 지휘판과 위키 창, 휴대폰의 카메라.
+// 첫 화면의 사무실: 그림 위의 링크, 소개 풍선, 멈추기, 지휘판과 위키 창.
 import { JOBS, NAMES, PAGES } from "./data.js";
 import { W, H, createPaint } from "./paint.js";
 import { createStory } from "./story.js";
@@ -6,7 +6,7 @@ import { createStory } from "./story.js";
 const $ = (q, from = document) => from.querySelector(q), stage = $("#stage"), world = $("#world"), tip = $("#tip"), line = $("#line"), button = $("#pause");
 const spots = [...document.querySelectorAll(".spot")], still = matchMedia("(prefers-reduced-motion: reduce)");
 const number = Object.fromEntries(PAGES.map((p, i) => [p.id, i])), pages = PAGES.map((p) => ({ ...p, links: p.links.map((id) => number[id]) }));
-let held = null, focus = "archon", board = [];
+let held = null, board = [];
 
 const paint = createPaint({
   canvas: $("#moving"), picture: $("#picture"), base: import.meta.url, names: NAMES, pages,
@@ -14,7 +14,7 @@ const paint = createPaint({
 });
 const story = createStory({
   paint, names: NAMES, pages, jobs: JOBS.map((j) => ({ ...j, page: number[j.page] })),
-  tell(text, cat) { line.textContent = text; if (cat) focus = cat; look(); },
+  tell(text) { line.textContent = text; },
   onChange(list) { board = list; if ($("#board").open) fill(); },
 });
 
@@ -28,16 +28,15 @@ function follow() {
   }
   if (held && paint.where(held.dataset.cat).away) place();
 }
-const narrow = () => getComputedStyle(world).getPropertyValue("--camera").trim() === "on";
+/** 휴대폰에서는 사무실이 작아서, 소개를 그림 위가 아니라 한 줄 설명 자리에 편다 */
+const under = () => getComputedStyle(document.documentElement).getPropertyValue("--under").trim() === "on";
 function place() {
+  const low = under(), to = low ? line.parentElement : stage;
+  if (tip.parentElement !== to) to.append(tip);
+  if (low) { tip.style.left = tip.style.top = ""; tip.classList.remove("below"); return; }
   const { r } = paint.where(held.dataset.cat), u = world.clientWidth / W, box = stage.getBoundingClientRect(), at = world.getBoundingClientRect(), half = tip.offsetWidth / 2 + 8;
   const x = at.left - box.left + (r[0] + r[2]) / 2 * u, up = at.top - box.top + r[1] * u - 12, below = up < tip.offsetHeight + 8;
   tip.classList.toggle("below", below);
-  if (narrow()) {  // 휴대폰: 냥이를 가리지 않는 쪽에 가로로 길게 놓는다
-    const low = at.top - box.top + (r[1] + r[3]) / 2 * u > stage.clientHeight / 2;
-    tip.style.left = `${stage.scrollLeft + 10}px`; tip.style.top = low ? "6px" : `${stage.clientHeight - tip.offsetHeight - 6}px`;
-    return;
-  }
   tip.style.left = `${Math.min(Math.max(x, half), stage.clientWidth - half)}px`;
   tip.style.top = `${below ? at.top - box.top + r[3] * u + 14 : up}px`;
 }
@@ -53,44 +52,52 @@ function hold(a, touch = false) {
   $("b", tip).textContent = a.dataset.name; $("i", tip).textContent = a.dataset.product; $("p", tip).textContent = a.dataset.line;
   place();
 }
+function go(a) {
+  hold(a); paint.hop(a.dataset.cat);
+  const dialog = { archon: "#board", neo: "#wiki" }[a.dataset.cat];
+  setTimeout(() => { if (dialog) { hold(null); open($(dialog)); } else location.href = a.href; }, paint.moving ? 420 : 0);
+}
 for (const a of spots) {
-  let touch = false;
-  a.addEventListener("pointerdown", (e) => { touch = e.pointerType !== "mouse"; });
   a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold(a); });
   a.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && document.activeElement !== a) hold(null); });
   a.addEventListener("focus", () => { if (a.matches(":focus-visible")) hold(a); });
   a.addEventListener("blur", () => { if (held === a) hold(null); });
   a.addEventListener("click", (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    if (touch && held !== a) { hold(a, true); release = setTimeout(() => held === a && hold(null), 6000); return; }  // 손가락: 한 번은 소개, 한 번 더 누르면 연다
-    hold(a); paint.hop(a.dataset.cat);
-    const dialog = { archon: "#board", neo: "#wiki" }[a.dataset.cat];
-    setTimeout(() => { if (dialog) { hold(null); open($(dialog)); } else location.href = a.href; }, paint.moving ? 420 : 0);
+    e.preventDefault(); go(a);
   });
 }
-stage.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && !e.target.closest(".spot")) hold(null); });
-addEventListener("pageshow", () => hold(null));
 
-// ── 휴대폰의 카메라 ── 좁은 화면에서는 그림을 크게 두고 이야기의 주인공을 따라간다
-function look() {
-  if (held || button.classList.contains("off") && !stage.classList.contains("calm")) return;  // 들여다보거나 멈춘 동안에는 가만히 있는다
-  const wide = world.clientWidth - stage.clientWidth, high = world.clientHeight - stage.clientHeight;
-  if (!narrow() || !paint.moving) { world.style.transform = ""; return; }
-  const { r } = paint.where(focus), u = world.clientWidth / W;
-  const x = Math.min(wide, Math.max(0, (r[0] + r[2]) / 2 * u - stage.clientWidth / 2)), y = Math.min(high, Math.max(world.clientHeight * .05, (r[1] + r[3]) / 2 * u - stage.clientHeight / 2 - 26));
-  world.style.transform = `translate(${-x}px, ${-y}px)`;
+// ── 손가락 ── 한 번은 소개, 한 번 더 누르면 연다. 작은 화면에서는 냥이가 손가락보다 작아서, 누른 곳에서 가장 가까운 냥이를 고른다
+let finger = false;
+const REACH = 14;  // 냥이의 네모에서 이만큼(화면의 점) 바깥까지 받아 준다
+function nearest(x, y) {
+  let best = null, least = Infinity;
+  for (const a of spots) {
+    const r = a.getBoundingClientRect(), far = Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2);
+    if (x > r.left - REACH && x < r.right + REACH && y > r.top - REACH && y < r.bottom + REACH && far < least) { best = a; least = far; }
+  }
+  return best;
 }
-addEventListener("resize", look);
-setInterval(() => paint.moving && look(), 700);  // 걷는 냥이를 따라간다
+stage.addEventListener("pointerdown", (e) => { finger = e.pointerType !== "mouse"; }, true);
+stage.addEventListener("click", (e) => {
+  if (!finger || !e.detail || tip.contains(e.target)) return;  // detail이 0이면 키보드로 누른 것이다
+  e.preventDefault(); e.stopPropagation();
+  const a = nearest(e.clientX, e.clientY);
+  if (a && a === held) { go(a); return; }
+  hold(a, true);
+  release = setTimeout(() => a && held === a && hold(null), 9000);
+}, true);
+tip.addEventListener("mousedown", (e) => e.preventDefault());  // 누르는 순간 소개가 닫히지 않게 한다
+tip.addEventListener("click", () => held && go(held));
+addEventListener("pageshow", () => hold(null));
 
 // ── 멈추기 ──
 function label(on) { button.setAttribute("aria-pressed", String(!on)); $("span", button).textContent = on ? "멈추기" : "움직이기"; button.classList.toggle("off", !on); }
 button.addEventListener("click", () => {
   const on = button.classList.contains("off");
   label(on);
-  if (on) { stage.classList.remove("calm"); stage.scrollLeft = 0; paint.play(true); begin(); } else paint.play(false);
-  look();
+  if (on) { paint.play(true); begin(); } else paint.play(false);
 });
 let begun = false;
 function begin() { if (!begun) { begun = true; story.start(); } }
@@ -120,6 +127,5 @@ read("unknown");
 
 paint.start().then(() => {
   document.documentElement.classList.add("alive");
-  if (still.matches) { stage.classList.add("calm"); stage.scrollLeft = (world.clientWidth - stage.clientWidth) * .37; label(false); paint.quiet(true); } else { label(true); begin(); }
-  look();
+  if (still.matches) { label(false); paint.quiet(true); } else { label(true); begin(); }
 }).catch(() => { button.hidden = true; });  // 움직임을 못 읽어도 그림과 링크는 그대로 쓸 수 있다

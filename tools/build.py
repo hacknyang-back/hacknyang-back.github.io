@@ -359,7 +359,7 @@ def main():
     (OUT / "data").mkdir()
     shutil.copy(ROOT / "data/releases.json", OUT / "data/releases.json")
     files = {"index.html": home(), "about/index.html": about(), "404.html": lost(), "css/cats.css": cats_css(), "css/spots.css": spots_css(), "office/data.js": data_js(),
-             "css/noscript.css": ".find, .now, #moving { display: none; }\n@media (max-width: 699px) { .stage { height: auto; aspect-ratio: 2750 / 1560; } .world { width: 143.7%; left: -23.6%; top: -7%; transform: none; } }\n", ".nojekyll": "", "robots.txt": f"User-agent: *\nAllow: /\nSitemap: {HOME}/sitemap.xml\n"}
+             "css/noscript.css": ".find, .now, #moving { display: none; }\n", ".nojekyll": "", "robots.txt": f"User-agent: *\nAllow: /\nSitemap: {HOME}/sitemap.xml\n"}
     files |= {f"{c['code'].lower()}/index.html": product(c) for c in CATS}
     urls = "".join(f"<url><loc>{HOME}/{p}</loc></url>" for p in ["", "about/"] + [f"{c['code'].lower()}/" for c in CATS])
     files["sitemap.xml"] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'

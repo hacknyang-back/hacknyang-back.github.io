@@ -125,22 +125,23 @@ def ring_wide(cats):
 
 
 def ring_tall(cats):
-    d = Drawing("rt", 390, 960, RING)
+    """휴대폰용. 카톡에서 열면 보이는 곳이 360x595쯤이라, 제목과 그림이 그 안에 함께 들어오게 단계 사이를 붙였다."""
+    d = Drawing("rt", 390, 622, RING)
     x, road, side = 52, 58, 292
-    d.add(f'<rect x="{x - road / 2}" width="{road}" height="960" fill="{ROAD}"/><path d="M{x} 0V960" stroke="{CREAM}" stroke-width="4" stroke-dasharray="20 18"/>', tufts([(112, 262), (344, 520), (350, 940), (236, 712)]))
+    d.add(f'<rect x="{x - road / 2}" width="{road}" height="622" fill="{ROAD}"/><path d="M{x} 0V622" stroke="{CREAM}" stroke-width="4" stroke-dasharray="20 18"/>', tufts([(112, 124), (346, 480)]))
     # 적은 것이 HKC로 돌아가는 길을 먼저 깔아 다른 그림의 뒤로 보낸다
-    d.add(path("M340 646C366 640 372 622 372 596V196C372 168 368 156 362 150", BLUE, 4.5), head("354 140L371 145L357 158", BLUE))
+    d.add(path("M338 424C366 418 374 402 374 378V130C374 108 370 98 364 92", BLUE, 4.5), head("356 82L373 87L359 100", BLUE))
     d.cat(x, 46, cats[0], 31)
-    d.add(sign(122, 80, 1, "읽고", "앞서 배운 것부터", 29, 17.5, True), library(300, 196, 112))
-    d.add(sign(122, 318, 2, "만들고", "함께 쓰는", 29, 17.5, True), text(107, 372, "디자인으로", 17.5, "start"), door(side, 326, "HSF", 46, 84, RED, 18))
-    d.cat(side, 348, cats[1], 27)
-    d.add(sign(122, 478, 3, "점검하고", "시험과", 29, 17.5, True), text(107, 532, "보안 점검까지", 17.5, "start"))
-    d.cat(side + 6, 490, cats[2], 33)
-    d.add(lens(side + 6, 490, 45), tick(side - 18, 454))
-    d.add(sign(122, 636, 4, "남깁니다", "배운 것과", 29, 17.5, True), text(107, 690, "고친 것을", 17.5, "start"), paper(side + 4, 640, 0.86))
-    d.add(door(x, 792, "발행 문", 22, 82, size=18), text(118, 768, "기록이 빠지면", 17.5, "start"), text(118, 793, "열리지 않아요", 17.5, "start"))
-    d.add(f'<rect x="{x - 24}" y="894" width="48" height="28" fill="{ROAD}"/>', text(x, 915, "공개", 20, fill="#fff"), flag(x - 10, 888))
-    d.add(text(238, 880, "배운 것이 다음 제품의", 26, bold=False, extra=JUA), text(238, 915, "출발선이 됩니다", 26, bold=False, extra=JUA))
+    d.add(sign(122, 52, 1, "읽고", "앞서 배운 것부터", 29, 17.5, True), library(300, 128, 112))
+    d.add(sign(122, 176, 2, "만들고", "함께 쓰는", 29, 17.5, True), text(107, 230, "디자인으로", 17.5, "start"), door(side, 236, "HSF", 10, 84, RED, 18))
+    d.cat(side, 222, cats[1], 27)
+    d.add(sign(122, 290, 3, "점검하고", "시험과", 29, 17.5, True), text(107, 344, "보안 점검까지", 17.5, "start"))
+    d.cat(side + 2, 314, cats[2], 31)
+    d.add(lens(side + 2, 314, 42), tick(side - 21, 281))
+    d.add(sign(122, 404, 4, "남깁니다", "배운 것과", 29, 17.5, True), text(107, 458, "고친 것을", 17.5, "start"), paper(side + 2, 418, 0.86))
+    d.add(door(x, 574, "발행 문", -20, 82, size=18), text(118, 502, "기록이 빠지면", 17.5, "start"), text(118, 527, "열리지 않아요", 17.5, "start"))
+    d.add(f'<rect x="{x - 24}" y="581" width="48" height="28" fill="{ROAD}"/>', text(x, 602, "공개", 20, fill="#fff"), flag(102, 608))
+    d.add(text(270, 572, "배운 것이 다음 제품의", 26, bold=False, extra=JUA), text(270, 604, "출발선이 됩니다", 26, bold=False, extra=JUA))
     return d.html("tall")
 
 
@@ -170,13 +171,13 @@ def gate_wide(cat):
 
 
 def gate_tall(cat):
-    d = Drawing("gt", 390, 800, GATE)
+    d = Drawing("gt", 390, 506, GATE)
     x, road = 74, 64
-    d.add(f'<rect x="{x - road / 2}" width="{road}" height="800" fill="{ROAD}"/><path d="M{x} 0V800" stroke="{CREAM}" stroke-width="4" stroke-dasharray="20 18"/>', tufts([(360, 40), (150, 470), (356, 780)]))
-    for i, y in enumerate((64, 204, 344)):
+    d.add(f'<rect x="{x - road / 2}" width="{road}" height="506" fill="{ROAD}"/><path d="M{x} 0V506" stroke="{CREAM}" stroke-width="4" stroke-dasharray="20 18"/>', tufts([(350, 326), (166, 494)]))
+    for i, y in enumerate((46, 136, 226)):
         d.cat(x, y, cat, 33)
-        d.add(sign(150, y + 4, i + 1, *THREE[i], 26, 17, True), "".join(tick(364 - j * 24, y - 5, 0.7) for j in range(i + 1)))
-    d.add(door(x, 540, "발행 문", 24, 92, size=18), text(160, 540, "세 가지가 모두 있어야", 17.5, "start"), text(160, 565, "문이 열려요", 17.5, "start"))
-    d.cat(x, 706, cat, 33)
-    d.add(flag(112, 690), text(190, 700, "공개", 29, "start", bold=False, extra=JUA), text(190, 728, "누구나 받을 수 있어요", 17, "start"))
+        d.add(sign(150, y + 2, i + 1, *THREE[i], 26, 17, True), "".join(tick(364 - j * 24, y - 7, 0.7) for j in range(i + 1)))
+    d.add(door(x, 378, "발행 문", -8, 92, size=18), text(160, 330, "세 가지가 모두 있어야", 17.5, "start"), text(160, 355, "문이 열려요", 17.5, "start"))
+    d.cat(x, 450, cat, 33)
+    d.add(flag(130, 456), text(200, 446, "공개", 29, "start", bold=False, extra=JUA), text(200, 474, "누구나 받을 수 있어요", 17, "start"))
     return d.html("tall")
