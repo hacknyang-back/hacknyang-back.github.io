@@ -438,6 +438,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
       document.addEventListener("visibilitychange", wake);
       size(); wake();
     },
+    redo() { build(); draw(); },
     wait,
     say(id, st, label = "") { Object.assign(cats[id], { st, label, at: clock }); },
     flash(id, label, secs, fill) { cats[id].flash = { label, at: clock, end: clock + secs, fill }; },

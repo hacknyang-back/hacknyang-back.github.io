@@ -226,13 +226,16 @@ def home():
 <div class="stage" id="stage"><div class="world" id="world">
 <picture><source media="(min-width: 1100px) and (min-resolution: 1.5dppx), (min-width: 2100px)" srcset="office/base-3952.webp"><img id="picture" src="office/base-2400.webp" width="3952" height="1752" fetchpriority="high" alt="고양이들이 함께 일하는 넓은 사무실. 가운데 위에서 아르콘이 지휘봉을 들고, 오른쪽 서재에서 별 모자를 쓴 네오가 커다란 책 위에 앉아 있다"></picture>
 <canvas id="moving" aria-hidden="true"></canvas>{spots}</div>
-<div class="tip" id="tip" role="status" hidden><b></b><i></i><p></p><small>한 번 더 누르면 열려요</small></div></div>
+<div class="tip" id="tip" role="status" hidden><b></b><i></i><p></p><small>한 번 더 누르면 열려요</small></div>
+<button type="button" class="enlarge" id="enlarge" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>크게 보기</button></div>
 <div class="now"><p class="line" id="line">아르콘이 일을 나누고, 네오가 지식을 건네요</p>
 <p class="hint"><span>예시로 움직이는 화면</span><span class="order">아르콘의 지시</span><span class="know">네오의 지식</span></p>
 <button type="button" class="pause" id="pause"><span>멈추기</span></button></div>
 </main></div>
 <div class="plan" id="cats"><div class="wrap">{rooms}</div></div>
 {making()}
+<dialog id="big" aria-label="사무실 크게 보기"><button type="button" class="shut" data-close>닫기</button>
+<div class="pan" id="pan"><div class="field" id="field"></div></div><p class="swipe" id="swipe">손가락으로 밀어서 구경하세요</p></dialog>
 <dialog id="board" aria-labelledby="board-t"><div>
 <header><div><h2 id="board-t">아르콘의 지휘판</h2><p class="lead">지금 누가 무슨 일을 하는지 보여 주는 예시입니다. 실제 작업 기록이 아닙니다.</p></div><button type="button" data-close>닫기</button></header>
 <ul id="jobs"></ul><p id="nojobs">아직 맡은 일이 없어요. 화면이 움직이기 시작하면 여기에 나타나요.</p>

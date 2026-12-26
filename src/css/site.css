@@ -81,6 +81,19 @@ button { cursor: pointer; }
 }
 @media (min-width: 1100px) and (min-aspect-ratio: 9/4) { .world > picture { -webkit-mask: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); mask: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); } }
 
+/* 크게 보기: 휴대폰에서만 나온다. 전체 화면 기능에 기대지 않고, 페이지 위에 덮은 창 안에서 사무실을 손가락으로 민다 */
+.enlarge { display: none; position: absolute; z-index: 3; right: 10px; top: 6px; align-items: center; gap: 6px; min-height: 38px; padding: 3px 13px 3px 10px; background: #fffaf0f2; border: 2.5px solid var(--ink); border-radius: 999px; font-weight: 700; font-size: 14.5px; }
+.enlarge::after { content: ""; position: absolute; inset: -6px; } .enlarge svg { width: 17px; height: 17px; }
+#big { --s: max(100dvh / 1610, .36px); width: 100vw; max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0; background: #d7e594; overflow: hidden; }
+#big[open] { animation: grow .22s ease-out; } @keyframes grow { from { transform: scale(.86); opacity: 0; } }
+html:has(#big[open]) { overflow: hidden; }
+#big .pan { padding: 0; width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.field { position: relative; overflow: hidden; width: calc(var(--s) * 3220); height: calc(var(--s) * 1610); }  /* 그림의 가로 420~3640, 세로 90~1700 */
+.field .world { width: calc(var(--s) * 3952); height: calc(var(--s) * 1752); aspect-ratio: auto; left: calc(var(--s) * -420); top: calc(var(--s) * -90); }
+.field .world > picture { -webkit-mask: none; mask: none; }
+.shut { position: absolute; z-index: 6; right: 12px; top: 12px; min-height: 46px; padding: 5px 20px; background: var(--ink); color: #fff; border: 2.5px solid #fffaf0; border-radius: 999px; font-weight: 700; font-size: 16px; }
+.swipe { position: absolute; z-index: 4; left: 50%; bottom: 18px; transform: translateX(-50%); width: max-content; background: #3b2519e0; color: #fff; border-radius: 999px; padding: 8px 18px; font-size: 15px; pointer-events: none; }
+#big .tip { inset: auto 10px 12px; width: auto; max-width: 420px; margin-inline: auto; transform: none; pointer-events: auto; cursor: pointer; } #big .tip.high { inset: 68px 10px auto; }
 /* 찾기 */
 .box { display: flex; align-items: center; background: #fff; border: 3px solid var(--ink); border-radius: 13px; height: 42px; padding-inline: 12px 4px; gap: 9px; }
 .box:focus-within { outline: 3px solid #1267c4; outline-offset: 2px; }
@@ -306,5 +319,8 @@ dialog .lead { font-size: 16px; color: var(--soft); margin-top: 2px; }
   .world > picture { -webkit-mask: linear-gradient(90deg, #0000, #000 9%); mask: linear-gradient(90deg, #0000, #000 9%); }
   .now { left: 10px; bottom: 8px; width: 192px; grid-template-columns: 1fr; gap: 5px; justify-items: start; padding: 6px 8px 8px; background: #fffaf0e6; border-radius: 12px; } .now .line { font-size: 14px; min-height: 0; } .pause { grid-area: auto; min-height: 36px; }
 }
+@media (max-width: 699px) and (any-pointer: coarse), (min-width: 560px) and (max-width: 1099px) and (max-height: 500px) and (any-pointer: coarse) { .enlarge { display: inline-flex; } }
+@media (min-width: 560px) and (max-width: 1099px) and (max-height: 500px) { .enlarge { left: 200px; right: auto; }
+  #big .tip, #big .tip.high { inset: auto auto 10px 10px; margin: 0; width: 236px; padding: 9px 13px; } #big .tip.far { left: auto; right: 10px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 @media print { .top nav, .find, .now, .stage { display: none; } }

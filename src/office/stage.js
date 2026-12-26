@@ -1,9 +1,9 @@
-// 첫 화면의 사무실: 그림 위의 링크, 소개 풍선, 멈추기, 지휘판과 위키 창.
+// 첫 화면의 사무실: 그림 위의 링크, 소개 풍선, 멈추기, 지휘판과 위키 창, 휴대폰의 크게 보기.
 import { JOBS, NAMES, PAGES } from "./data.js";
 import { W, H, createPaint } from "./paint.js";
 import { createStory } from "./story.js";
 
-const $ = (q, from = document) => from.querySelector(q), stage = $("#stage"), world = $("#world"), tip = $("#tip"), line = $("#line"), button = $("#pause");
+const $ = (q, from = document) => from.querySelector(q), stage = $("#stage"), world = $("#world"), tip = $("#tip"), line = $("#line"), button = $("#pause"), big = $("#big"), pan = $("#pan");
 const spots = [...document.querySelectorAll(".spot")], still = matchMedia("(prefers-reduced-motion: reduce)");
 const number = Object.fromEntries(PAGES.map((p, i) => [p.id, i])), pages = PAGES.map((p) => ({ ...p, links: p.links.map((id) => number[id]) }));
 let held = null, board = [];
@@ -31,9 +31,14 @@ function follow() {
 /** 휴대폰에서는 사무실이 작아서, 소개를 그림 위가 아니라 한 줄 설명 자리에 편다 */
 const under = () => getComputedStyle(document.documentElement).getPropertyValue("--under").trim() === "on";
 function place() {
-  const low = under(), to = low ? line.parentElement : stage;
+  const to = big.open ? big : under() ? line.parentElement : stage;
   if (tip.parentElement !== to) to.append(tip);
-  if (low) { tip.style.left = tip.style.top = ""; tip.classList.remove("below"); return; }
+  if (to !== stage) {
+    const { top, bottom, left, right } = held.getBoundingClientRect();
+    tip.style.left = tip.style.top = ""; tip.classList.remove("below");
+    tip.classList.toggle("high", big.open && (top + bottom) / 2 > innerHeight * .6); tip.classList.toggle("far", big.open && (left + right) / 2 < innerWidth / 2);  // 크게 볼 때는 냥이를 가리지 않는 쪽에 편다
+    return;
+  }
   const { r } = paint.where(held.dataset.cat), u = world.clientWidth / W, box = stage.getBoundingClientRect(), at = world.getBoundingClientRect(), half = tip.offsetWidth / 2 + 8;
   const x = at.left - box.left + (r[0] + r[2]) / 2 * u, up = at.top - box.top + r[1] * u - 12, below = up < tip.offsetHeight + 8;
   tip.classList.toggle("below", below);
@@ -55,7 +60,7 @@ function hold(a, touch = false) {
 function go(a) {
   hold(a); paint.hop(a.dataset.cat);
   const dialog = { archon: "#board", neo: "#wiki" }[a.dataset.cat];
-  setTimeout(() => { if (dialog) { hold(null); open($(dialog)); } else location.href = a.href; }, paint.moving ? 420 : 0);
+  setTimeout(() => { if (dialog) { hold(null); open($(dialog)); return; } if (big.open) history.replaceState({ ...history.state, at: [pan.scrollLeft, pan.scrollTop] }, ""); location.href = a.href; }, paint.moving ? 420 : 0);
 }
 for (const a of spots) {
   a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold(a); });
@@ -79,15 +84,18 @@ function nearest(x, y) {
   }
   return best;
 }
-stage.addEventListener("pointerdown", (e) => { finger = e.pointerType !== "mouse"; }, true);
-stage.addEventListener("click", (e) => {
-  if (!finger || !e.detail || tip.contains(e.target)) return;  // detail이 0이면 키보드로 누른 것이다
+function press(e) {
+  if (!finger || !e.detail || e.target.closest(".tip, .enlarge")) return;  // detail이 0이면 키보드로 누른 것이다
   e.preventDefault(); e.stopPropagation();
   const a = nearest(e.clientX, e.clientY);
   if (a && a === held) { go(a); return; }
   hold(a, true);
   release = setTimeout(() => a && held === a && hold(null), 9000);
-}, true);
+}
+for (const area of [stage, pan]) {
+  area.addEventListener("pointerdown", (e) => { finger = e.pointerType !== "mouse"; }, true);
+  area.addEventListener("click", press, true);
+}
 tip.addEventListener("mousedown", (e) => e.preventDefault());  // 누르는 순간 소개가 닫히지 않게 한다
 tip.addEventListener("click", () => held && go(held));
 addEventListener("pageshow", () => hold(null));
@@ -103,8 +111,45 @@ let begun = false;
 function begin() { if (!begun) { begun = true; story.start(); } }
 
 // ── 지휘판과 위키 ──
-function open(dialog) { if (dialog.id === "board") fill(); dialog.showModal(); }
-for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
+// 휴대폰에서는 창을 열 때마다 방문 기록에 한 칸을 더한다. 뒤로 가기를 누르면 사이트를 나가지 않고 위에 있는 창만 닫힌다
+const layers = [];  // 열려 있는 창의 id. 방문 기록의 state.open과 늘 같다
+function open(dialog, push = true) {
+  if (dialog.open || layers.includes(dialog.id)) return;
+  if (dialog.id === "board") fill();
+  if (dialog === big) { hold(null); $("#field").append(world); }
+  dialog.showModal();
+  if (dialog === big) {  // 아르콘이 보이는 곳에서 시작한다. 제품 페이지를 보고 돌아왔으면 보던 곳에서 이어 간다
+    sharpen();
+    const at = !push && history.state.at, r = $(".s-archon").getBoundingClientRect(), box = pan.getBoundingClientRect();
+    if (at) pan.scrollTo(...at); else pan.scrollTo(r.left - box.left + pan.scrollLeft + r.width / 2 - box.width / 2, r.top - box.top + pan.scrollTop + r.height / 2 - box.height * .4);
+  }
+  if (!under() && !layers.length) return;
+  layers.push(dialog.id);
+  if (push) history.pushState({ open: [...layers] }, "");
+}
+/** 크게 보면 처음에 받은 그림은 흐리다. 큰 그림을 그때 받아서 바꾼다 */
+async function sharpen() {
+  const picture = $("#picture"), i = new Image();
+  if (picture.naturalWidth === W) return;
+  i.src = new URL("base-3952.webp", import.meta.url).href;
+  try { await i.decode(); picture.src = i.src; await picture.decode(); paint.redo(); } catch { /* 못 받으면 처음 그림을 그대로 쓴다 */ }
+}
+function shut(dialog) {
+  if (dialog === big && world.parentElement !== stage) { hold(null); stage.prepend(world); }
+  dialog.close();
+}
+function sync() {
+  const want = history.state?.open ?? [];
+  while (layers.some((id, i) => want[i] !== id)) shut($(`#${layers.pop()}`));
+  for (const id of want.slice(layers.length)) open($(`#${id}`), false);
+}
+addEventListener("popstate", sync);
+for (const d of document.querySelectorAll("dialog")) {
+  d.addEventListener("click", (e) => { if (e.target === d && d !== big || e.target.closest("[data-close]")) shut(d); });
+  d.addEventListener("close", () => { shut(d); const at = layers.indexOf(d.id); if (at >= 0) history.go(at - layers.length); });  // 단추나 Esc로 닫으면 방문 기록도 되돌린다
+}
+$("#enlarge").addEventListener("click", () => open(big));
+pan.addEventListener("pointerdown", () => { $("#swipe").hidden = true; });
 function fill() {
   const rows = $("#jobs"), one = $("#job");
   rows.replaceChildren(...board.map((job) => {
@@ -127,5 +172,7 @@ read("unknown");
 
 paint.start().then(() => {
   document.documentElement.classList.add("alive");
+  $("#enlarge").hidden = false;
   if (still.matches) { label(false); paint.quiet(true); } else { label(true); begin(); }
+  if (under()) sync(); else if (history.state?.open) history.replaceState(null, "");  // 제품 페이지를 보고 돌아오면 보던 창을 다시 연다
 }).catch(() => { button.hidden = true; });  // 움직임을 못 읽어도 그림과 링크는 그대로 쓸 수 있다
