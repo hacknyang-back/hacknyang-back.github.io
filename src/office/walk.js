@@ -21,7 +21,7 @@ export const close = (a, b) => Math.hypot((a.x - b.x) / 100, (a.y - b.y) / 55);
 export function along(way, s) {
   for (let i = 1; i < way.length; i++) {
     const [a, b] = [way[i - 1], way[i]], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (s <= d || i === way.length - 1) { const u = Math.min(1, s / d); return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, left: b[0] < a[0], up: b[1] < a[1], leg: i }; }
+    if (s <= d || i === way.length - 1) { const u = Math.min(1, s / (d || 1)); return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, left: b[0] < a[0], up: b[1] < a[1], leg: i }; }
     s -= d;
   }
 }
@@ -31,12 +31,13 @@ export function floorAt(base, x) {
   while (i < base.length - 4 && x > base[i + 2]) i += 2;
   return base[i + 1] + (x - base[i]) * (base[i + 3] - base[i + 1]) / (base[i + 2] - base[i]);
 }
-/** 걷는 냥이 하나. o = { id, x, y, left, up, far: 걸은 거리, lift: 뛰어오른 높이, ring: 가리켰을 때 두르는 테두리의 두께(화면의 점) }. 네 장이면 1234, 두 장이면 번갈아 */
+/** 걷는 냥이 하나. o = { id, x, y, left, up, set: 앞뒤 말고 따로 정한 모습, far: 걸은 거리, lift: 뛰어오른 높이, flat: 몸이 눌린 만큼, ring: 가리켰을 때 두르는 테두리의 두께(화면의 점) }. 네 장이면 1234, 두 장이면 번갈아 */
 export function drawCat(g, sheet, o) {
-  const set = WALK.cats[o.id][o.up ? "back" : "front"], z = WALK.scale, step = o.far / 26, [ax, ay, w, h, mid] = set[Math.floor(step) % set.length], bob = Math.abs(Math.sin(step * Math.PI / 2)) * 2.5 + (o.lift ?? 0);
+  const set = WALK.cats[o.id][o.set ?? (o.up ? "back" : "front")], z = WALK.scale, step = o.far / 26, [ax, ay, w, h, mid] = set[Math.floor(step) % set.length], bob = Math.abs(Math.sin(step * Math.PI / 2)) * 2.5 + (o.lift ?? 0);
   g.save(); g.translate(o.x, o.y);
   g.fillStyle = `rgba(40,30,70,${.2 * Math.max(0, 1 - (o.lift ?? 0) / 40)})`; g.beginPath(); g.ellipse(0, -4, 46, 14, 0, 0, TAU); g.fill();  // 뜨면 그림자가 옅어진다
   if (o.left) g.scale(-1, 1);
+  if (o.flat) g.scale(1 + o.flat * .6, 1 - o.flat);
   const draw = () => g.drawImage(sheet, ax, ay, w, h, -mid, 3 - h / z - bob, w / z, h / z);
   if (o.ring) { g.shadowColor = "#ffc93c"; for (let i = 0; i < 8; i++) { g.shadowOffsetX = Math.cos(i * TAU / 8) * o.ring; g.shadowOffsetY = Math.sin(i * TAU / 8) * o.ring; draw(); } g.shadowColor = "transparent"; }
   draw();

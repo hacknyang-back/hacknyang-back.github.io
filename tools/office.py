@@ -7,12 +7,16 @@
     empty.png    새 냥이 아홉이 없는 사무실. 냥이가 움직일 때 뒤로 보일 바탕이다
     cut/*.png    새 냥이 아홉의 투명 그림. 가구에 가린 곳은 비어 있다
     big/*.png    같은 그림을 원본에서 세 배 크기로 뽑은 것. 카드와 제품 페이지에 또렷하게 쓴다
+    walk/*.png   문에 손님이 오는 장면의 걷는 그림. prism-front-1~4, guest-front-1~4, guest-back-1~4, prism-front-hello(투명. tools/steps.py가 오려 준다. 그림 1.2점이 사무실 1점)
+                 낮잠 고양이가 산책하는 장면: sleeper-front-1~4, sleeper-back-1~4, sleeper-pose-stretch, crouch, leap, land
+    tower.png    낮잠 고양이와 zZ 풍선이 없는 빈 캣타워. 놓을 자리는 아래의 TOWER
 
 하는 일
     1. 바탕 그림을 두 크기로 줄인다
     2. v1.0.0의 자리표를 새 그림에 맞게 오른쪽으로 640점 옮기고, 새 냥이의 테두리와 꼬리와 눈을 더한다
     3. 움직임에 쓸 조각을 한 장(cats.webp)에 모은다
     4. 카드의 둥근 얼굴과 제품 페이지의 자리 그림을 자른다. 모두 같은 사무실 그림에서 나온다
+    5. 손님과 프리즘과 낮잠 고양이의 걷는 그림을 한 장(visit.webp)에 모은다
 """
 import io
 import json
@@ -27,7 +31,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 OFFICE, FACE, SEAT = ROOT / "src/office", ROOT / "src/img/face", ROOT / "src/img/seat"
 FROM, LEFT, BIG = "v1.0.0", 640, 3
-VIEW = [640, 90, 2760, 1610]  # 움직임을 그리는 곳: 건물과 그 둘레. 잔디까지 그리면 느려진다
+VIEW = [0, 90, 3400, 1610]  # 움직임을 그리는 곳: 건물과 그 둘레, 손님이 걸어오는 왼쪽 길. 오른쪽 잔디까지 그리면 느려진다
 
 # 새 냥이: 그림의 왼쪽 위 자리, 눈 둘(그림 안의 x, y, 폭, 높이), 꼬리를 두르는 선과 꼬리의 뿌리
 NEW = {
@@ -38,7 +42,7 @@ NEW = {
     "maestro": dict(at=(1072, 839), eyes=[(44, 43, 17, 19), (84, 43, 17, 19)], root=(28, 131),
                     tail=[(0, 84), (25, 84), (25, 118), (25.8, 126), (27.3, 132), (29.5, 137.5), (29.5, 141), (0, 141)]),
     "trace": dict(at=(2150, 1131), eyes=[(20, 55, 16, 17), (56, 58, 17, 18)]),  # 꼬리를 의자에 말고 있다
-    "access": dict(at=(1184, 667), eyes=[(71, 59, 12, 18), (106, 56, 11, 17)], root=(32, 134),
+    "access": dict(at=(893, 1266), eyes=[(71, 59, 12, 18), (106, 56, 11, 17)], root=(32, 134),
                    tail=[(0, 88), (22, 88), (26, 104), (29, 118), (30.2, 126), (30.5, 134), (30.5, 143), (0, 143)]),
     "atlas": dict(at=(1886, 1091), eyes=[(39, 45, 20, 20), (84, 45, 20, 20)], root=(106, 143),
                   tail=[(108, 121), (107.8, 131), (108, 138), (106.6, 145), (105, 151), (139, 151), (139, 117), (121, 117), (118, 121)]),
@@ -54,11 +58,32 @@ GONE = {"neo", "white", "phone", "wave", "rug"}  # 새 그림으로 바뀐 옛 �
 ROUND = {
     "neo": (2406, 868, 214), "archon": (1606, 466, 212), "prompt": (2146, 806, 168), "dock": (2085, 610, 176), "cube": (2294, 725, 168), "maestro": (1138, 912, 178),
     "aegis": (1166, 480, 176), "scout": (1944, 694, 170), "sentinel": (2284, 1030, 184), "prism": (2806, 1220, 184), "loupe": (1798, 768, 176), "trace": (2214, 1214, 184),
-    "rescue": (1353, 972, 176), "noah": (3057, 1186, 188), "atlas": (1955, 1176, 190), "access": (1266, 756, 196), "vault": (2502, 1044, 176), "snap": (1506, 1100, 176), "flow": (2912, 1008, 184),
+    "rescue": (1353, 972, 176), "noah": (3057, 1186, 188), "atlas": (1955, 1176, 190), "access": (975, 1355, 196), "vault": (2502, 1044, 176), "snap": (1506, 1100, 176), "flow": (2912, 1008, 184),
 }
 
 # 이 넷은 사무실에서 옆이나 뒤를 본다. 카드에서는 얼굴이 보여야 하므로, 정면을 보던 때(v1.1.0을 만들던 2026-12-25)의 사무실에서 자른 얼굴을 그대로 둔다
 KEEP = {"flow", "prism", "access", "trace"}
+
+
+# 문으로 가는 길에서 냥이를 가리는 것. 좌표는 새 그림의 점이고, 뜻은 walk-parts.js의 front와 같다
+FRONT = [
+    dict(name="partition", base=[2495, 1243.7, 2511, 1252.5, 2659, 1171.1], path=[2495, 1243.7, 2495, 1173.7, 2643, 1092.3, 2659, 1101.1, 2659, 1171.1, 2511, 1252.5]),
+    dict(name="desk_prism", base=[2789, 1330.5, 2861, 1370.1, 2987, 1300.9], path=[2789, 1330.5, 2789, 1271.5, 2915, 1202.3, 2987, 1241.9, 2987, 1300.9, 2861, 1370.1]),
+    dict(name="chair", base=[2150, 1300, 2215, 1335, 2283, 1300], path=[2214, 1228, 2215.5, 1170, 2216.5, 1160, 2219, 1156, 2231, 1149, 2236, 1147.5, 2243, 1148.5, 2257, 1156, 2287, 1170, 2293, 1176, 2297, 1185, 2298.5, 1200, 2299, 1262, 2296, 1267, 2285, 1273, 2282, 1276.5, 2284, 1283, 2283.5, 1300, 2215, 1336, 2150, 1306, 2146, 1280, 2150, 1273, 2197, 1244, 2205, 1241.5, 2221, 1242]),
+    dict(name="screen", base=[1553, 1341, 1743, 1238], path=[1541.5, 1264.5, 1590, 1238, 1728, 1160.5, 1744.5, 1169.5, 1744.5, 1238.5, 1698, 1262, 1592, 1320, 1553, 1300, 1541.5, 1292]),
+    dict(name="pot", base=[1515, 1288, 1590, 1288], path=[1502, 1242, 1506, 1238, 1514, 1236.5, 1522, 1237, 1515, 1224, 1510, 1208, 1510.5, 1205, 1516, 1205, 1527, 1211, 1536, 1221, 1536, 1212, 1540, 1198, 1545, 1188, 1548, 1187, 1551, 1190, 1557, 1203, 1559.5, 1214, 1559, 1223, 1566, 1213, 1580, 1206, 1584.5, 1206, 1584, 1213, 1577, 1229, 1573, 1236, 1583, 1235.5, 1591, 1237, 1544, 1264, 1541.5, 1292, 1525, 1284, 1519, 1271, 1517, 1262, 1520, 1257, 1509, 1250]),
+]
+# 앞문. 안쪽에 있는 냥이는 벽과 차양에 가린다. hole은 문이 열렸을 때 안이 보이는 곳이다
+DOOR = dict(
+    wall=[1100, 1049, 1304, 1161.5, 1309.5, 1166, 1310, 1179, 1345, 1199, 1400, 1228.5, 1438, 1249.5, 1452.5, 1242.5, 1480, 1257, 1550, 1296.5, 1592, 1319, 1700, 1378, 1700, 1540, 1480, 1420, 1430, 1393, 1298, 1323, 1100, 1210],
+    awning=[1290, 1171, 1310, 1179, 1345, 1199, 1380, 1218.5, 1400, 1228.5, 1438.5, 1249.5, 1440.5, 1251, 1440.5, 1272, 1437, 1276, 1412, 1288.5, 1408, 1293, 1402, 1295.5, 1396, 1294, 1390, 1286, 1388, 1281, 1384, 1284, 1378, 1284, 1372, 1279, 1369.5, 1273, 1364, 1274.5, 1358, 1271, 1353, 1262, 1349, 1264.5, 1343, 1264.5, 1336, 1258, 1333, 1251, 1328, 1254.5, 1321, 1253, 1315, 1243.5, 1309, 1243.5, 1302, 1242, 1296, 1232, 1290, 1233, 1282, 1231, 1276, 1222, 1270, 1223.5, 1263, 1222, 1257, 1211, 1256, 1201, 1258, 1197.5],
+    hole=[1311.5, 1200, 1419.5, 1258, 1419.5, 1377.5, 1311.5, 1317],
+    base=[1298, 1323, 1430, 1393],
+)
+TOWER = (912, 408)  # 빈 캣타워 그림의 왼쪽 위
+# 담 밖에 있는 고양이를 가리는 나무와 이지스 뒤의 덤불. 아래로 이어진 담까지 자를 네모(x0, y0, x1, y1)
+COVER = {"tree": (2190, 340, 2400, 640), "bush": (1030, 312, 1236, 600)}
+CHAIR = (2728, 1137, 112, 166)  # 프리즘이 일어난 자리. 바닥에 그려 둔 그림자를 걷어 낸다
 
 
 def old(name):
@@ -181,8 +206,56 @@ def main(src):
             group[k] = shift(v)
     walk["seat"] = {k: [v[0] + LEFT, *v[1:]] for k, v in walk["seat"].items()}
     walk["front"] = [dict(f, base=shift(f["base"]), path=shift(f["path"])) for f in walk["front"]]
+    walk["front"] += FRONT
+    walk["door"] = DOOR
     walk["neo"] = {"book": [2408, 963]}
+
+    # 손님이 오는 장면의 그림. 이미 있는 walk.webp는 건드리지 않고 한 장을 따로 만든다
+    steps = {p.stem: Image.open(p).convert("RGBA") for p in sorted((src / "walk").glob("*.png"))}
+    cx, cy, cw, ch = CHAIR
+    floor = empty[cy : cy + ch, cx : cx + cw].astype(np.float32)
+    tint = floor[..., 2] / np.maximum(floor[..., 0], 1)  # 그림자는 바닥색에 (.86, .84, .80)을 곱한 것이라 파란빛이 준다
+    dark = np.where(floor.min(2) > 150, ((1.138 - tint) / .086).clip(0, 1), 0)[..., None]
+    dark[: 1258 - cy] = 0
+    steps["seat"] = Image.fromarray((floor / (1 - dark + dark * np.float32([.86, .84, .80]))).clip(0, 255).round().astype(np.uint8)).convert("RGBA")
+    steps["tower"] = Image.open(src / "tower.png").convert("RGBA")
+    x = y = tall = 0
+    spot = {}
+    for name in sorted(steps, key=lambda n: (-steps[n].height, n)):
+        w, h = steps[name].size
+        if x + w > 1024:
+            x, y, tall = 0, y + tall + 2, 0
+        spot[name], x, tall = (x, y), x + w + 2, max(tall, h)
+    page = Image.new("RGBA", (1024, y + tall))
+    for name, at in spot.items():
+        page.paste(steps[name], at)
+    page.save(OFFICE / "visit.webp", quality=90, alpha_quality=100, method=6)
+
+    def frame(name):
+        a = np.asarray(steps[name])[..., 3]
+        head = np.nonzero((a[: int(a.shape[0] * .5)] > 128).sum(0) > 8)[0]  # 꼬리와 수염을 빼고 머리의 가운데
+        return [*spot[name], *steps[name].size, round(float(head.min() + head.max() + 1) / 2, 1)]
+
+    for name in sorted(steps):
+        if name.count("-") == 2:
+            who, side, n = name.split("-")
+            walk["cats"].setdefault(who, {"on": 1}).setdefault(side if n.isdigit() else n, []).append(frame(name))
+    walk["seat"]["prism"] = [*CHAIR, *spot["seat"], 1]
+    walk["seat"]["sleeper"] = [*TOWER, *steps["tower"].size, *spot["tower"], 1]
+    bare = Image.fromarray(room)  # 캣타워의 두 고양이가 없는 사무실
+    bare.paste(steps["tower"], TOWER)
+    x, y, w, h, ax, ay = walk["seat"]["aegis"]
+    seat = Image.open(OFFICE / "walk.webp").convert("RGBA").crop((ax, ay, ax + w, ay + h))
+    bare.paste(seat, (x, y), seat)
+    bare = cv2.GaussianBlur(np.asarray(bare), (0, 0), .6).astype(int)
+    walk["cover"] = {}
+    for name, (x0, y0, x1, y1) in COVER.items():
+        a = bare[y0:y1, x0:x1]
+        light = ((a[..., 1] >= 196) & (a[..., 2] <= 170)).astype(np.uint8)  # 잔디는 밝은 풀빛이다
+        _, label = cv2.connectedComponents(light, connectivity=4)
+        walk["cover"][name] = outline(np.where(label == label[2, x1 - x0 >> 1], 0, 255).astype(np.uint8), x0, y0)  # 위쪽 가운데의 잔디와 이어지지 않은 곳
     head = old("walk-parts.js").decode("utf-8").split("export const")[0].replace("2336×1752", f"{W}×{H}").replace("그림에서 뽑았으므로 손으로 고치지 않는다", "tools/office.py가 만든다. 손으로 고치지 않는다")
+    head = head.replace("// neo: ", "// door: 앞문의 벽, 차양, 문이 열렸을 때 안이 보이는 곳, 벽의 바닥선. cover: 담 밖의 고양이를 가리는 나무와 덤불. cats와 seat의 on, 끝의 1: walk.webp가 아니라 visit.webp에 있다\n// neo: ")
     head = head.replace("neo: 책의 가운데, 책장의 두 끝, 이마의 별, 얼굴의 가운데. 빛과 지식 구슬이 나오는 곳", "neo: 책의 가운데. 빛과 지식 구슬이 나오는 곳")
     rows = ",\n".join(f'  "{k}": ' + ("[\n    " + ",\n    ".join(dump(f) for f in v) + "\n  ]" if k == "front" else dump(v)) for k, v in walk.items())
     (OFFICE / "walk-parts.js").write_text(head + "export const WALK = {\n" + rows + "\n};\n", "utf-8", newline="\n")

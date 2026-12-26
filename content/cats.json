@@ -359,7 +359,7 @@
       "id": "access", "code": "TAC", "name": "액세스", "product": "터미널 접속 센터", "english": "Terminal Access Center", "room": "desk", "tag": "접속·전송",
       "color": "#17cfe0", "repo": "Terminal-Access-Center-TAC", "status": "release",
       "line": "윈도우에서 서버에 접속하고 파일을 옮기는 가벼운 프로그램입니다",
-      "trait": "열쇠로 서버 문을 열어 주는 중",
+      "trait": "연못가에서 서버 문을 열어 주는 중",
       "who": "윈도우에서 리눅스 서버를 다루는 학생과 실무자를 위한 프로그램입니다. 가입이 필요 없습니다.",
       "keywords": ["SSH", "SFTP", "터미널", "접속", "원격", "xshell", "putty", "파일 전송", "액세스"],
       "tasks": [
