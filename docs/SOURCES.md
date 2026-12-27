@@ -25,36 +25,36 @@ v1.5.1의 걷는 액세스도 HackNyang의 그림입니다. 걷는 모습 한 �
 
 영어판(v1.4.0)의 글은 이 사이트의 한국어 글을 옮긴 것입니다. 새로 더한 내용은 제품 화면의 언어뿐이고, 저장소의 문서와 코드에서 확인했습니다. 냥이의 영어 이름은 저장소와 그림 파일에서 쓰던 이름입니다.
 
-공개 저장소의 README, 로드맵, 기록과 화면 그림만 썼습니다. 화면 그림은 크기를 줄이거나 필요한 곳만 잘랐습니다. v1.7.0을 만들며 다시 읽은 커밋은 다음과 같습니다. HSF와 Dev Kit만 v1.1.0 때 읽은 것입니다.
+공개 저장소의 README, 로드맵, 기록과 화면 그림만 썼습니다. 화면 그림은 크기를 줄이거나 필요한 곳만 잘랐습니다. v1.7.0을 만들며 다시 읽은 커밋은 다음과 같습니다. HSF와 Dev Kit만 v1.1.0 때 읽은 것입니다. DRC, FAC, FRC, KAC, MFC, PVC, SOC, TAC는 2026년 12월 28일에 새 버전에 맞춰 다시 읽었습니다.
 
 | 저장소 | 커밋 |
 | --- | --- |
 | [Data-Recovery-and-Digital-Forensics-Center-DFC](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC) | `1a11e21` (2026-12-27) |
 | [Database-Orchestration-Center-DBOC](https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC) | `a613c3c` (2026-12-27) |
-| [Disaster-Recovery-Center-DRC](https://github.com/hacknyang-back/Disaster-Recovery-Center-DRC) | `4d156f9` (2026-12-27) |
+| [Disaster-Recovery-Center-DRC](https://github.com/hacknyang-back/Disaster-Recovery-Center-DRC) | `4e06a53` (2026-12-28) |
 | [Docker-Administration-Center-DAC](https://github.com/hacknyang-back/Docker-Administration-Center-DAC) | `4dc48ee` (2026-12-26) |
-| [File-Recovery-Center-FRC](https://github.com/hacknyang-back/File-Recovery-Center-FRC) | `3b3a06a` (2026-12-27) |
-| [Firewall-Administration-Center-FAC](https://github.com/hacknyang-back/Firewall-Administration-Center-FAC) | `80eb870` (2026-12-26) |
+| [File-Recovery-Center-FRC](https://github.com/hacknyang-back/File-Recovery-Center-FRC) | `b569ef9` (2026-12-27) |
+| [Firewall-Administration-Center-FAC](https://github.com/hacknyang-back/Firewall-Administration-Center-FAC) | `46504a3` (2026-12-27) |
 | [HackNyang-Dev-Kit](https://github.com/hacknyang-back/HackNyang-Dev-Kit) | `67156c0` (2026-12-25) |
 | [IT-Operations-Center-ITOC](https://github.com/hacknyang-back/IT-Operations-Center-ITOC) | `923af69` (2026-12-26) |
 | [Kali-Security-Center-KSC](https://github.com/hacknyang-back/Kali-Security-Center-KSC) | `e936adc` (2026-12-26) |
-| [Kubernetes-Administration-Center-KAC](https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC) | `31554e6` (2026-12-26) |
+| [Kubernetes-Administration-Center-KAC](https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC) | `6cb8c17` (2026-12-27) |
 | [Linux-Administration-Center-LAC](https://github.com/hacknyang-back/Linux-Administration-Center-LAC) | `2fea394` (2026-12-26) |
-| [Mobile-Forensics-Center](https://github.com/hacknyang-back/Mobile-Forensics-Center) | `723964c` (2026-12-27) |
+| [Mobile-Forensics-Center](https://github.com/hacknyang-back/Mobile-Forensics-Center) | `73f1c13` (2026-12-27) |
 | [Multi-Agent-Orchestrator-MAO](https://github.com/hacknyang-back/Multi-Agent-Orchestrator-MAO) | `bdb61d9` (2026-12-26) |
-| [Password-Vault-Center-PVC](https://github.com/hacknyang-back/Password-Vault-Center-PVC) | `99ea7e5` (2026-12-25) |
+| [Password-Vault-Center-PVC](https://github.com/hacknyang-back/Password-Vault-Center-PVC) | `a4283a4` (2026-12-27) |
 | [SCC](https://github.com/hacknyang-back/SCC) | `c2a91b8` (2026-12-27) |
 | [Security-Assessment-Center-SAC](https://github.com/hacknyang-back/Security-Assessment-Center-SAC) | `9d63a3d` (2026-12-27) |
-| [Security-Operations-Center-SOC](https://github.com/hacknyang-back/Security-Operations-Center-SOC) | `0a03d9a` (2026-12-27) |
+| [Security-Operations-Center-SOC](https://github.com/hacknyang-back/Security-Operations-Center-SOC) | `8f5713f` (2026-12-27) |
 | [Shared-Foundation-HSF](https://github.com/hacknyang-back/Shared-Foundation-HSF) | `750bc0d` (2026-12-24) |
-| [Terminal-Access-Center-TAC](https://github.com/hacknyang-back/Terminal-Access-Center-TAC) | `e6cc8c6` (2026-12-26) |
+| [Terminal-Access-Center-TAC](https://github.com/hacknyang-back/Terminal-Access-Center-TAC) | `9efa210` (2026-12-28) |
 | [Workflow-Center](https://github.com/hacknyang-back/Workflow-Center) | `8068b89` (2026-12-26) |
 
 ### 자세한 소개 (v1.7.0)
 
 - **글**: 기능, 패치, 검증, 보안 점검, 잰 값은 위 저장소의 README, 변경 이력, 검증 기록, 보안 기록에서 골라 쉬운 말로 줄였습니다. 칸마다 원문으로 가는 링크가 있습니다. 숫자는 그 기록에 있는 것만 썼고, 1초보다 짧은 값은 읽기 쉽게 반올림했습니다.
 - **로드맵**: `data/roadmap/`의 글은 저장소의 로드맵을 옮긴 것입니다. 줄이거나 뺀 것이 있으면 그 페이지에 적었습니다. SAC는 개발 명령 안내를, MAO는 다른 컴퓨터에서 이어받는 방법을, DRC는 버전의 순서를 그린 그림을 뺐습니다. SOC는 제목과 표의 모양을 다듬었습니다.
-- **화면 69장**: 대부분은 저장소의 화면 사진을 줄이거나 자른 것입니다. 저장소의 사진이 옛 그림이거나 알아보기 어려운 것은 프로그램을 직접 돌려 새로 찍었습니다. DFC 4장(v0.6.0), TAC 4장(v1.4.2, 리눅스에서 띄움), SAC의 지식센터 2장(v0.6.0), DRC의 되살리기와 되살려 보기 2장입니다. 새로 찍은 화면의 서버, 파일, 사람은 모두 연습용입니다.
+- **화면 71장**: 대부분은 저장소의 화면 사진을 줄이거나 자른 것입니다. 저장소의 사진이 옛 그림이거나 알아보기 어려운 것은 프로그램을 직접 돌려 새로 찍었습니다. DFC 4장(v0.6.0), TAC 4장(v1.4.2, 리눅스에서 띄움), SAC의 지식센터 2장(v0.6.0), DRC의 되살리기와 되살려 보기 2장입니다. PVC 4장(v0.2.0)은 저장소가 앱 코드를 PC에서 그려 둔 그림이고, 실제 폰에서 찍은 사진이 아닙니다. 새로 찍은 화면의 서버, 파일, 사람은 모두 연습용입니다.
 - **화면 속의 주소와 이름**: 실습 화면에는 연습용 사설 주소와 `student` 같은 연습용 계정이 보입니다. 방화벽의 화면에서 주소를 가리면 무엇을 하는 화면인지 알 수 없어서 그대로 두었습니다. 진짜 장비의 주소와 진짜 계정은 없습니다.
 - **네오(HKC)**: 공개 저장소가 없습니다. 하는 일과 기능은 이미 이 사이트에 공개한 소개 안에서만 적었고, 화면과 로드맵은 넣지 않았습니다. "냥이들이 남긴 말"의 여섯 줄과 줄의 수는 다른 제품의 공개 저장소에 있는 `memory/LOG.md`에서 가져왔습니다.
 
@@ -66,7 +66,7 @@ v1.5.1의 걷는 액세스도 HackNyang의 그림입니다. 걷는 모습 한 �
 
 | 글꼴 | 어디에 | 받은 곳 |
 | --- | --- | --- |
-| Jua | 한국어, 영어, 인도네시아어의 제목과 상표 | Google Fonts |
+| Jua | 한국어, 영어, 인도네시아어의 제목과 상표 | Google Fonts(v18, 글꼴 안의 버전 1.001) |
 | Pretendard | 본문(일본어의 가나와 한자는 빼고) | [Shared-Foundation-HSF](https://github.com/hacknyang-back/Shared-Foundation-HSF)에 있는 파일 |
 | M PLUS Rounded 1c ExtraBold | 일본어, 러시아어, 스페인어의 제목 | Google Fonts 저장소(google/fonts)의 커밋 `bc0a790`, 파일의 SHA-256은 `c258033b`로 시작 |
 

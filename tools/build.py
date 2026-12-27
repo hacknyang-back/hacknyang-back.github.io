@@ -332,7 +332,7 @@ def product(c):
         if r:  # 나중에 '바로 받기'(Windows)와 '설치 가이드'(Linux)를 더할 자리: 지금은 GitHub의 릴리스로만 보낸다
             buttons += f'<a class="btn main" href="{e(r["url"])}">{t("GitHub에서 받기")}</a>'
         buttons += f'<a class="btn{"" if r else " main"}" href="{repo(c, "README.en.md" if english else "")}">{t("GitHub에서 보기")}</a>'
-    note = {"private": "비공개로 만드는 중이라 소개만 합니다", "soon": '<span class="chip">준비 중</span> 아직 받을 수 있는 버전이 없습니다'}.get(c["status"])
+    note = {"private": "비공개로 만드는 중이라 소개만 합니다", "soon": '<span class="chip">준비 중</span> 아직 받을 수 있는 버전이 없습니다'}.get(c["status"] if r or c["status"] == "private" else "soon")  # 받을 버전이 아직 없으면 상태와 상관없이 그렇게 말한다
     note = t(note) if note else t("최신 버전 {v}, 초기 버전입니다" if c["status"] == "early" else "최신 버전 {v}").format(v=e(r["version"]))
     seat = img(root, f"img/seat/{c['id']}.webp", t("사무실에서 본 {name}의 자리").format(name=c["name"]), lazy=False, cls="seat")
     shots = ""
