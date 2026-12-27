@@ -1,0 +1,108 @@
+# HackNyang SOC 개발 로드맵 (STEP 01 ~ 13)
+
+작성: 2026-12-14 · 기준: 지시서 v1.3 16절 단계표 + FAC Aegis·LAC 로드맵 + STEP 04 보고의 남은 항목
+
+SOC는 다른 HackNyang 제품의 로그와 경보를 모으는 허브입니다. 그래서 FAC와 달리 AI를 붙이기 전에 **제품군 연동(STEP 08)**이 먼저입니다.
+
+## 진행 현황
+
+| STEP | 단계 | 상태 |
+|---|---|---|
+| 01 | Core Product Development | ✅ 완료 |
+| 02 | Development Environment | ✅ 완료 (화면 동작 검증 + 12-14 보완: 의존성 버전·해시 고정, docs/DEVELOPMENT.md. CI는 없음) |
+| 03 | Enterprise UI/UX Redesign | ✅ 완료 (2026-12-14: 로그인 재설계, 화면 감사, 브랜드 통일, 개요 화면 재배치, 커밋 56a9fb1. STEP 03 이름으로 먼저 한 수집 확장도 완료) |
+| 04 | Deep Functional Audit & Remediation | ✅ 완료 (기능 56/67 VERIFIED, 결함 4건 수정, 커밋 ef5092f) |
+| 05 | Security Assurance & Trust Center | ✅ 완료 (당시 176항목: PASS 153, 수정함 15, FAIL 0, 미확인 8, 커밋 9c2b2dc·d963c40. v1.1.0 재실행: PASS 152, 수정함 17, FAIL 0, 미확인 7) |
+| 06 | Stable Baseline Release | ✅ 완료 (2026-12-15, docs/STEP06_REPORT.md. 게시할 기준선은 v1.1.0이고 v1.0.0은 게시하지 않음) |
+| 07 | GitHub 공개 & README 꾸미기 | ✅ 완료 (2026-12-14, 06보다 먼저 수행) |
+| 08 | HackNyang 제품군 연동 | 예정 |
+| 09 | Detection Engineering | 예정 |
+| 10 | AI Agent Boarding (+10-A AI 보안 회귀) | 예정 |
+| 11 | Soak & Scale (운영 내구성) | 예정 |
+| 12 | Red Team / Blue Team 통합 실증 | 예정 |
+| 13 | Final Security & Regression → AI-Integrated Release (v2.0) | 예정 |
+
+단계 밖에서 한 일: 안정화·경량화·디자인 개선(2026-12-22~23, 기능 확장 없음, `SOC-RESULT.md`). 완료 단계 수는 7/13 그대로다. 11단계의 항목(8시간 연속, 보존 실삭제, 노드 5~10대)을 대신하지 않는다. 2026-12-24에 그 세 항목은 격리된 시험 환경에서 확인했다(노드는 한 VM 안의 네트워크 이름공간). 부하 한계 재측정, 재부팅 뒤 복원, 백업·복원이 남아 11단계는 예정으로 둔다.
+
+2026-12-24 전체 보안 점검(두 번째): 로그인과 권한, 로그가 화면·명령으로 실행되는 길, 대응 조치, 비밀값 저장을 다시 보고 고쳤다. 기록은 docs/SECURITY_LESSONS.md, 직접 확인할 것은 docs/TO_VERIFY.md. 2026-12-25에 격리된 시험 환경의 실제 Wazuh에서 확인하고 v1.2.0으로 냈다. 설치본에서 전 항목을 다시 돌린 것이 아니므로 13단계의 보안 재실행을 대신하지 않는다. 완료 단계 수는 7/13 그대로다.
+
+2026-12-25 디자인 네 개와 남은 약점: 공통 디자인 체계를 HSF 1.3.0으로 바꿔 클래식, Ember, 아레나, 한 화면을 고를 수 있게 했다(03의 이어서). 앞 점검에서 미룬 것 가운데 viewer의 느린 검색과 필터로 맞히기, 자기 승인, 느린 연결, 연동 주소, 서명 키, 명령줄 비밀값을 고쳤다. 같은 모양을 다시 찾아 AI Provider의 주소와 연결 테스트의 시간도 고쳤다. 기록은 docs/DEVELOPMENT_LOG.md와 docs/SECURITY_LESSONS.md 21~28번. 실제 Wazuh를 깐 우분투의 설치본과 Chromium, Firefox에서 확인하고 v1.3.0으로 냈다. 실습망에서만 되는 확인은 docs/TO_VERIFY.md에 NOT RUN으로 남아 있다. 완료 단계 수는 7/13 그대로다.
+
+2026-12-25 발행 문: 세 줄 기록, 시험, 보안 점검이 빠진 버전 태그를 막는 `memory/`를 넣었다(HackNyang Dev Kit v0.1.0). 제품 코드는 그대로이고 다음 판에 함께 나간다. 기록은 docs/DEVELOPMENT_LOG.md.
+
+2026-12-26 마스코트(v1.3.1): Sentinel 그림을 핵냥 홈페이지의 고양이로 바꿨다. 기능과 단계는 그대로다.
+
+진행 순서: 05 → 03(UI/UX) → 07(먼저 수행) → 02 보완 → 06 → 08 → 09 → 10 → 11 → 12 → 13 (상태 갱신 2026-12-25)
+
+## STEP별 범위
+
+### 01 · Core Product Development ✅
+
+- Wazuh Manager 탐지 엔진, SQLite + FTS5 저장·검색, 한 줄 문장 해석, 사건·위험 점수, SOAR(승인·자동 해제), AI 분석, RAM 4 GiB 검증.
+
+### 02 · Development Environment ⚠️
+
+- 수행한 것: 기존 기능이 화면에서 실제로 동작하는지 검증, 화면 원칙(키보드, 1366×768, 자동 갱신)
+- 보완할 것: 개발·검증 도구 정리(테스트 실행, 캡처·측정 스크립트, 개발 서버 절차) — 06 전에 필요한 것만
+
+### 03 · Enterprise UI/UX Redesign ✅
+
+- SOC 사용성·디자인 집중 개선, 화면 감사(경로 × 한/영 × Light/Dark × 화면 폭)
+- 재설계 뒤 화면 회귀 207건 재실행
+- 디자인 네 개(HSF 1.3.0): 클래식(기본), Ember, 아레나, 한 화면 ✅ (2026-12-25, v1.3.0. Chromium과 Firefox에서 확인, Safari는 확인 전)
+- 참고: STEP 03 이름으로 수행한 수집 확장 작업(Windows 에이전트, Syslog·JSON, 새 설치, 3노드 측정)은 완료
+
+### 04 · Deep Functional Audit & Remediation ✅
+
+- 당시 66행 중 55행 VERIFIED(지금은 67행 중 56행), 결함 4건 수정, 실검증 57건 + 화면 회귀 207건 + 자동 테스트 55건 통과
+- 남은 11행: 외부 Connector, FAC Aegis 연동, AI Provider(Anthropic·OpenAI 호환), Scenario 02 실제 센서 / 한 줄 문장·위험 점수 일부 / PLANNED 4개
+
+### 05 · Security Assurance & Trust Center ✅
+
+- 공통 검사: 경로 약 70개 역할별 호출, 세션·CSRF·로그인 제한·헤더·입력 검증·SSRF·비밀값·의존성 (FAC처럼 SAST/SCA/비밀/DAST/악성코드/네트워크/행위/무결성/입력/접근 10개 분야)
+- SOC 특화: 승인·요청 분리, 마스킹·원본 열람 감사, AI 프롬프트 인젝션이 대응을 일으키지 못하는지, SOAR 보호 대상·승인 뒤 파라미터 고정
+- Trust Center: 기존 /trust 화면에 결과·증거 추가
+- 산출물: docs/STEP05_REPORT.md
+
+### 06 · Stable Baseline Release (v1.1.0) ✅
+
+- 설치본, SHA-256 무결성, 업그레이드·롤백, README, GitHub Release, AI 연동 이전으로 돌아올 수 있는 기준 태그.
+
+### 07 · GitHub 공개 & README 꾸미기 ✅
+
+- FAC·LAC 형식: 공식 마스코트·브랜드, 화면 갤러리(실제 화면), 무엇이 다른가, 아키텍처, 검증 기록, Security & Trust, 개발 여정, 로드맵, 빠른 시작, NOTICE(Wazuh GPLv2 등 서드파티 라이선스, 상표 고지).
+
+### 08 · HackNyang 제품군 연동
+
+- FAC Aegis: Suricata EVE·nftables 차단 로그 수집, SOC → FAC 차단 요청 SOAR Action
+- LAC: 감사 이력 수집
+- KSC Scout 등 나머지 제품 Connector 구현 (지시서의 6개 보안 솔루션 Connector 계약 → 실구현)
+- 04의 "대상 없음" 미검증 항목 해소
+
+### 09 · Detection Engineering
+
+- PLANNED 구현: Sigma 변환, 위협 인텔 피드, 취약점 탐지, 플레이북 드래그 편집기
+- 한 줄 문장 커버리지 확대, 위험 점수(자산 중요도·취약점 가점) 실증
+- Linux 에이전트 설치 스크립트의 비밀번호 인자·authd.pass 문제 수정 ✅ (2026-12-24, 실제 VM 확인은 docs/TO_VERIFY.md 5번)
+- 증거 보강이 계정 이름만으로 다른 노드의 로그를 묶던 것 수정, 노드 사이 이동 탐지 ✅ (2026-12-24, 실제 Wazuh에서 확인 2026-12-25)
+- 노드 사이 이동 탐지 넓히기, 노드마다 있는 주소(컨테이너 게이트웨이 등)를 설정으로 빼기
+- 방화벽이 꺼진 Windows에서 차단 오판 방지 경고 문구를 실제 로그로 확인
+
+### 10 · AI Agent Boarding
+
+- 실제 Anthropic·OpenAI 호환 Provider 연결
+- Claude Code·Codex 에이전트가 SOC API를 도구로 사용: 조회 자유, 대응은 승인 후, 모든 행동 감사 기록
+- 10-A AI 보안 회귀: 로그 속 프롬프트 인젝션, 권한 상승, 마스킹 우회 (2026-12-24에 제목의 자리, 비용 상한, 마스킹은 고침. 실제 Provider로는 확인 전)
+
+### 11 · Soak & Scale
+
+- viewer의 흔한 단어 검색을 빠르게 ✅ (2026-12-25. 가릴 것이 있는 줄만 다시 확인. 만들어 낸 로그 10만 건에서 5.4초 → 1.1초, 100만 건에서 7일 검색 1초 안. 실제 로그가 많이 쌓인 설치본에서는 다시 재야 함)
+- 8시간 연속 실행, 7일 보존 실삭제, 노드 5~10대·부하 한계 재측정(4 GiB), 재부팅 후 복원, 백업·복원.
+
+### 12 · Red Team / Blue Team 통합 실증
+
+- KSC Scout 공격 → FAC 차단 → SOC 탐지·사건화·AI 분석 → LAC 복구. 제품군 전체가 한 시나리오로 동작함을 증명.
+
+### 13 · Final Security & Regression → AI-Integrated Release (v2.0)
+
+- 전체 보안 검사·회귀 재실행, Private GitHub 백업, AI 통합 릴리스.

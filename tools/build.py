@@ -5,6 +5,7 @@
 글은 content/(다른 언어는 content/<언어>.json), 버전과 날짜는 data/releases.json, 그림과 코드는 src/에서 온다.
 """
 import json
+import posixpath
 import re
 import shutil
 import sys
@@ -31,6 +32,7 @@ TONGUES = {"ko": ("한국어", "ko_KR"), "en": ("English", "en_US"), "ja": ("日
 TEXTS = {x: read(f"content/{x}.json") for x in TONGUES if x != "ko"}
 EN = TEXTS["en"]
 CATS = DATA["cats"]
+DEEP = {p.stem: read(f"content/deep/{p.name}") for p in sorted((ROOT / "content/deep").glob("*.json"))}  # 자세한 소개가 있는 제품. 아직 한국어 쪽에만 쓴다
 ID = {c["id"]: c for c in CATS}
 e = escape
 
@@ -116,6 +118,8 @@ def folder(lang):
 
 
 def repo(c, path=""):
+    if path.startswith("http"):  # 다른 저장소의 글
+        return path
     base = f"https://github.com/{OWNER}/{c['repo']}"
     file, _, anchor = path.partition("#")
     return base if not path else f"{base}#{anchor}" if file == "README.md" and anchor else f"{base}/blob/HEAD/{path}"
@@ -339,7 +343,7 @@ def product(c):
     done, nxt = ("".join(f"<li>{e(x)}</li>" for x in c.get(k, [])) for k in ("done", "next"))
     parts = [
         f'<p class="who">{e(c["who"])}</p>',
-        f'<section><h2>{t("만들려는 일" if c["id"] == "noah" else "만들고 있는 일" if c["status"] == "soon" else "하는 일")}</h2><ul class="tasks">{"".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in c["tasks"])}</ul></section>',
+        f'<section><h2>{t("만들고 있는 일" if c["status"] == "soon" else "하는 일")}</h2><ul class="tasks">{"".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in c["tasks"])}</ul></section>',
         f'<section class="notes"><h2>{t("알아 두세요")}</h2><ul>{"".join(f"<li>{e(n)}</li>" for n in c["notes"])}</ul></section>',
         f'<section><h2>{t("화면")}</h2>{aside("shots")}<ul class="shots">{shots}</ul></section>' if shots else "",
         f'<section><h2>{t("쓰는 모습")}</h2><video controls preload="none" src="{root}{e(c["video"])}"></video></section>' if c.get("video") else "",
@@ -348,8 +352,8 @@ def product(c):
     ]
     side = ""
     if c.get("env"):
-        env = c["env"] + ([[remark("screens"), remark(EN["screens"][c["code"]])]] if LANG != "ko" and c["code"] in EN["screens"] else [])
-        side += f'<section><h2>{t("지금 상태" if c["id"] == "noah" else "필요한 환경")}</h2><dl>{"".join(f"<dt>{e(a)}</dt><dd>{e(b)}</dd>" for a, b in env)}</dl></section>'
+        env = (DEEP.get(c["code"].lower(), {}).get("env") if LANG == "ko" else None) or c["env"] + ([[remark("screens"), remark(EN["screens"][c["code"]])]] if LANG != "ko" and c["code"] in EN["screens"] else [])
+        side += f'<section><h2>{t("필요한 환경")}</h2><dl>{"".join(f"<dt>{e(a)}</dt><dd>{e(b)}</dd>" for a, b in env)}</dl></section>'
     if c["status"] == "private":
         side += f"<section><h2>{t('받는 방법')}</h2><p>{t('공개하지 않은 제품이라 받을 수 없습니다.')}</p></section>"
     elif not r:
@@ -357,6 +361,8 @@ def product(c):
     else:
         how = f'<p><a href="{repo(c, f"README.en.md#{english}" if english else "README.md#" + c["install"])}">{t("설치하는 순서 보기")}</a>{aside("english" if english else "korean", "span")}</p>' if c.get("install") else ""
         side += f'<section><h2>{t("받는 방법")}</h2><p>{t("GitHub의 릴리스 페이지에서 받습니다.")}</p><p><a href="{e(r["url"])}">{t("{v} 받으러 가기").format(v=e(r["version"]))}</a></p>{how}</section>'
+    deep = DEEP.get(lower) if LANG == "ko" else None
+    jump, main_, last = deep_page(c, deep) if deep else ("", "".join(parts), "")
     room = next(x for x in DATA["rooms"] if x["id"] == c["room"])
     mates = "".join(mate(root, "../", m) for m in CATS if m["room"] == c["room"] and m is not c)
     body = f"""<a class="skip" href="#main">{t("본문으로 바로 가기")}</a>
@@ -367,7 +373,9 @@ def product(c):
 <p class="line">{e(c["line"])}</p>
 <p class="go">{buttons}<span class="ver">{note}</span></p></div>
 {seat}</div></div>
-<div class="wrap cols c-{c["id"]}"><div>{"".join(parts)}</div><aside aria-label="{t("{name} 받기와 환경").format(name=e(c["name"]))}">{side}</aside></div>
+{jump}
+<div class="wrap cols c-{c["id"]}{" long" if deep else ""}"><div>{main_}</div><aside aria-label="{t("{name} 받기와 환경").format(name=e(c["name"]))}">{side}</aside></div>
+{last}
 <section class="mates"><div class="wrap"><h2>{t("{room}의 다른 냥이").format(room=e(room["name"]))}</h2><ul>{mates}</ul></div></section>
 </main>
 {bottom(root, f"{lower}/")}"""
@@ -401,6 +409,153 @@ def about():
 def lost():
     body = f"""{top("/", "/")}<main class="lost">{img("/", "img/seat/trace.webp", "보라색 의자에 앉아 휴대폰을 들여다보는 트레이스", lazy=False)}<h1>이 자리에는 냥이가 없어요</h1><p>주소가 바뀌었거나 잘못 적혔습니다.</p><p lang="en">No cat lives at this address. Pick a language below, or go back to the office.</p><p><a class="btn" href="/">사무실로 돌아가기</a></p></main>{bottom("/")}"""
     return page("404.html", "찾을 수 없는 페이지 | HackNyang", body, root="/", cls="sheet", index=False)
+
+
+# ── 자세한 소개 ── content/deep/<코드>.json이 있는 제품은 숫자, 기능, 로드맵 전문, 패치, 검증, 보안 점검까지 보여 준다
+def marks(c, text, base):
+    """저장소의 글 한 줄: 굵게, 코드, 링크. 저장소 안의 링크는 GitHub의 그 글로 보낸다."""
+    def link(m):
+        to = m[2]
+        if not to.startswith("http"):
+            file, _, anchor = to.partition("#")
+            path = posixpath.normpath(posixpath.join(posixpath.dirname(base), file)) if file else base
+            to = repo(c, path) + (f"#{anchor}" if anchor else "")
+        return f'<a href="{to}">{m[1]}</a>'
+    keep = []
+    text = re.sub(r"`([^`]+)`", lambda m: keep.append(f"<code>{e(m[1])}</code>") or f"\0{len(keep) - 1}\0", text)
+    text = re.sub(r"\[((?:[^\[\]])+)\]\(([^)\s]+)\)", link, e(text))
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"^\[([ x])\] ", lambda m: f'<span class="tick{" done" if m[1] == "x" else ""}" role="img" aria-label="{"끝남" if m[1] == "x" else "아직"}"></span>', text)
+    return re.sub("\0(\\d+)\0", lambda m: keep[int(m[1])], text)
+
+
+def document(c, text, base):
+    """저장소의 마크다운을 그대로 옮긴다. 제목, 문단, 표, 목록(한 단 더 들어간 것까지), 인용, 명령만 안다. 모르는 것이 나오면 멈춘다."""
+    text = re.sub(r"</?sub>", "", text)
+    say, out = (lambda x: marks(c, x, base)), []
+    lines, i = re.sub(r"<!--.*?-->", "", text, flags=re.S).strip().split("\n"), 0
+    item = r"(\s*)(?:([-*])|\d+\.) (.+)"
+
+    def items(rows):
+        """[(들여쓰기, 점인가, 글)]을 목록으로. 더 들어간 줄은 바로 앞 줄의 아래 목록이 된다."""
+        html, k, tag = "", 0, "ul" if rows[0][1] else "ol"
+        while k < len(rows):
+            j = k + 1
+            while j < len(rows) and rows[j][0] > rows[0][0]:
+                j += 1
+            html += f"<li>{say(rows[k][2])}{items(rows[k + 1:j]) if j > k + 1 else ''}</li>"
+            k = j
+        return f"<{tag}>{html}</{tag}>"
+
+    while i < len(lines):
+        x = lines[i]
+        if not x.strip() or re.fullmatch(r"-{3,}", x.strip()):
+            i += 1
+        elif m := re.fullmatch(r"(#+) (.+)", x):
+            out += [] if len(m[1]) == 1 else [f"<h{len(m[1]) + 1}>{say(m[2])}</h{len(m[1]) + 1}>"]
+            i += 1
+        elif x.startswith("```"):
+            j = next(k for k in range(i + 1, len(lines)) if lines[k].startswith("```"))
+            out.append(f"<pre tabindex=0>{e(chr(10).join(lines[i + 1:j]))}</pre>")
+            i = j + 1
+        elif x.startswith("|"):
+            j = i
+            while j < len(lines) and lines[j].startswith("|"):
+                j += 1
+            head, _, *rows = [[y.strip().replace("\0", "|") for y in line.strip().replace("\\|", "\0").strip("|").split("|")] for line in lines[i:j]]
+            out.append(sheet([say(y) for y in head], [[say(y) for y in r] for r in rows]))
+            i = j
+        elif x.startswith(">"):
+            j = i
+            while j < len(lines) and lines[j].startswith(">"):
+                j += 1
+            out.append(f"<blockquote><p>{say(' '.join(y[1:].strip() for y in lines[i:j]))}</p></blockquote>")
+            i = j
+        elif re.fullmatch(item, x):
+            rows = []
+            while i < len(lines) and lines[i].strip():
+                if m := re.fullmatch(item, lines[i]):
+                    rows.append([len(m[1]), bool(m[2]), m[3]])
+                elif lines[i][0] == " ":
+                    rows[-1][2] += " " + lines[i].strip()
+                else:
+                    break
+                i += 1
+                if i + 1 < len(lines) and not lines[i].strip() and re.fullmatch(item, lines[i + 1]):  # 줄을 띄운 목록
+                    i += 1
+            out.append(items(rows))
+        elif re.match(r"[<!`]", x):
+            sys.exit(f"{base}에 옮길 줄 모르는 모양이 있습니다: {x[:60]}")
+        else:
+            j = i
+            while j < len(lines) and lines[j].strip() and not re.match(r"[#|>]|```|<|(-|\d+\.) ", lines[j]):
+                j += 1
+            out.append(f"<p>{say(' '.join(lines[i:max(j, i + 1)]))}</p>")
+            i = max(j, i + 1)
+    return "".join(out)
+
+
+def sheet(head, rows):
+    """좁은 화면에서는 한 줄이 한 묶음으로 접히는 표"""
+    plain = lambda h: re.sub("<[^>]+>", "", h)
+    return (f'<table class="sheet-table"><thead><tr>{"".join(f"<th scope=col>{h}</th>" for h in head)}</tr></thead><tbody>'
+            + "".join("<tr>" + "".join(f'<td data-th="{plain(h)}">{x}</td>' for h, x in zip(head, r)) + "</tr>" for r in rows) + "</tbody></table>")
+
+
+def bar(part):
+    """길이가 값인 막대. 왼쪽 끝은 각지고 값이 끝나는 쪽만 둥글다."""
+    return f'<svg class="bar" height="16" aria-hidden="true"><rect width="{part:.4g}%" height="16" rx="4"/><rect width="4" height="16"/></svg>'
+
+
+def proof(c, d):
+    """잰 값. 맨 아래 막대가 지금이고, 그 위는 앞 버전이나 견준 것이다. same이면 모두 지금 값이다. 값이 하나면 막대 없이 숫자만 쓴다."""
+    p = d["proof"]
+    rows = lambda b: "".join(f'<li{"" if i or b.get("same") else " class=old"}><span>{e(v)}</span>{bar(n / b["max"] * 100)}<b>{e(label)}</b></li>' for i, (v, n, label) in enumerate(b["rows"]))
+    figures = "".join(f"<div><dt>{e(b)}</dt><dd>{e(a)}</dd></div>" for a, b in p.get("figures", []))
+    return f"""<section class="proof c-{c["id"]}" id="proof"><div class="wrap"><div><h2>{e(p["title"])}</h2>{"".join(f"<p>{e(x)}</p>" for x in p["text"])}
+<p class="small">{e(p["note"])}</p>{f'<p><a href="{repo(c, p["link"][1])}">{e(p["link"][0])}</a></p>' if p.get("link") else ""}</div>
+<div>{"".join(f'<h3>{e(b["title"])}</h3><ul class="bars">{rows(b)}</ul>' for b in p.get("bars", []))}{f'<dl class="figures">{figures}</dl>' if figures else ""}</div></div></section>"""
+
+
+def deep_page(c, d):
+    """자세한 소개: 하는 일, 기능, 화면, 로드맵, 패치, 검증, 보안 점검, 채점 결과의 차례. 자료에 없는 칸은 나오지 않는다."""
+    root = "../"
+    more = lambda x: f'<p class="more"><a href="{repo(c, x["link"][1])}">{e(x["link"][0])}</a></p>' if x.get("link") else ""
+    lead = lambda x: f'<p class="lead">{e(x)}</p>' if x else ""
+    small = lambda x: f'<p class="small">{e(x)}</p>' if x else ""
+    grid = lambda x: sheet([e(y) for y in x["head"]], [[e(y) for y in r] for r in x["rows"]]) if x.get("rows") else ""
+    pairs = lambda rows: "".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in rows)
+    parts = [("work", "하는 일", f'<p class="who">{e(c["who"])}</p><ul class="tasks duties">{"".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in d["duties"])}</ul>'),
+             ("features", "기능", "".join(f'<div class="feats"><h3>{e(g)}</h3><dl>{pairs(items)}</dl></div>' for g, items in d["features"]) + small(d.get("engines")))]
+    for x in d.get("extra", []):  # 저장소를 공개하지 않는 네오처럼, 다른 냥이에게 없는 칸
+        rows = sheet([e(y) for y in x["head"]], [[e(y) for y in r[:-1]] + [f'<a href="{e(r[-1][1])}">{e(r[-1][0])}</a>'] for r in x["rows"]]) if x.get("rows") else ""
+        parts.append((x["id"], x["title"], lead(x.get("lead")) + (f'<dl class="how">{pairs(x["list"])}</dl>' if x.get("list") else "") + rows + small(x.get("note")) + more(x)))
+    if d.get("shots"):
+        shots = ""
+        for s in d["shots"]:
+            path = f"img/shot/{c['code'].lower()}/{s['file']}.webp"
+            w, h = size(SRC / path)
+            shots += f'<li{" class=wide" if s.get("wide") else " class=tall" if h > w else ""}><figure><a href="{root}{path}">{img(root, path, s["alt"])}</a><figcaption>{e(s["cap"])}</figcaption></figure></li>'
+        phones = " phones" if shots.count("<li") == shots.count("<li class=tall") else ""
+        parts.append(("screens", "화면", f'{lead(d.get("shotsNote"))}<ul class="shots deep{phones}">{shots}</ul>'))
+    if r := d.get("roadmap"):
+        paper = "".join(document(c, (ROOT / "data/roadmap" / x["file"]).read_text("utf-8"), x["from"].partition("#")[0]) for x in [r, *r.get("more", [])])
+        parts.append(("roadmap", "로드맵", f'<p class="lead">{e(r["note"])} <a href="{repo(c, r["from"])}">저장소에서 보기</a></p><div class="paper">{paper}</div>'))
+    if p := d.get("patches"):
+        most = max([r[4] or 0 for r in p["rows"]])
+        count = lambda n: f"{bar(n / most * 100)}<span>시험 {n:,}개</span>" if n else ""
+        parts.append(("patches", "패치", f'{lead(p.get("note"))}<ol class="patches{"" if most else " short"}">{"".join(f"<li><div><b>{e(v)}</b><span>{e(when)}</span></div><div><h3>{e(name)}</h3><p>{e(what)}</p></div>{f"<div>{count(n)}</div>" if most else ""}</li>" for v, when, name, what, n in p["rows"])}</ol>{more(p)}'))
+    if x := d.get("checks"):
+        parts.append(("checks", "검증", lead(x.get("lead")) + (grid(x["table"]) + small(x["table"].get("note")) if x.get("table") else "") + (f'<dl class="how">{pairs(x["list"])}</dl>' if x.get("list") else "") + more(x)))
+    if x := d.get("security"):
+        story = f'<div class="story"><h3>{e(x["story"]["title"])}</h3>{"".join(f"<p>{e(y)}</p>" for y in x["story"]["text"])}</div>' if x.get("story") else ""
+        parts.append(("security", "보안 점검", lead(x["lead"]) + story + grid(x) + more(x)))
+    ends = ([("proof", d["proof"].get("nav", "채점 결과"))] if d.get("proof") else []) + ([("made", "이렇게 만들었어요")] if d.get("made") else [])
+    nav = "".join(f'<li><a href="#{i}">{e(n)}</a></li>' for i, n in [p[:2] for p in parts] + ends)
+    made = f'<section id="made"><h2>이렇게 만들었어요</h2><ul class="links">{"".join(f"<li><a href={chr(34)}{repo(c, p)}{chr(34)}>{e(n)}</a></li>" for n, p in d["made"])}</ul></section>' if d.get("made") else ""
+    untested = f'<section class="untested"><h2>아직 시험하지 못한 것</h2><ul>{"".join(f"<li>{e(x)}</li>" for x in d["untested"])}</ul></section>' if d.get("untested") else ""
+    last = (proof(c, d) if d.get("proof") else "") + (f'\n<div class="wrap cols end">{made}{untested}</div>' if made or untested else "")
+    return f'<nav class="jump" aria-label="이 쪽의 차례"><ul class="wrap">{nav}</ul></nav>', "".join(f'<section id="{i}"><h2>{e(n)}</h2>{x}</section>' for i, n, x in parts), last
 
 
 # ── 만든 CSS와 자료 ──
