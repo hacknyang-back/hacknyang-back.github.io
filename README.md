@@ -8,6 +8,8 @@
 
 ![고양이 사무실이 보이는 첫 화면](docs/img/home.webp)
 
+![루페의 제품 페이지. 하는 일과 기능, 제품 화면, 보안 점검과 채점한 결과](docs/img/product.webp)
+
 ![일본어, 러시아어, 스페인어, 인도네시아어로 본 휴대폰 첫 화면](docs/img/languages.webp)
 
 ## 무엇을 볼 수 있나
