@@ -10,6 +10,8 @@
 6. 글꼴에 빠진 글자가 없는가
 7. 여섯 언어의 쪽이 짝이 맞고, 다른 언어의 쪽에 옮기지 않은 한국어가 남아 있지 않은가
 8. 언어 파일의 {name} 같은 자리가 한국어 글과 같은가
+
+막지는 않지만, 소개 글을 쓴 뒤에 새 버전이 나온 제품이 있으면 알려 준다.
 """
 import json
 import re
@@ -24,7 +26,9 @@ from glyphs import wanted
 ROOT = Path(__file__).resolve().parent.parent
 OUT, OWNER, HOME = ROOT / "_site", "hacknyang-back", "https://hacknyang-back.github.io"
 TEXT = {".html", ".css", ".js", ".json", ".md", ".py", ".yml", ".xml", ".txt", ".svg", ""}
-PUBLIC = set(json.loads((ROOT / "data/releases.json").read_text("utf-8"))["repos"]) | {f"{OWNER}.github.io"}
+RELEASES = json.loads((ROOT / "data/releases.json").read_text("utf-8"))["repos"]
+REPO_OF = {c["code"]: c.get("repo") for c in json.loads((ROOT / "content/cats.json").read_text("utf-8"))["cats"]}
+PUBLIC = set(RELEASES) | {f"{OWNER}.github.io"}
 SECRET = {
     "메일 주소": re.compile(r"[\w.+-]+@(?!users\.noreply\.github\.com|v?\d)[\w-]+\.[a-z]{2,}", re.I),
     "내부 IP": re.compile(r"\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b"),
@@ -131,6 +135,12 @@ have = json.loads((ROOT / "src/fonts/glyphs.json").read_text("utf-8"))
 for font, letters in wanted().items():
     if letters - set(have[font]):
         problems.append(f"{font} 글꼴에 없는 글자: {''.join(sorted(letters - set(have[font])))} (tools/fonts.py를 돌리세요)")
+
+for f in sorted((ROOT / "content/deep").glob("*.json")):  # 막지는 않는다. 글을 고칠 때가 됐다고 알린다
+    code, wrote = f.stem.upper(), json.loads(f.read_text("utf-8"))["version"]
+    now = (RELEASES.get(REPO_OF.get(code)) or {}).get("version", "")
+    if wrote.startswith("v") and now and not now.startswith(wrote):
+        print(f"{code}: 소개는 {wrote}까지 읽고 썼고, 릴리스는 {now}입니다")
 
 if problems:
     print(f"문제 {len(problems)}개", *problems, sep="\n- ")
