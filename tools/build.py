@@ -345,7 +345,7 @@ def product(c):
         f'<p class="who">{e(c["who"])}</p>',
         f'<section><h2>{t("만들고 있는 일" if c["status"] == "soon" else "하는 일")}</h2><ul class="tasks">{"".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in c["tasks"])}</ul></section>',
         f'<section class="notes"><h2>{t("알아 두세요")}</h2><ul>{"".join(f"<li>{e(n)}</li>" for n in c["notes"])}</ul></section>',
-        f'<section><h2>{t("화면")}</h2>{aside("shots")}<ul class="shots">{shots}</ul></section>' if shots else "",
+        f'<section><h2>{t("화면")}</h2>{aside("shots")}{f'<p class="korean">{e(c["shotsNote"])}</p>' if c.get("shotsNote") else ""}<ul class="shots">{shots}</ul></section>' if shots else "",
         f'<section><h2>{t("쓰는 모습")}</h2><video controls preload="none" src="{root}{e(c["video"])}"></video></section>' if c.get("video") else "",
         f'<section><h2>{t("로드맵")}</h2><div class="road"><div class="done"><h3>{t("된 것")}</h3><ul>{done}</ul></div><div><h3>{t("다음에 할 것")}</h3><ul>{nxt}</ul></div></div><p class="more"><a href="{repo(c, c["roadmap"])}">{t("저장소에서 자세히 보기")}</a>{aside("korean", "span")}</p></section>' if done else "",
         f'<section><h2>{t("이렇게 만들었어요")}</h2>{aside("docs")}<ul class="links">{"".join(f"<li><a href={chr(34)}{repo(c, p)}{chr(34)}>{e(n)}</a></li>" for n, p in c["made"])}</ul></section>' if c.get("made") else "",
