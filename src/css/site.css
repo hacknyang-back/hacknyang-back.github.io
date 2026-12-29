@@ -391,7 +391,7 @@ html:has(.jump) { scroll-padding-top: 74px; }
 .shots.phones { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 .paper { background: var(--wall); border: 2px solid var(--line); border-radius: 10px; padding: 26px 32px 32px; font-size: 16px; }
 .paper h3 { font-size: 22px; margin: 38px 0 12px; } .paper p + p, .paper p + ul, .paper p + ol, .paper ul + p, .paper ol + p, .paper table + p, .paper p + table { margin-top: 12px; }
-.paper li { position: relative; padding-left: 20px; } .paper li + li { margin-top: 6px; } .paper ul li::before { content: ""; position: absolute; left: 3px; top: .68em; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.paper li { position: relative; padding-left: 20px; } .paper li + li { margin-top: 6px; } .paper ul > li::before { content: ""; position: absolute; left: 3px; top: .68em; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
 .tick { display: inline-block; position: relative; width: 16px; height: 16px; border: 2px solid var(--ink); border-radius: 4px; vertical-align: -2px; margin-right: 8px; }
 .tick.done { background: var(--ink); } .tick.done::after { content: ""; position: absolute; left: 3px; top: 0; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .paper ul li:has(> .tick) { padding-left: 0; } .paper li:has(> .tick) > ul { padding-left: 24px; } .paper ul li:has(> .tick)::before { content: none; }
