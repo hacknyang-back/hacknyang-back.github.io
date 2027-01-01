@@ -132,9 +132,9 @@
       "color": "#1e90ff", "repo": "Database-Orchestration-Center-DBOC", "status": "release",
       "line": "여러 서버의 MariaDB를 한곳에서 만들고 복제하고 장애에 대응합니다",
       "trait": "데이터베이스를 꼭 끌어안는 중",
-      "start": "DB 기초에서 표 두 개를 잇는 SQL을 읽고 미리 나온 결과와 내 예상을 견줘 보세요.",
+      "start": "DB 기초에서 주문 R13을 따라가며 완료된 주문이 왜 목록에 없는지 확인하세요.",
       "who": "DB 복제와 장애 대응을 실제 서버로 연습하고 운영하려는 사람을 위한 프로그램입니다.",
-      "keywords": ["DB", "데이터베이스", "database", "복제", "mariadb", "마리아DB", "mysql", "SQL", "galera", "백업", "마에스트로"],
+      "keywords": ["DB", "데이터베이스", "database", "복제", "mariadb", "마리아DB", "mysql", "SQL", "galera", "백업", "마에스트로", "Academy", "R13", "주문"],
       "tasks": [
         ["DB 설치·구성", "MariaDB를 한 대로, 복제로, Galera 클러스터로 구성합니다"],
         ["운영·전환 관리", "상태를 살피고, 역할 바꾸기와 장애 전환을 계획하고 승인해 실행합니다"],
@@ -142,24 +142,25 @@
       ],
       "shots": [
         { "src": "docs/screenshots/v1.1/explorer-replication-light.webp", "alt": "복제 구성의 원리와 장애 때 일어나는 일을 설명하고 시뮬레이션하는 화면", "cap": "아키텍처 탐색: 실제 DB를 건드리기 전에 구성 11가지를 비교합니다" },
-        { "src": "docs/screenshots/v1.1/overview-light.webp", "alt": "서버 세 대와 접속 계층이 등록된 개요 화면. 재지 못한 값은 미측정으로 보인다", "cap": "개요: 재지 못한 값은 ‘미측정’으로 씁니다(문서용 예시 서버)" }
+        { "src": "docs/screenshots/v1.1/overview-light.webp", "alt": "서버 세 대와 접속 계층이 등록된 개요 화면. 재지 못한 값은 미측정으로 보인다", "cap": "개요: 재지 못한 값은 ‘미측정’으로 씁니다(문서용 예시 서버)" },
+        {"src": "docs/evidence/20270102/replica.png", "alt": "주문 R13의 복제 기록에서 수신 번호는 7이고 적용 번호는 6인 화면", "cap": "주문 R13을 받았지만 아직 적용하지 않은 서버에서 조회하면 결과는 0건입니다."}
       ],
       "done": ["단독, 복제, Galera, ProxySQL 접속 계층 구축과 운영", "백업, 복원 검증, 예약 백업", "디자인 4종(v1.3.0)과 백업, 복원의 약점 수정(v1.3.1)"],
       "next": ["1.1부터 바뀐 부분을 실습 VM 3대에서 확인", "실제 VM에서 서비스 설치와 재부팅 확인"],
-      "roadmap": "README.md#로드맵",
+      "roadmap": "docs/ROADMAP.md",
       "env": [["관리 서버", "Ubuntu 22.04 LTS (amd64) 한 대"], ["DB 서버", "SSH로 접속할 수 있는 Ubuntu 서버. 복제와 Galera는 3대"], ["여는 곳", "SSH로 연결한 뒤 브라우저에서 localhost:8004"], ["라이선스", "Apache-2.0"]],
       "install": "빠른-시작",
       "made": [["검증 이력", "docs/VERIFICATION.md"], ["고친 약점에서 배우기", "docs/LESSONS.md"], ["보안 검증 보고서", "docs/SECURITY_AND_TRUST.md"]],
-      "notes": ["DB 기초 17단원은 미리 얻은 결과를 보여 줍니다. 이 화면은 SQL을 실행하지 않습니다.", "1.0까지의 기능은 실습 VM 3대에서 확인했습니다. 1.1 뒤에 바뀐 부분은 실제 서버에서 아직 확인하지 않았습니다.", "장애가 나도 저절로 전환하지 않습니다. 사람이 확인하고 승인합니다."]
+      "notes": ["Academy 17단원과 7단계 진급, 종합 8문항과 발표가 있습니다. 화면은 기록을 재생하고 주문 실험은 격리된 터미널에서 합니다.", "가상 머신 한 대의 MariaDB 세 개로 운영 장면 10개를 확인했습니다. 서로 다른 서버와 실제 재부팅 시험은 남아 있습니다.", "장애가 나도 저절로 전환하지 않습니다. 사람이 확인하고 승인합니다."]
     },
     {
       "id": "aegis", "code": "FAC", "name": "이지스", "product": "방화벽 관리 센터", "english": "Firewall Administration Center", "room": "guard", "tag": "보안·차단",
       "color": "#f2545b", "repo": "Firewall-Administration-Center-FAC", "status": "release",
       "line": "리눅스 방화벽을 웹에서 다루고, 규칙이 실제 패킷에 한 일을 확인합니다",
       "trait": "높은 곳에서 지켜보는 중",
-      "start": "방화벽 과정 15단원에서 결과를 먼저 예상하고, 격리된 랩의 실제 패킷과 견줘 보세요.",
+      "start": "15단원에서 같은 규칙을 적용한 뒤 기존 연결과 새 연결의 응답이 왜 다른지 확인하세요.",
       "who": "방화벽을 배우는 학생과, 규칙이 정말 막는지 눈으로 확인하고 싶은 사람을 위한 프로그램입니다.",
-      "keywords": ["방화벽", "방화벽 수업", "firewall", "차단", "NAT", "패킷", "VPN", "IPS", "IDS", "네트워크", "이지스"],
+      "keywords": ["방화벽", "방화벽 수업", "firewall", "차단", "NAT", "패킷", "VPN", "IPS", "IDS", "네트워크", "이지스", "Academy", "연결", "세션"],
       "tasks": [
         ["방화벽 정책 관리", "허용과 차단 규칙을 만들고, 60초 안에 확인하지 않으면 이전으로 되돌립니다"],
         ["트래픽 모니터링", "세션과 트래픽, 침입 탐지 경보를 실시간으로 봅니다"],
@@ -168,7 +169,8 @@
       "shots": [
         { "src": "docs/screenshots/readme/easy.webp", "alt": "이지 센터의 미션 맵. 방화벽 기초, NAT, 상태와 세션, 응용 계층 실습이 줄지어 있다", "cap": "이지 센터: 진짜 패킷을 보내 보는 실습" },
         { "src": "docs/screenshots/readme/confirm.webp", "alt": "적용한 규칙을 59초 안에 확인하지 않으면 자동으로 되돌린다고 알리는 창", "cap": "잘못 막아도 괜찮도록, 확인하지 않으면 저절로 되돌립니다" },
-        { "src": "docs/screenshots/readme/learn.webp", "alt": "네트워크 기초, 방화벽의 핵심, 보안 서비스, 운영과 분석으로 나뉜 레슨 목록", "cap": "러닝 센터: 패킷 하나가 지나는 길을 따라가는 레슨 23개" }
+        { "src": "docs/screenshots/readme/learn.webp", "alt": "네트워크 기초, 방화벽의 핵심, 보안 서비스, 운영과 분석으로 나뉜 레슨 목록", "cap": "러닝 센터: 패킷 하나가 지나는 길을 따라가는 레슨 23개" },
+        {"src": "docs/screenshots/readme/classroom.png", "alt": "기존 연결의 HTTP 200 응답과 새 연결의 시간 초과를 출발 포트별로 비교한 화면", "cap": "기존 연결은 응답을 받았습니다. 새 연결의 시간 초과만으로는 차단을 단정할 수 없습니다."}
       ],
       "done": ["방화벽 정책, NAT, 침입 탐지, DNS 필터, VPN, 속도 조절", "방화벽 교육 과정 19단원과 격리된 랩의 실습 31개", "보안 약점 51개 수정(v0.4.5), 디자인 4종(v0.5.0)", "적은 정책과 커널이 같은지 채점하고 수정(v0.6.0)"],
       "next": ["재부팅과 실제 네트워크 카드에서 확인", "커널과 견주는 시간 줄이기", "실제 트래픽에서 새 차단 방식 확인"],
@@ -176,7 +178,7 @@
       "env": [["운영체제", "전용 VM의 Ubuntu Server 22.04 또는 24.04"], ["함께 설치되는 것", "nftables, Suricata, dnsmasq, WireGuard"], ["여는 곳", "브라우저에서 https://<VM 주소>:8443"], ["라이선스", "Apache-2.0"]],
       "install": "빠른-시작",
       "made": [["개발 일지", "DEV_LOG.md"], ["약점 51개를 찾고 고친 기록", "docs/security/2026-12-23-cloudflare-security-audit.md"], ["버전마다 바뀐 점", "CHANGELOG.md"]],
-      "notes": ["설치와 적용, 자동 복구는 일회용 우분투에서 확인했습니다. 재부팅, 실제 네트워크 카드, 사람들이 만드는 통신은 아직 확인하지 않았습니다."]
+      "notes": ["전용 실습망에서 IPv4 TCP를 측정합니다. 한 설치본은 한 명씩 사용하세요. 실제 LAN과 물리 장비, 재부팅과 학생 평가는 미확인입니다."]
     },
     {
       "id": "scout", "code": "KSC", "name": "스카우트", "product": "칼리 보안 센터", "english": "Kali Security Center", "room": "guard", "tag": "점검·분석",

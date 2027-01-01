@@ -1,5 +1,5 @@
 {
- "checked": "2027-01-01T20:16:33Z",
+ "checked": "2027-01-01T21:28:01Z",
  "missed": [],
  "repos": {
   "Multi-Agent-Orchestrator-MAO": {
@@ -70,30 +70,41 @@
    ]
   },
   "Database-Orchestration-Center-DBOC": {
-   "version": "v1.5.0-maestro",
-   "date": "2026-12-30T16:08:27Z",
-   "url": "https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC/releases/tag/v1.5.0-maestro",
-   "files": []
-  },
-  "Firewall-Administration-Center-FAC": {
-   "version": "v0.7.0",
-   "date": "2026-12-31T11:54:22Z",
-   "url": "https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/releases/tag/v0.7.0",
+   "version": "v1.6.0-maestro",
+   "date": "2027-01-01T21:04:51Z",
+   "url": "https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC/releases/tag/v1.6.0-maestro",
    "files": [
     {
-     "name": "fac-aegis-v0.7.0.tar.gz",
-     "size": 91227987,
-     "url": "https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/releases/download/v0.7.0/fac-aegis-v0.7.0.tar.gz"
+     "name": "HackNyang-DBOC-1.6.0-maestro.tar.gz",
+     "size": 7277717,
+     "url": "https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC/releases/download/v1.6.0-maestro/HackNyang-DBOC-1.6.0-maestro.tar.gz"
     },
     {
-     "name": "fac-aegis-v0.7.0.tar.gz.sha256",
+     "name": "HackNyang-DBOC-1.6.0-maestro.tar.gz.sha256",
+     "size": 102,
+     "url": "https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC/releases/download/v1.6.0-maestro/HackNyang-DBOC-1.6.0-maestro.tar.gz.sha256"
+    }
+   ]
+  },
+  "Firewall-Administration-Center-FAC": {
+   "version": "v0.8.0",
+   "date": "2027-01-01T20:41:20Z",
+   "url": "https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/releases/tag/v0.8.0",
+   "files": [
+    {
+     "name": "fac-aegis-v0.8.0.tar.gz",
+     "size": 91869043,
+     "url": "https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/releases/download/v0.8.0/fac-aegis-v0.8.0.tar.gz"
+    },
+    {
+     "name": "fac-aegis-v0.8.0.tar.gz.sha256",
      "size": 90,
-     "url": "https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/releases/download/v0.7.0/fac-aegis-v0.7.0.tar.gz.sha256"
+     "url": "https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/releases/download/v0.8.0/fac-aegis-v0.8.0.tar.gz.sha256"
     },
     {
-     "name": "SHA256SUMS-v0.7.0.txt",
-     "size": 74141,
-     "url": "https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/releases/download/v0.7.0/SHA256SUMS-v0.7.0.txt"
+     "name": "SHA256SUMS-v0.8.0.txt",
+     "size": 77844,
+     "url": "https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/releases/download/v0.8.0/SHA256SUMS-v0.8.0.txt"
     }
    ]
   },
