@@ -21,7 +21,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from coverage_check import gaps
+from coverage_check import gaps, windows_gaps
 from glyphs import wanted
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -146,6 +146,8 @@ for code, repo in REPO_OF.items():
     detail = json.loads(path.read_text("utf-8")) if path.is_file() else {}
     release = RELEASES.get(repo)
     missing = gaps(release, detail)
+    if code == "DRC":
+        missing.extend(windows_gaps(release, detail))
     if repo in snapshot.get("missed", []):
         missing.append("최신 릴리스 조회 실패")
     if missing:
@@ -154,9 +156,12 @@ for code, repo in REPO_OF.items():
             problems.append(message)
         else:
             print(f"::warning file=content/deep/{code.lower()}.json::{message}")
-    if release:
-        expected = f"https://github.com/{OWNER}/{repo}/releases/tag/{release['version']}"
-        if release.get("url") != expected:
+    variants = [release] if release else []
+    if code == "DRC" and (release or {}).get("windows"):
+        variants.append(release["windows"])
+    for variant in variants:
+        expected = f"https://github.com/{OWNER}/{repo}/releases/tag/{variant['version']}"
+        if variant.get("url") != expected:
             problems.append(f"{code}: 공개판 주소 불일치")
         for lang in TONGUES:
             page = OUT / ("" if lang == "ko" else lang) / code.lower() / "index.html"

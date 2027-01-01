@@ -332,25 +332,31 @@ def packages(c, release):
     """릴리스의 실행 파일과 소스 묶음, 검산 파일을 안내한다. 내려받기는 공식 발행 페이지에서 한다."""
     names = [x["name"] for x in release["files"]
              if (x["name"].endswith((".apk", ".exe", ".zip", ".tar.gz", ".html"))
+                 or (c["code"] == "DRC" and x["name"].startswith("SHA256SUMS"))
                  or (c["code"] in {"LAC", "DAC", "SOC"} and x["name"].endswith(("SHA256SUMS", ".sha256"))))
              and not x["name"].endswith("-engine-sources.zip") and not x["name"].startswith("ffmpeg-")]
     files = "".join(f"<li>{e(name)}</li>" for name in names)
     if not release["files"]:
         files = "<li>Source code (zip / tar.gz)</li>"
-    if c["code"] == "DRC":
-        files += f'<li><a href="{repo(c)}/releases/tag/v0.3.0">Windows v0.3.0</a></li>'
+
     return f'<ul>{files}</ul>' if files else ""
 
 
 def product(c):
     root, r, lower = UP + "../", release(c), c["code"].lower()
+    downloads = []
+    if r:
+        downloads = [("", r)]
+        if c["code"] == "DRC":
+            downloads = [("Linux ", r), ("Windows ", r["windows"])]
     buttons, english = "", None if LANG == "ko" else EN["readme"].get(c["code"])  # english: 영어 README에서 설치를 설명하는 자리
     if c.get("repo"):
-        if r:  # 나중에 '바로 받기'(Windows)와 '설치 가이드'(Linux)를 더할 자리: 지금은 GitHub의 릴리스로만 보낸다
-            buttons += f'<a class="btn main" href="{e(r["url"])}">{t("GitHub에서 받기")}</a>'
+        for platform, release_info in downloads:
+            buttons += f'<a class="btn main" href="{e(release_info["url"])}">{platform}{t("GitHub에서 받기")}</a>'
         buttons += f'<a class="btn{"" if r else " main"}" href="{repo(c, "README.en.md" if english else "")}">{t("GitHub에서 보기")}</a>'
     note = {"private": "비공개로 만드는 중이라 소개만 합니다", "soon": '<span class="chip">준비 중</span> 아직 받을 수 있는 버전이 없습니다'}.get(c["status"] if r or c["status"] == "private" else "soon")  # 받을 버전이 아직 없으면 상태와 상관없이 그렇게 말한다
-    note = t(note) if note else t("최신 버전 {v}, 초기 버전입니다" if c["status"] == "early" else "최신 버전 {v}").format(v=e(r["version"]))
+    versions = " · ".join(platform + e(item["version"]) for platform, item in downloads)
+    note = t(note) if note else t("최신 버전 {v}, 초기 버전입니다" if c["status"] == "early" else "최신 버전 {v}").format(v=versions)
     seat = img(root, f"img/seat/{c['id']}.webp", t("사무실에서 본 {name}의 자리").format(name=c["name"]), lazy=False, cls="seat")
     shots = ""
     for i, s in enumerate(c.get("shots", []), 1):
@@ -377,7 +383,15 @@ def product(c):
         side += f"<section><h2>{t('받는 방법')}</h2><p>{t('아직 받을 수 있는 버전이 없습니다. 나오면 이 자리에서 알려 드리겠습니다.')}</p></section>"
     else:
         how = f'<p><a href="{repo(c, f"README.en.md#{english}" if english else "README.md#" + c["install"])}">{t("설치하는 순서 보기")}</a>{aside("english" if english else "korean", "span")}</p>' if c.get("install") else ""
-        side += f'<section><h2>{t("받는 방법")}</h2><p>{t("GitHub의 릴리스 페이지에서 받습니다.")}</p><p><a href="{e(r["url"])}">{t("{v} 받으러 가기").format(v=e(r["version"]))}</a></p>{packages(c, r)}{how}</section>'
+        side += f'<section><h2>{t("받는 방법")}</h2><p>{t("GitHub의 릴리스 페이지에서 받습니다.")}</p>'
+        for platform, item in downloads:
+            label = t("{v} 받으러 가기").format(v=platform + e(item["version"]))
+            side += f'<p><a href="{e(item["url"])}">{label}</a></p>{packages(c, item)}'
+            if platform:
+                guide = "docs/windows/README.md" if platform.startswith("Windows") else "README.md"
+                url = f'{repo(c)}/blob/{e(item["version"])}/{guide}'
+                side += f'<p><a href="{url}">{platform}{t("설치하는 순서 보기")}</a>{aside("korean", "span")}</p>'
+        side += ("" if len(downloads) > 1 else how) + "</section>"
     deep = DEEP.get(lower) if LANG == "ko" else None
     jump, main_, last = deep_page(c, deep) if deep else ("", "".join(parts), "")
     room = next(x for x in DATA["rooms"] if x["id"] == c["room"])
@@ -565,6 +579,8 @@ def deep_page(c, d):
     if x := d.get("checks"):
         review = x.get("review", {})
         scope = lead(f'{review["version"]} · {review["summary"]}') if review.get("version") and review.get("summary") else ""
+        if windows := review.get("windows"):
+            scope += lead(f'Windows {windows["version"]} · {windows["summary"]}')
         scope += lead(review.get("performance")) + lead(review.get("setup"))
         parts.append(("checks", "검증", scope + lead(x.get("lead")) + (grid(x["table"]) + small(x["table"].get("note")) if x.get("table") else "") + (f'<dl class="how">{pairs(x["list"])}</dl>' if x.get("list") else "") + more(x)))
     if x := d.get("security"):

@@ -1,5 +1,5 @@
 {
- "checked": "2027-01-01T19:28:37Z",
+ "checked": "2027-01-01T20:16:33Z",
  "missed": [],
  "repos": {
   "Multi-Agent-Orchestrator-MAO": {
@@ -238,7 +238,29 @@
      "size": 96,
      "url": "https://github.com/hacknyang-back/Disaster-Recovery-Center-DRC/releases/download/v0.6.0/SHA256SUMS"
     }
-   ]
+   ],
+   "windows": {
+    "version": "v0.4.1",
+    "date": "2027-01-01T18:52:37Z",
+    "url": "https://github.com/hacknyang-back/Disaster-Recovery-Center-DRC/releases/tag/v0.4.1",
+    "files": [
+     {
+      "name": "noah-0.4.1-windows-amd64.zip",
+      "size": 33292557,
+      "url": "https://github.com/hacknyang-back/Disaster-Recovery-Center-DRC/releases/download/v0.4.1/noah-0.4.1-windows-amd64.zip"
+     },
+     {
+      "name": "noah-setup-0.4.1.exe",
+      "size": 50607812,
+      "url": "https://github.com/hacknyang-back/Disaster-Recovery-Center-DRC/releases/download/v0.4.1/noah-setup-0.4.1.exe"
+     },
+     {
+      "name": "SHA256SUMS-windows",
+      "size": 182,
+      "url": "https://github.com/hacknyang-back/Disaster-Recovery-Center-DRC/releases/download/v0.4.1/SHA256SUMS-windows"
+     }
+    ]
+   }
   },
   "IT-Operations-Center-ITOC": {
    "version": "v1.3.0",
