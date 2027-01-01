@@ -31,4 +31,4 @@
 
 그 밖의 새 기능은 실사용 시험에서 나온 불편을 보고 정한다.
 
-각 Phase의 내용과 종료 조건은 `docs/MASTER_PROMPT.md` 6절, 검증 결과는 `VERIFICATION.md`.
+검증 결과는 `VERIFICATION.md`에서 확인합니다.

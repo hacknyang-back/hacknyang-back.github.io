@@ -11,7 +11,7 @@
 7. 여섯 언어의 쪽이 짝이 맞고, 다른 언어의 쪽에 옮기지 않은 한국어가 남아 있지 않은가
 8. 언어 파일의 {name} 같은 자리가 한국어 글과 같은가
 
-막지는 않지만, 소개 글을 쓴 뒤에 새 버전이 나온 제품이 있으면 알려 준다.
+공개판 자료 누락은 기본 경고, --strict-releases에서는 오류로 처리한다.
 """
 import json
 import re
@@ -21,14 +21,17 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from coverage_check import gaps, windows_gaps
 from glyphs import wanted
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT, OWNER, HOME = ROOT / "_site", "hacknyang-back", "https://hacknyang-back.github.io"
 TEXT = {".html", ".css", ".js", ".json", ".md", ".py", ".yml", ".xml", ".txt", ".svg", ""}
-RELEASES = json.loads((ROOT / "data/releases.json").read_text("utf-8"))["repos"]
-REPO_OF = {c["code"]: c.get("repo") for c in json.loads((ROOT / "content/cats.json").read_text("utf-8"))["cats"]}
-PUBLIC = set(RELEASES) | {f"{OWNER}.github.io"}
+snapshot = json.loads((ROOT / "data/releases.json").read_text("utf-8"))
+RELEASES = snapshot["repos"]
+catalog = json.loads((ROOT / "content/cats.json").read_text("utf-8"))
+REPO_OF = {c["code"]: c.get("repo") for c in catalog["cats"]}
+PUBLIC = {c["repo"] for group in ("cats", "others") for c in catalog[group] if c.get("repo")} | {f"{OWNER}.github.io"}
 SECRET = {
     "메일 주소": re.compile(r"[\w.+-]+@(?!users\.noreply\.github\.com|v?\d)[\w-]+\.[a-z]{2,}", re.I),
     "내부 IP": re.compile(r"\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b"),
@@ -136,11 +139,34 @@ for font, letters in wanted().items():
     if letters - set(have[font]):
         problems.append(f"{font} 글꼴에 없는 글자: {''.join(sorted(letters - set(have[font])))} (tools/fonts.py를 돌리세요)")
 
-for f in sorted((ROOT / "content/deep").glob("*.json")):  # 막지는 않는다. 글을 고칠 때가 됐다고 알린다
-    code, wrote = f.stem.upper(), json.loads(f.read_text("utf-8"))["version"]
-    now = (RELEASES.get(REPO_OF.get(code)) or {}).get("version", "")
-    if wrote.startswith("v") and now and not now.startswith(wrote):
-        print(f"{code}: 소개는 {wrote}까지 읽고 썼고, 릴리스는 {now}입니다")
+for code, repo in REPO_OF.items():
+    if not repo:
+        continue
+    path = ROOT / f"content/deep/{code.lower()}.json"
+    detail = json.loads(path.read_text("utf-8")) if path.is_file() else {}
+    release = RELEASES.get(repo)
+    missing = gaps(release, detail)
+    if code == "DRC":
+        missing.extend(windows_gaps(release, detail))
+    if repo in snapshot.get("missed", []):
+        missing.append("최신 릴리스 조회 실패")
+    if missing:
+        message = f"{code} {(release or {}).get('version', '?')} 확인 필요: {', '.join(missing)}"
+        if "--strict-releases" in sys.argv:
+            problems.append(message)
+        else:
+            print(f"::warning file=content/deep/{code.lower()}.json::{message}")
+    variants = [release] if release else []
+    if code == "DRC" and (release or {}).get("windows"):
+        variants.append(release["windows"])
+    for variant in variants:
+        expected = f"https://github.com/{OWNER}/{repo}/releases/tag/{variant['version']}"
+        if variant.get("url") != expected:
+            problems.append(f"{code}: 공개판 주소 불일치")
+        for lang in TONGUES:
+            page = OUT / ("" if lang == "ko" else lang) / code.lower() / "index.html"
+            if page not in pages or expected not in pages[page].links:
+                problems.append(f"{code}: {lang} 받기 링크 없음")
 
 if problems:
     print(f"문제 {len(problems)}개", *problems, sep="\n- ")

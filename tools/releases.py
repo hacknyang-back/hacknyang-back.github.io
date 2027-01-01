@@ -40,16 +40,41 @@ def known():
     return here
 
 
+DRC = "Disaster-Recovery-Center-DRC"
+
+
+def release_data(r):
+    return {"version": r["tag_name"], "date": r["published_at"], "url": r["html_url"],
+            "files": [{"name": a["name"], "size": a["size"], "url": a["browser_download_url"]}
+                      for a in r["assets"]]}
+
+
+def noah_releases(rows):
+    # Latest는 두 플랫폼 중 하나만 가리킨다. 버전 번호 대신 발행 시각으로 비교한다.
+    found = {}
+    for row in sorted(rows, key=lambda r: r.get("published_at") or "", reverse=True):
+        if row["draft"] or row["prerelease"]:
+            continue
+        for platform, suffix in (("linux", "-linux-amd64.tar.gz"), ("windows", "-windows-amd64.zip")):
+            if platform not in found and any(a["name"].endswith(suffix) for a in row["assets"]):
+                found[platform] = release_data(row)
+    if len(found) != 2:
+        raise ValueError("노아의 플랫폼별 공개판을 모두 확인하지 못했습니다")
+    return {**found["linux"], "windows": found["windows"]}
+
+
 def main():
     old, token, repos, missed = known(), os.environ.get("GITHUB_TOKEN"), {}, []
     data = json.loads((ROOT / "content/cats.json").read_text("utf-8"))
     for name in [c["repo"] for c in data["cats"] + data["others"] if c.get("repo")]:
         try:
-            r = get(f"https://api.github.com/repos/{OWNER}/{name}/releases/latest", token)
-            repos[name] = {"version": r["tag_name"], "date": r["published_at"], "url": r["html_url"],
-                           "files": [{"name": a["name"], "size": a["size"], "url": a["browser_download_url"]} for a in r["assets"]]}
+            url = f"https://api.github.com/repos/{OWNER}/{name}/releases"
+            if name == DRC:
+                repos[name] = noah_releases(get(url + "?per_page=100", token))
+            else:
+                repos[name] = release_data(get(url + "/latest", token))
         except urllib.error.HTTPError as e:
-            if e.code == 404:  # 아직 릴리스가 없다
+            if e.code == 404 and name != DRC:  # 아직 릴리스가 없다
                 repos[name] = None
             else:
                 missed.append(name)
@@ -59,8 +84,8 @@ def main():
             repos[name] = old["repos"][name]
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     FILE.parent.mkdir(exist_ok=True)
-    FILE.write_text(json.dumps({"checked": old["checked"] if missed else now, "repos": repos}, ensure_ascii=False, indent=1) + "\n", "utf-8", newline="\n")
-    print(f"{len(repos) - len(missed)}곳을 읽음, 못 읽어 앞의 값을 둔 곳: {', '.join(missed) or '없음'}")
+    FILE.write_text(json.dumps({"checked": old["checked"] if missed else now, "missed": missed, "repos": repos}, ensure_ascii=False, indent=1) + "\n", "utf-8", newline="\n")
+    print(f"{len(set(repos) - set(missed))}곳을 읽음, 못 읽어 앞의 값을 둔 곳: {', '.join(missed) or '없음'}")
 
 
 if __name__ == "__main__":
