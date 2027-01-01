@@ -122,7 +122,7 @@ def repo(c, path=""):
         return path
     base = f"https://github.com/{OWNER}/{c['repo']}"
     file, _, anchor = path.partition("#")
-    if path and c["code"] in ("DFC", "TAC", "LAC", "DAC", "SOC"):
+    if path and c["code"] in ("DFC", "TAC", "LAC", "DAC", "SOC", "DBOC", "FAC"):
         # 발행한 코드와 기본 브랜치가 다를 수 있다.
         return f"{base}/blob/{DEEP[c['code'].lower()]['version']}/{path}"
     return base if not path else f"{base}#{anchor}" if file == "README.md" and anchor else f"{base}/blob/HEAD/{path}"
@@ -333,7 +333,7 @@ def packages(c, release):
     names = [x["name"] for x in release["files"]
              if (x["name"].endswith((".apk", ".exe", ".zip", ".tar.gz", ".html"))
                  or (c["code"] == "DRC" and x["name"].startswith("SHA256SUMS"))
-                 or (c["code"] in {"LAC", "DAC", "SOC"} and x["name"].endswith(("SHA256SUMS", ".sha256"))))
+                 or (c["code"] in {"LAC", "DAC", "SOC", "DBOC", "FAC"} and x["name"].endswith(("SHA256SUMS", ".sha256"))))
              and not x["name"].endswith("-engine-sources.zip") and not x["name"].startswith("ffmpeg-")]
     files = "".join(f"<li>{e(name)}</li>" for name in names)
     if not release["files"]:
@@ -564,7 +564,9 @@ def deep_page(c, d):
     if d.get("shots"):
         shots = ""
         for s in d["shots"]:
-            path = f"img/shot/{c['code'].lower()}/{s['file']}.webp"
+            code = c["code"].lower()
+            # 여러 언어에서 쓰는 화면은 공통 목록의 그림을 그대로 쓴다.
+            path = f"img/shot/{code}-{s['shared']}.webp" if "shared" in s else f"img/shot/{code}/{s['file']}.webp"
             w, h = size(SRC / path)
             shots += f'<li{" class=wide" if s.get("wide") else " class=tall" if h > w else ""}><figure><a href="{root}{path}">{img(root, path, s["alt"])}</a><figcaption>{e(s["cap"])}</figcaption></figure></li>'
         phones = " phones" if shots.count("<li") == shots.count("<li class=tall") else ""
