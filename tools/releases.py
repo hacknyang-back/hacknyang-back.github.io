@@ -59,8 +59,8 @@ def main():
             repos[name] = old["repos"][name]
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     FILE.parent.mkdir(exist_ok=True)
-    FILE.write_text(json.dumps({"checked": old["checked"] if missed else now, "repos": repos}, ensure_ascii=False, indent=1) + "\n", "utf-8", newline="\n")
-    print(f"{len(repos) - len(missed)}곳을 읽음, 못 읽어 앞의 값을 둔 곳: {', '.join(missed) or '없음'}")
+    FILE.write_text(json.dumps({"checked": old["checked"] if missed else now, "missed": missed, "repos": repos}, ensure_ascii=False, indent=1) + "\n", "utf-8", newline="\n")
+    print(f"{len(set(repos) - set(missed))}곳을 읽음, 못 읽어 앞의 값을 둔 곳: {', '.join(missed) or '없음'}")
 
 
 if __name__ == "__main__":

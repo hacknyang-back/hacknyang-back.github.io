@@ -122,6 +122,9 @@ def repo(c, path=""):
         return path
     base = f"https://github.com/{OWNER}/{c['repo']}"
     file, _, anchor = path.partition("#")
+    if path and c["code"] in ("DFC", "TAC"):
+        # 발행한 코드와 기본 브랜치가 다를 수 있다.
+        return f"{base}/blob/{DEEP[c['code'].lower()]['version']}/{path}"
     return base if not path else f"{base}#{anchor}" if file == "README.md" and anchor else f"{base}/blob/HEAD/{path}"
 
 
@@ -325,6 +328,19 @@ def aside(key, tag="p"):
     return "" if LANG == "ko" or (key, LANG) == ("english", "en") else f'<p class="korean">{remark(key)}</p>' if tag == "p" else f' <span class="korean">({remark(key)})</span>'
 
 
+def packages(c, release):
+    """릴리스의 실행 파일과 소스 묶음만 안내한다. 내려받기는 공식 발행 페이지에서 한다."""
+    names = [x["name"] for x in release["files"]
+             if x["name"].endswith((".apk", ".exe", ".zip", ".tar.gz", ".html"))
+             and not x["name"].endswith("-engine-sources.zip") and not x["name"].startswith("ffmpeg-")]
+    files = "".join(f"<li>{e(name)}</li>" for name in names)
+    if not release["files"]:
+        files = "<li>Source code (zip / tar.gz)</li>"
+    if c["code"] == "DRC":
+        files += f'<li><a href="{repo(c)}/releases/tag/v0.3.0">Windows v0.3.0</a></li>'
+    return f'<ul>{files}</ul>' if files else ""
+
+
 def product(c):
     root, r, lower = UP + "../", release(c), c["code"].lower()
     buttons, english = "", None if LANG == "ko" else EN["readme"].get(c["code"])  # english: 영어 README에서 설치를 설명하는 자리
@@ -342,7 +358,7 @@ def product(c):
         shots += f'<li{" class=tall" if h > w else ""}><figure><a href="{root}{path}">{img(root, path, s["alt"])}</a><figcaption>{e(s["cap"])}</figcaption></figure></li>'
     done, nxt = ("".join(f"<li>{e(x)}</li>" for x in c.get(k, [])) for k in ("done", "next"))
     parts = [
-        f'<p class="who">{e(c["who"])}</p>',
+        f'<p class="who">{e(c["who"])} {e(c["start"])}</p>',
         f'<section><h2>{t("만들고 있는 일" if c["status"] == "soon" else "하는 일")}</h2><ul class="tasks">{"".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in c["tasks"])}</ul></section>',
         f'<section class="notes"><h2>{t("알아 두세요")}</h2><ul>{"".join(f"<li>{e(n)}</li>" for n in c["notes"])}</ul></section>',
         f'<section><h2>{t("화면")}</h2>{aside("shots")}{f'<p class="korean">{e(c["shotsNote"])}</p>' if c.get("shotsNote") else ""}<ul class="shots">{shots}</ul></section>' if shots else "",
@@ -360,7 +376,7 @@ def product(c):
         side += f"<section><h2>{t('받는 방법')}</h2><p>{t('아직 받을 수 있는 버전이 없습니다. 나오면 이 자리에서 알려 드리겠습니다.')}</p></section>"
     else:
         how = f'<p><a href="{repo(c, f"README.en.md#{english}" if english else "README.md#" + c["install"])}">{t("설치하는 순서 보기")}</a>{aside("english" if english else "korean", "span")}</p>' if c.get("install") else ""
-        side += f'<section><h2>{t("받는 방법")}</h2><p>{t("GitHub의 릴리스 페이지에서 받습니다.")}</p><p><a href="{e(r["url"])}">{t("{v} 받으러 가기").format(v=e(r["version"]))}</a></p>{how}</section>'
+        side += f'<section><h2>{t("받는 방법")}</h2><p>{t("GitHub의 릴리스 페이지에서 받습니다.")}</p><p><a href="{e(r["url"])}">{t("{v} 받으러 가기").format(v=e(r["version"]))}</a></p>{packages(c, r)}{how}</section>'
     deep = DEEP.get(lower) if LANG == "ko" else None
     jump, main_, last = deep_page(c, deep) if deep else ("", "".join(parts), "")
     room = next(x for x in DATA["rooms"] if x["id"] == c["room"])
@@ -525,7 +541,7 @@ def deep_page(c, d):
     small = lambda x: f'<p class="small">{e(x)}</p>' if x else ""
     grid = lambda x: sheet([e(y) for y in x["head"]], [[e(y) for y in r] for r in x["rows"]]) if x.get("rows") else ""
     pairs = lambda rows: "".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in rows)
-    parts = [("work", "하는 일", f'<p class="who">{e(c["who"])}</p><ul class="tasks duties">{"".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in d["duties"])}</ul>'),
+    parts = [("work", "하는 일", f'<p class="who">{e(c["who"])} {e(c["start"])}</p><ul class="tasks duties">{"".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in d["duties"])}</ul>'),
              ("features", "기능", "".join(f'<div class="feats"><h3>{e(g)}</h3><dl>{pairs(items)}</dl></div>' for g, items in d["features"]) + small(d.get("engines")))]
     for x in d.get("extra", []):  # 저장소를 공개하지 않는 네오처럼, 다른 냥이에게 없는 칸
         rows = sheet([e(y) for y in x["head"]], [[e(y) for y in r[:-1]] + [f'<a href="{e(r[-1][1])}">{e(r[-1][0])}</a>'] for r in x["rows"]]) if x.get("rows") else ""
@@ -546,7 +562,9 @@ def deep_page(c, d):
         count = lambda n: f"{bar(n / most * 100)}<span>시험 {n:,}개</span>" if n else ""
         parts.append(("patches", "패치", f'{lead(p.get("note"))}<ol class="patches{"" if most else " short"}">{"".join(f"<li><div><b>{e(v)}</b><span>{e(when)}</span></div><div><h3>{e(name)}</h3><p>{e(what)}</p></div>{f"<div>{count(n)}</div>" if most else ""}</li>" for v, when, name, what, n in p["rows"])}</ol>{more(p)}'))
     if x := d.get("checks"):
-        parts.append(("checks", "검증", lead(x.get("lead")) + (grid(x["table"]) + small(x["table"].get("note")) if x.get("table") else "") + (f'<dl class="how">{pairs(x["list"])}</dl>' if x.get("list") else "") + more(x)))
+        review = x.get("review", {})
+        scope = lead(f'{review["version"]} · {review["summary"]}') if review.get("version") and review.get("summary") else ""
+        parts.append(("checks", "검증", scope + lead(x.get("lead")) + (grid(x["table"]) + small(x["table"].get("note")) if x.get("table") else "") + (f'<dl class="how">{pairs(x["list"])}</dl>' if x.get("list") else "") + more(x)))
     if x := d.get("security"):
         story = f'<div class="story"><h3>{e(x["story"]["title"])}</h3>{"".join(f"<p>{e(y)}</p>" for y in x["story"]["text"])}</div>' if x.get("story") else ""
         parts.append(("security", "보안 점검", lead(x["lead"]) + story + grid(x) + more(x)))

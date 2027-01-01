@@ -1,5 +1,6 @@
 {
- "checked": "2026-12-31T12:04:11Z",
+ "checked": "2027-01-01T08:32:59Z",
+ "missed": [],
  "repos": {
   "Multi-Agent-Orchestrator-MAO": {
    "version": "v0.5.0",
@@ -137,39 +138,39 @@
    ]
   },
   "Data-Recovery-and-Digital-Forensics-Center-DFC": {
-   "version": "v0.6.0",
-   "date": "2026-12-27T00:11:54Z",
-   "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/tag/v0.6.0",
+   "version": "v0.7.0",
+   "date": "2027-01-01T07:47:28Z",
+   "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/tag/v0.7.0",
    "files": [
     {
-     "name": "dfc-loupe-v0.6.0.tar.gz",
-     "size": 2352861,
-     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.6.0/dfc-loupe-v0.6.0.tar.gz"
+     "name": "dfc-loupe-v0.7.0.tar.gz",
+     "size": 2884125,
+     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.7.0/dfc-loupe-v0.7.0.tar.gz"
     },
     {
-     "name": "dfc-loupe-v0.6.0.tar.gz.sha256",
+     "name": "dfc-loupe-v0.7.0.tar.gz.sha256",
      "size": 90,
-     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.6.0/dfc-loupe-v0.6.0.tar.gz.sha256"
+     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.7.0/dfc-loupe-v0.7.0.tar.gz.sha256"
     },
     {
-     "name": "HackNyang-DFC-0.6.0-windows-x64-engine-sources.zip",
-     "size": 272261355,
-     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.6.0/HackNyang-DFC-0.6.0-windows-x64-engine-sources.zip"
+     "name": "HackNyang-DFC-0.7.0-windows-x64-engine-sources.zip",
+     "size": 272261502,
+     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.7.0/HackNyang-DFC-0.7.0-windows-x64-engine-sources.zip"
     },
     {
-     "name": "HackNyang-DFC-0.6.0-windows-x64.zip",
-     "size": 110549870,
-     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.6.0/HackNyang-DFC-0.6.0-windows-x64.zip"
+     "name": "HackNyang-DFC-0.7.0-windows-x64.zip",
+     "size": 110885138,
+     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.7.0/HackNyang-DFC-0.7.0-windows-x64.zip"
     },
     {
-     "name": "SHA256SUMS-v0.6.0.txt",
-     "size": 22012,
-     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.6.0/SHA256SUMS-v0.6.0.txt"
+     "name": "SHA256SUMS-v0.7.0.txt",
+     "size": 27066,
+     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.7.0/SHA256SUMS-v0.7.0.txt"
     },
     {
      "name": "SHA256SUMS.txt",
      "size": 219,
-     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.6.0/SHA256SUMS.txt"
+     "url": "https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/download/v0.7.0/SHA256SUMS.txt"
     }
    ]
   },
@@ -257,19 +258,19 @@
    ]
   },
   "Terminal-Access-Center-TAC": {
-   "version": "v1.7.0",
-   "date": "2026-12-28T07:59:11Z",
-   "url": "https://github.com/hacknyang-back/Terminal-Access-Center-TAC/releases/tag/v1.7.0",
+   "version": "v1.7.1",
+   "date": "2027-01-01T04:32:06Z",
+   "url": "https://github.com/hacknyang-back/Terminal-Access-Center-TAC/releases/tag/v1.7.1",
    "files": [
     {
-     "name": "HackNyang.TAC_1.7.0_x64-setup.exe",
-     "size": 5616537,
-     "url": "https://github.com/hacknyang-back/Terminal-Access-Center-TAC/releases/download/v1.7.0/HackNyang.TAC_1.7.0_x64-setup.exe"
+     "name": "HackNyang.TAC_1.7.1_x64-setup.exe",
+     "size": 5621218,
+     "url": "https://github.com/hacknyang-back/Terminal-Access-Center-TAC/releases/download/v1.7.1/HackNyang.TAC_1.7.1_x64-setup.exe"
     },
     {
      "name": "tac.exe",
-     "size": 18760704,
-     "url": "https://github.com/hacknyang-back/Terminal-Access-Center-TAC/releases/download/v1.7.0/tac.exe"
+     "size": 18762240,
+     "url": "https://github.com/hacknyang-back/Terminal-Access-Center-TAC/releases/download/v1.7.1/tac.exe"
     }
    ]
   },
