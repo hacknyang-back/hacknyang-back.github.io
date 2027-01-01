@@ -14,6 +14,7 @@ def gaps(release, detail):
     checks = detail.get("checks") or {}
     review = checks.get("review") or {}
     if (review.get("version") != tag or not review.get("summary", "").strip()
+            or not review.get("performance", "").strip()
             or not checks.get("link") or not (checks.get("table", {}).get("rows") or checks.get("list"))):
         missing.append("검증")
     return missing

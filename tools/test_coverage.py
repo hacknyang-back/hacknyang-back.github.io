@@ -9,7 +9,8 @@ class CoverageTests(unittest.TestCase):
         self.detail = {
             "version": "v1.7.1", "duties": ["작업"], "features": ["기능"],
             "patches": {"rows": [["v1.7.1", "1월", "탭", "입력 위치 유지"]]},
-            "checks": {"review": {"version": "v1.7.1", "summary": "시험 환경에서 확인"},
+            "checks": {"review": {"version": "v1.7.1", "summary": "시험 환경에서 확인",
+                                  "performance": "비교 자료 미확인"},
                        "link": ["기록", "TEST.md"], "list": ["시험 결과"]},
         }
 
@@ -25,6 +26,13 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(gaps(self.release, self.detail), ["소개"])
         self.detail["version"] = "v1.7.1"
         self.detail["checks"]["review"]["version"] = "v1.7.0"
+        self.assertEqual(gaps(self.release, self.detail), ["검증"])
+
+    def test_missing_performance(self):
+        review = self.detail["checks"]["review"]
+        del review["performance"]
+        self.assertEqual(gaps(self.release, self.detail), ["검증"])
+        review["performance"] = "  "
         self.assertEqual(gaps(self.release, self.detail), ["검증"])
 
     def test_missing_records(self):

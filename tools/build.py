@@ -122,7 +122,7 @@ def repo(c, path=""):
         return path
     base = f"https://github.com/{OWNER}/{c['repo']}"
     file, _, anchor = path.partition("#")
-    if path and c["code"] in ("DFC", "TAC"):
+    if path and c["code"] in ("DFC", "TAC", "LAC", "DAC", "SOC"):
         # 발행한 코드와 기본 브랜치가 다를 수 있다.
         return f"{base}/blob/{DEEP[c['code'].lower()]['version']}/{path}"
     return base if not path else f"{base}#{anchor}" if file == "README.md" and anchor else f"{base}/blob/HEAD/{path}"
@@ -329,9 +329,10 @@ def aside(key, tag="p"):
 
 
 def packages(c, release):
-    """릴리스의 실행 파일과 소스 묶음만 안내한다. 내려받기는 공식 발행 페이지에서 한다."""
+    """릴리스의 실행 파일과 소스 묶음, 검산 파일을 안내한다. 내려받기는 공식 발행 페이지에서 한다."""
     names = [x["name"] for x in release["files"]
-             if x["name"].endswith((".apk", ".exe", ".zip", ".tar.gz", ".html"))
+             if (x["name"].endswith((".apk", ".exe", ".zip", ".tar.gz", ".html"))
+                 or (c["code"] in {"LAC", "DAC", "SOC"} and x["name"].endswith(("SHA256SUMS", ".sha256"))))
              and not x["name"].endswith("-engine-sources.zip") and not x["name"].startswith("ffmpeg-")]
     files = "".join(f"<li>{e(name)}</li>" for name in names)
     if not release["files"]:
@@ -564,6 +565,7 @@ def deep_page(c, d):
     if x := d.get("checks"):
         review = x.get("review", {})
         scope = lead(f'{review["version"]} · {review["summary"]}') if review.get("version") and review.get("summary") else ""
+        scope += lead(review.get("performance")) + lead(review.get("setup"))
         parts.append(("checks", "검증", scope + lead(x.get("lead")) + (grid(x["table"]) + small(x["table"].get("note")) if x.get("table") else "") + (f'<dl class="how">{pairs(x["list"])}</dl>' if x.get("list") else "") + more(x)))
     if x := d.get("security"):
         story = f'<div class="story"><h3>{e(x["story"]["title"])}</h3>{"".join(f"<p>{e(y)}</p>" for y in x["story"]["text"])}</div>' if x.get("story") else ""

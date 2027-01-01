@@ -15,8 +15,8 @@ SOC는 다른 HackNyang 제품의 로그와 경보를 모으는 허브입니다.
 | 05 | Security Assurance & Trust Center | ✅ 완료 (당시 176항목: PASS 153, 수정함 15, FAIL 0, 미확인 8, 커밋 9c2b2dc·d963c40. v1.1.0 재실행: PASS 152, 수정함 17, FAIL 0, 미확인 7) |
 | 06 | Stable Baseline Release | ✅ 완료 (2026-12-15, docs/STEP06_REPORT.md. 게시할 기준선은 v1.1.0이고 v1.0.0은 게시하지 않음) |
 | 07 | GitHub 공개 & README 꾸미기 | ✅ 완료 (2026-12-14, 06보다 먼저 수행) |
-| 08 | HackNyang 제품군 연동 | 예정 |
-| 09 | Detection Engineering | 예정 |
+| 08 | HackNyang 제품군 연동 | 진행 중 (v1.5.0에서 FAC·LAC·KSC 수동·자동 파일 반입과 사건 비교 구현, 실제 장비 미검증) |
+| 09 | Detection Engineering | v1.5.0에서 탐지·재생 및 편집기 구현 · 실장비 확인 대기 |
 | 10 | AI Agent Boarding (+10-A AI 보안 회귀) | 예정 |
 | 11 | Soak & Scale (운영 내구성) | 예정 |
 | 12 | Red Team / Blue Team 통합 실증 | 예정 |

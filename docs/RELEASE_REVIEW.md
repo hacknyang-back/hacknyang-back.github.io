@@ -1,6 +1,6 @@
-# 제품별 공개판 검토 · 2027년 1월 1일
+# 제품별 공개판 검토 · 2027년 1월 2일
 
-2027년 1월 1일 17시 32분 59초(한국 시간)에 공개 릴리스의 태그와 발행일을 대조했다. 홈페이지의 기존 제품 19개를 기준으로 정리했다. 각 제품에서 **받기**는 공개 릴리스로, 나머지 자료는 당시 태그의 원문으로 연결한다. 기본 브랜치나 개발 계획에만 있는 기능은 공개판 설명에 포함하지 않았다. 시험 수치는 각 제품에서 공개한 기록이다. 홈페이지 검사는 제품 자체의 시험을 다시 실행하지 않는다.
+2027년 1월 2일 04시 28분 37초(한국 시간)에 공개 릴리스의 태그와 발행일을 대조했다. 홈페이지의 기존 제품 19개를 기준으로 정리했다. 각 제품에서 **받기**는 공개 릴리스로, 나머지 자료는 당시 태그의 원문으로 연결한다. 기본 브랜치나 개발 계획에만 있는 기능은 공개판 설명에 포함하지 않았다. 시험 수치는 각 제품에서 공개한 기록이다. 홈페이지 검사는 제품 자체의 시험을 다시 실행하지 않는다.
 
 모든 제품의 첫 안내에 구체적인 사용 예를 여섯 언어로 더했다. 한국어 검증 첫 문단에는 검토한 판과 시험 조건을 적었다. 같은 버전을 유지한 경우에도 첫 안내, 파일 선택 방법과 시험 범위를 다시 확인했다. 날짜와 조건이 다른 과거 시험은 원래 버전 표시와 함께 읽어야 한다.
 
@@ -8,13 +8,13 @@
 | --- | --- | --- | --- |
 | MAO 아르콘 | v0.5.0 유지 | 모의 작업자로 작업 네 개를 돌렸습니다. 한 번에 하나씩 하면 84초, 둘씩 하면 51초였습니다. 실제 AI 계정이나 모델의 속도는 확인하지 않았습니다. | [받기](https://github.com/hacknyang-back/Multi-Agent-Orchestrator-MAO/releases/tag/v0.5.0) · [이력](https://github.com/hacknyang-back/Multi-Agent-Orchestrator-MAO/commits/v0.5.0/) · [안내](https://github.com/hacknyang-back/Multi-Agent-Orchestrator-MAO/blob/v0.5.0/README.md) · [변경](https://github.com/hacknyang-back/Multi-Agent-Orchestrator-MAO/blob/v0.5.0/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Multi-Agent-Orchestrator-MAO/blob/v0.5.0/docs/VERIFICATION.md) · [계획](https://github.com/hacknyang-back/Multi-Agent-Orchestrator-MAO/blob/v0.5.0/NEXT.md) · [구현](https://github.com/hacknyang-back/Multi-Agent-Orchestrator-MAO/blob/v0.5.0/hacknyang/split.py) |
 | HKC 네오 | 비공개 유지 | 사무실의 예시 위키를 안내한다. 내부 구현, 시험 결과와 다운로드 주소는 제공하지 않는다. | [공개 소개](../content/deep/hkc.json) |
-| LAC 프롬프트 | v1.3.1 유지 | 그림만 바뀐 판입니다. 앞 버전에서 올린 뒤 관리자 계정이 남고 도우미를 다시 설치하지 않아도 되는지 확인했습니다. 실제 서버의 재부팅 시험은 별도입니다. | [받기](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/releases/tag/v1.3.1) · [이력](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/commits/v1.3.1/) · [안내](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.3.1/README.md) · [변경](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.3.1/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.3.1/VERIFICATION.md) · [계획](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.3.1/README.md) · [구현](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.3.1/lac/core/rollback.py) |
-| DAC 독 | v0.5.0 유지 | 실제 도커에서 정규 과정 281건을 확인했습니다. 예상대로 실패한 29건도 포함합니다. 작업 완료와 학습 목표 달성은 화면에 따로 나옵니다. | [받기](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/releases/tag/v0.5.0) · [이력](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/commits/v0.5.0/) · [안내](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/blob/v0.5.0/README.md) · [변경](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/blob/v0.5.0/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/blob/v0.5.0/docs/TEST_REPORT.md) · [계획](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/blob/v0.5.0/docs/ROADMAP.md) · [구현](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/blob/v0.5.0/apps/web/src/components/Course.tsx) |
+| LAC 프롬프트 | v1.3.1 → v1.4.0 | Ubuntu 22.04.5에서 실제 nginx와 같은 컴퓨터의 SSH 연결 두 개로 확인했습니다. 수업 검사 72개와 회귀 시험 1,522개를 통과했습니다. 별도 MariaDB 시험 한 건과 물리 서버 두 대, 교실 수업은 확인하지 않았습니다. | [받기](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/releases/tag/v1.4.0) · [이력](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/commits/v1.4.0/) · [안내](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.4.0/README.md) · [변경](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.4.0/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.4.0/VERIFICATION.md) · [계획](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.4.0/README.md) · [구현](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.4.0/lac/core/rollback.py) |
+| DAC 독 | v0.5.0 → v0.6.0 | 전용 Docker Engine 29.1.3에서 외부 변경과 연결 복구, 편집 충돌을 확인했습니다. 모의 Engine에서는 과정 화면 272개를 검사했습니다. 실제 학생의 학습 효과는 측정하지 않았습니다. | [받기](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/releases/tag/v0.6.0) · [이력](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/commits/v0.6.0/) · [안내](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/blob/v0.6.0/README.md) · [변경](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/blob/v0.6.0/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/blob/v0.6.0/docs/TEST_REPORT.md) · [계획](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/blob/v0.6.0/docs/ROADMAP.md) · [구현](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/blob/v0.6.0/apps/web/src/components/Course.tsx) |
 | KAC 큐브 | v0.8.0 유지 | 실제 쿠버네티스에서 레슨 20개와 사건 20개, CKA 21개를 풀었습니다. 연습용과 실제 환경의 최종 상태가 다른 다섯 가지는 화면에 표시합니다. | [받기](https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC/releases/tag/v0.8.0) · [이력](https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC/commits/v0.8.0/) · [안내](https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC/blob/v0.8.0/README.md) · [변경](https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC/blob/v0.8.0/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC/blob/v0.8.0/docs/VERIFICATION.md) · [계획](https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC/blob/v0.8.0/PROJECT_STATUS.md) · [구현](https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC/blob/v0.8.0/apps/web/src/lib/flows.ts) |
 | DBOC 마에스트로 | v1.5.0-maestro 유지 | SQL과 백업 명령 등 424건을 다시 실행해 기록과 대조했습니다. 등록한 서버에서 수업용 SQL을 실행하는 기능은 없습니다. | [받기](https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC/releases/tag/v1.5.0-maestro) · [이력](https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC/commits/v1.5.0-maestro/) · [안내](https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC/blob/v1.5.0-maestro/README.md) · [변경](https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC/blob/v1.5.0-maestro/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC/blob/v1.5.0-maestro/docs/VERIFICATION.md) · [계획](https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC/blob/v1.5.0-maestro/docs/ROADMAP.md) · [구현](https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC/blob/v1.5.0-maestro/dboc/static/basics.js) |
 | FAC 이지스 | v0.7.0 유지 | 실습 31개를 격리된 랩에서 실행했습니다. 실제 네트워크 카드와 재부팅 뒤의 동작은 확인하지 않았습니다. | [받기](https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/releases/tag/v0.7.0) · [이력](https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/commits/v0.7.0/) · [안내](https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/blob/v0.7.0/README.md) · [변경](https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/blob/v0.7.0/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/blob/v0.7.0/VERIFICATION.md) · [계획](https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/blob/v0.7.0/docs/ROADMAP.md) · [구현](https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/blob/v0.7.0/frontend/js/edu/academy-policy.js) |
 | KSC 스카우트 | v1.7.2 유지 | 약점 43개를 고치고 자동 시험 909개를 통과했습니다. 실제 칼리에서 도구로 대상을 다시 점검하는 일은 남아 있습니다. | [받기](https://github.com/hacknyang-back/Kali-Security-Center-KSC/releases/tag/v1.7.2) · [이력](https://github.com/hacknyang-back/Kali-Security-Center-KSC/commits/v1.7.2/) · [안내](https://github.com/hacknyang-back/Kali-Security-Center-KSC/blob/v1.7.2/README.md) · [변경](https://github.com/hacknyang-back/Kali-Security-Center-KSC/blob/v1.7.2/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Kali-Security-Center-KSC/blob/v1.7.2/VERIFICATION.md) · [계획](https://github.com/hacknyang-back/Kali-Security-Center-KSC/blob/v1.7.2/README.md) · [구현](https://github.com/hacknyang-back/Kali-Security-Center-KSC/blob/v1.7.2/ksc/evidence.py) |
-| SOC 센티넬 | v1.4.0 유지 | 만든 경보로 사건을 묶었을 때 놓친 공격은 731개에서 169개로, 잘못 울린 사건은 1,750개에서 243개로 줄었습니다. 실제 망의 탐지율은 아닙니다. | [받기](https://github.com/hacknyang-back/Security-Operations-Center-SOC/releases/tag/v1.4.0) · [이력](https://github.com/hacknyang-back/Security-Operations-Center-SOC/commits/v1.4.0/) · [안내](https://github.com/hacknyang-back/Security-Operations-Center-SOC/blob/v1.4.0/README.md) · [변경](https://github.com/hacknyang-back/Security-Operations-Center-SOC/blob/v1.4.0/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Security-Operations-Center-SOC/blob/v1.4.0/VERIFICATION.md) · [계획](https://github.com/hacknyang-back/Security-Operations-Center-SOC/blob/v1.4.0/docs/ROADMAP.md) · [구현](https://github.com/hacknyang-back/Security-Operations-Center-SOC/blob/v1.4.0/soc/correlate.py) · [성능](https://github.com/hacknyang-back/Security-Operations-Center-SOC/blob/v1.4.0/docs/PERFORMANCE_v1.4.0.md) |
+| SOC 센티넬 | v1.4.0 → v1.5.0 | Ubuntu 22.04와 24.04에서 각각 965개 시험을 통과했습니다. 격리한 실제 Wazuh Manager 4.14.11-1에서 규칙 32개와 업데이트, 복구를 확인했습니다. 별도 합성 사례 500개에서 공격 574개 중 573개를 찾고 49건을 잘못 알렸습니다. 실제 망의 탐지율은 확인하지 않았습니다. | [받기](https://github.com/hacknyang-back/Security-Operations-Center-SOC/releases/tag/v1.5.0) · [이력](https://github.com/hacknyang-back/Security-Operations-Center-SOC/commits/v1.5.0/) · [안내](https://github.com/hacknyang-back/Security-Operations-Center-SOC/blob/v1.5.0/README.md) · [변경](https://github.com/hacknyang-back/Security-Operations-Center-SOC/blob/v1.5.0/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Security-Operations-Center-SOC/blob/v1.5.0/VERIFICATION.md) · [계획](https://github.com/hacknyang-back/Security-Operations-Center-SOC/blob/v1.5.0/docs/ROADMAP.md) · [구현](https://github.com/hacknyang-back/Security-Operations-Center-SOC/blob/v1.5.0/soc/correlate.py) · [성능](https://github.com/hacknyang-back/Security-Operations-Center-SOC/blob/v1.5.0/docs/PERFORMANCE_v1.4.0.md) |
 | SAC 프리즘 | v0.7.2 유지 | 시험 도우미의 기준만 바꾼 경우를 수정의 증거로 받지 않게 고쳤습니다. 자동 시험 1,906개를 통과했습니다. 실제 클라우드 계정은 시험하지 않았습니다. | [받기](https://github.com/hacknyang-back/Security-Assessment-Center-SAC/releases/tag/v0.7.2) · [이력](https://github.com/hacknyang-back/Security-Assessment-Center-SAC/commits/v0.7.2/) · [안내](https://github.com/hacknyang-back/Security-Assessment-Center-SAC/blob/v0.7.2/README.md) · [변경](https://github.com/hacknyang-back/Security-Assessment-Center-SAC/blob/v0.7.2/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Security-Assessment-Center-SAC/blob/v0.7.2/docs/VERIFICATION.md) · [계획](https://github.com/hacknyang-back/Security-Assessment-Center-SAC/blob/v0.7.2/STATUS.md) · [구현](https://github.com/hacknyang-back/Security-Assessment-Center-SAC/blob/v0.7.2/prism/proof.py) |
 | DFC 루페 | v0.6.0 → v0.7.0 | Windows 자동 시험 690건 통과, 39건 건너뜀, 장치 관련 5건은 미리 제외했습니다. 합성 실습에서는 삭제 파일 18개 중 17개의 등급이 정답과 같았습니다. 실제 매체의 복구율은 아닙니다. | [받기](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/releases/tag/v0.7.0) · [이력](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/commits/v0.7.0/) · [안내](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/blob/v0.7.0/README.md) · [변경](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/blob/v0.7.0/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/blob/v0.7.0/docs/windows/VERIFICATION.md) · [계획](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/blob/v0.7.0/docs/ROADMAP.md) · [구현](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/blob/v0.7.0/backend/dfc/academy.py) · [과정](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/blob/v0.7.0/docs/ACADEMY_MATRIX.md) |
 | MFC 트레이스 | v0.3.0 유지 | 만든 휴대폰 자료 1,515개에 흔적을 넣고 결과를 대조했습니다. 실제 휴대폰과 연결해 확인한 결과는 아닙니다. | [받기](https://github.com/hacknyang-back/Mobile-Forensics-Center/releases/tag/v0.3.0) · [이력](https://github.com/hacknyang-back/Mobile-Forensics-Center/commits/v0.3.0/) · [안내](https://github.com/hacknyang-back/Mobile-Forensics-Center/blob/v0.3.0/README.md) · [변경](https://github.com/hacknyang-back/Mobile-Forensics-Center/blob/v0.3.0/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Mobile-Forensics-Center/blob/v0.3.0/docs/security/verification.md) · [계획](https://github.com/hacknyang-back/Mobile-Forensics-Center/blob/v0.3.0/ROADMAP.md) · [구현](https://github.com/hacknyang-back/Mobile-Forensics-Center/blob/v0.3.0/src/hacknyang/analyze.py) · [채점](https://github.com/hacknyang-back/Mobile-Forensics-Center/blob/v0.3.0/docs/devlog/v0.3.0-answer-key.md) |
@@ -33,3 +33,133 @@
 - SOC의 정답지 채점은 합성 경보를 사건으로 묶는 기능에 한정한다. 실제 환경의 탐지율과 계획 단계의 기능은 포함하지 않았다.
 - FRC와 PVC는 해당 태그에 최상위 CHANGELOG가 없어 릴리스 설명과 개발 이력, 검증 문서를 사용했다. ITOC의 발행 후 실사용 기록은 [별도 검증 기록](https://github.com/hacknyang-back/IT-Operations-Center-ITOC/blob/d13f5a6dc222b12ef6aac7122006838e5d6b2f3f/VERIFICATION.md)에서 확인할 수 있다.
 - 내려받기는 GitHub 공식 릴리스에서 진행한다. 별도 파일을 올리지 않은 제품에는 GitHub의 소스 압축 파일을 안내하고, DRC는 Windows 폴더 백업용 v0.3.0을 구분했다.
+
+## 처리 시간과 자원 사용량
+
+아래 화살표는 각 행에 적은 조건의 전후 값이다. 시험 개수는 속도와 구분한다. 개발 중 비교, 서로 다른 환경, 한 번의 측정은 공개판 전체의 개선율로 환산하지 않았다. 별도 근거가 없는 항목은 개선 원인과 변화량을 판단할 수 없다.
+
+### MAO 아르콘
+
+Ubuntu 22 가상 머신에서 20초씩 걸리는 모의 작업 네 개를 한 줄로 실행하면 83.6초, 둘씩 실행하면 51초였습니다. 대기 시간이 겹치는 효과입니다. 실제 AI의 응답 시간과 비용은 비교하지 않았습니다. 나눈 뒤 하나씩 하면 91.5초로 더 늦다. 별도 Ubuntu 22.04 2코어 VM, GPU 없이 Chromium 1440×900에서 v0.4.0과 v0.5.0을 두 번씩 교차했다. 움직임이 적을 때 그리는 횟수를 줄여 대기 CPU 20.6·21.0→12.8·13.6%, 다시 열 때 전송량 1,367·1,366→11·11KB. 시작 시간과 서버 메모리 개선은 확인하지 못했다.
+
+[측정 범위](https://github.com/hacknyang-back/Multi-Agent-Orchestrator-MAO/blob/v0.5.0/docs/VERIFICATION.md)
+
+### HKC 네오
+
+공개 비교 자료가 없어 속도와 메모리 변화는 확인할 수 없습니다. 예시 위키에서 기능만 살펴볼 수 있습니다.
+
+### LAC 프롬프트
+
+Ubuntu 22.04.5 가상 머신에서 처음 그리는 목록을 60줄로 줄였습니다. v1.3.1과 v1.4.0의 첫 화면 중앙값은 615→459ms, 서비스 첫 조작은 432→287ms였지만 가장 오래 걸린 조작은 487→643ms로 늘었습니다. 4 vCPU, 약 8GiB, Python 3.10, Chromium 1366×768, 로컬 접속 3회 교차. 검색과 더 보기는 유지했다. 브라우저 작업 1,121→659ms, 작업 중 한 코어 기준 CPU 67.82→91.77%, 서버 RSS 59.63→60.00MiB. 별도 연속 시험에서 서버 +1.27MiB, 브라우저 +56.8MiB. 앞서 v1.2.1에서 실제 서버의 서비스 목록은 8→0.19초, 외부 명령 최대 대기는 7.8→0.04초였다.
+
+[측정 범위](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.4.0/docs/education/PERFORMANCE.md) [docs/PERFORMANCE.md](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.4.0/docs/PERFORMANCE.md) [docs/education/VERIFICATION.md](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.4.0/docs/education/VERIFICATION.md)
+
+저장 전후에 서비스가 모두 실행 중이어도 같은 실행인지 시작 시각과 실행 번호로 확인하세요. vi로 저장한 파일을 다시 읽고 다른 사람이 고친 내용과 충돌하면 덮어쓰지 않습니다. 로그인한 뒤 한국어와 영어로 실습하거나 docs/education/index.html을 열어 한국어 교재를 인쇄하세요. 설정을 저장해도 서비스가 자동으로 다시 시작되지는 않습니다.
+
+기존 설치를 백업하세요. lac-1.4.0.tar.gz와 SHA256SUMS를 같은 폴더에 받아 sha256sum -c SHA256SUMS로 확인하고 압축을 풉니다. 새 설치는 일반 사용자로 ./install.sh --service를 실행하고 시스템 변경에 필요한 도우미는 설치 안내를 따르세요. v1.3.1에서는 기존 폴더에서 ./run.sh update로 올립니다.
+
+### DAC 독
+
+전용 Docker에서 편집 중의 반복 조회와 중복 전송을 줄였습니다. 외부 명령이 끝나고 생성 결과가 보이기까지 중앙값은 4,345→29ms, 삭제는 4,425→319ms였습니다. 조회 시점에 따라 달라집니다. 실제 Engine 6회에서 vi 저장도 2,313→820ms. 별도 모의 Engine은 Ubuntu 22.04.5, 4 vCPU, Node 26.15.1, Chromium 1366×768, v0.5.0과 v0.6.0 교차 6회. 정지한 SVG를 다시 그리지 않아 대기 4초 CPU 중앙값 21→0%(반올림), RSS 808→797MiB, 요청 103→85회, 수신 2,798,307→2,268,529바이트, 렌더러 작업 2,668→2,002ms. 첫 목록 조작 p95는 583→595ms. 별도 60분 482회 전환에서 페이지 오류 0건이나 처음과 끝 10분의 RSS 중앙값 +90MiB, 전환 p95 +22ms. 다중 사용자 미확인.
+
+[측정 범위](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/blob/v0.6.0/docs/TEST_REPORT.md) [docs/CLASS_BENCHMARK.md](https://github.com/hacknyang-back/Docker-Administration-Center-DAC/blob/v0.6.0/docs/CLASS_BENCHMARK.md)
+
+11단원에서 app과 db를 열고 Compose Studio에서 같은 요청을 보낸 뒤 결과를 고정하세요. vi 저장, 재시작, 재생성, 다시 만들어 교체하기를 비교합니다. 14·17단원에서 같은 주소의 응답과 상태 검사를 따로 확인하세요. 비교 화면은 지정한 실습 두 개에서 열립니다. 정규 과정 17단원, 명령 묶음 76개, 모듈 39개와 Easy 20단계를 함께 씁니다.
+
+기존 프로그램을 끄고 자료와 작업 폴더를 백업하세요. Ubuntu에 전용 Docker Engine, Compose, Buildx와 Node.js 22.18 이상을 준비합니다. 세 파일을 받아 sha256sum -c SHA256SUMS로 확인하고 압축을 푼 폴더에서 sha256sum -c ../dac-dock-v0.6.0-files.sha256 뒤 ./install.sh를 실행하세요.
+
+### KAC 큐브
+
+v0.8.0에서 같은 Pod의 상태를 여러 번 계산하지 않게 했습니다. Pod 5,000개의 진단 계산은 259→185ms로 줄었지만 화면이 더 빨리 열린다는 근거는 없습니다. 100~5,000 Pod 규모별 비교. 샘플 Deployment 상세 요청 94→55회, 10초에 변경 10회일 때 510→78회. 모의 시간 30걸음 125→71ms. 실제 클러스터 전체 처리량은 미확인.
+
+[측정 범위](https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC/blob/v0.8.0/docs/PERFORMANCE.md) [CHANGELOG.md](https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC/blob/v0.8.0/CHANGELOG.md)
+
+### DBOC 마에스트로
+
+서버마다 연결 하나로 묻고 모아서 저장합니다. 모의 서버 50대에서 SQL 수집이 v1.3.2의 1,072ms에서 v1.4.0의 385ms로 줄었습니다. 개요 화면은 차이가 없었습니다. 교차 5회씩 중앙값. 모의 5대 131→47ms, 20대 385→149ms. 50대 대기 CPU 18.2→8.3%, 메모리 67.5→66.6MB. 실제 DB의 쿼리 처리량과 구분한다.
+
+[측정 범위](https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC/blob/v1.5.0-maestro/CHANGELOG.md)
+
+### FAC 이지스
+
+규칙 1,000개를 변환하는 시간은 v0.5.1에서 107ms, v0.6.0에서 46ms였습니다. Ubuntu 22.04에서 커널과 맞춰 보는 단계까지 포함하면 첫 적용은 1.03초에서 1.47초로 늘었습니다. 같은 주소를 한 번만 풀어 변환한다. 확정할 구성을 따로 올려 커널과 대조하므로 적용 비용은 늘었다. v0.5.1→v0.6.0 교차 중앙값은 Ubuntu 22.04에서 107.38→46.34ms, 첫 적용 1,027.49→1,471.20ms. Ubuntu 24.04에서 각각 78.42→35.79ms, 624.74→846.81ms.
+
+[측정 범위](https://github.com/hacknyang-back/Firewall-Administration-Center-FAC/blob/v0.7.0/docs/verification/v0.6.0/README.md)
+
+### KSC 스카우트
+
+같은 클라우드 환경에서 무선 기지국 16,000개를 읽는 시간이 v1.6.0의 25.4초에서 v1.6.1의 0.9초로 줄었습니다. 색인으로 중복을 찾고 500개씩 저장합니다. 무선 장비의 수집 속도와는 다릅니다. 8,000개도 7.3→0.3초. 파일 반입을 별도 작업으로 분리했다.
+
+[측정 범위](https://github.com/hacknyang-back/Kali-Security-Center-KSC/blob/v1.7.2/CHANGELOG.md)
+
+### SOC 센티넬
+
+v1.5.0 개발 중 임시 DB에 만든 로그 100만 건을 넣었습니다. 기록 파일 관리 방식을 바꿔 WAL은 두 번 모두 16MiB로 줄었지만 처음 넣는 시간은 6.4~8.7% 늘었습니다. 후보 b4f86b과 수정 355b50의 체크포인트 간격 비교. WAL 29.32→16.00, 31.37→16.00MiB. 반입 123.080→130.931초, 103.855→112.843초. 별도 로컬 초당 2,000건 × 301초는 대기분 처리 후 602,000건 일치. 지속 처리 보장은 없다. v1.3.1→1.4.0 합성 100만 건의 7일 검색은 분석가 892→418ms, 열람자 1,866→504ms. 사건을 묶는 시간은 늘었다.
+
+[측정 범위](https://github.com/hacknyang-back/Security-Operations-Center-SOC/blob/v1.5.0/VERIFICATION.md)
+
+FAC·LAC·KSC 파일을 먼저 보고 가져오세요. 자동 반입은 처음에는 꺼져 있습니다. 설치마다 밀린 양을 보고 일부 Sigma 규칙을 Wazuh 경보용으로 바꿔 과거 사건을 다시 재생합니다. 24단원에서 LV1부터 LV8까지 진도를 이어 가고 강사 평가를 받습니다. 학습 단계가 올라가도 운영 권한은 그대로입니다. 오프라인 지표의 점수 근거와 실행 전 대응 절차를 확인하세요.
+
+기존 자료를 백업하세요. hacknyang-soc-sentinel-1.5.0.tar.gz와 SHA256SUMS를 받아 sha256sum -c SHA256SUMS로 확인한 뒤 압축을 풉니다. 새 설치는 설치 안내를 따르고 기존 설치는 이벤트까지 백업한 뒤 soc-ctl update와 soc-ctl verify로 확인하세요. 로그 파일이 바뀌거나 짧아질 때 중복과 누락이 생기던 문제를 고쳤습니다.
+
+합성 이야기 3,000개에서 사건 혼합 3건, 분할 2건, 필수 경보 누락 52건이 수정 후 모두 0건이었다. 별도 500개 시험과 표본이 다르다. 실제 장비 연동과 보안 점검 7개는 미확인이다. STEP 10은 계획이다.
+
+### SAC 프리즘
+
+짧은 작업이 끝났는지 처음에 더 자주 확인합니다. 가상 머신에서 파일 12개를 검사한 시간은 v0.6.0의 5.17초에서 v0.7.0의 3.72초로 줄었습니다. 큰 저장소의 전체 시간은 차이를 확인하기 어려웠습니다. 개발 VM 4 vCPU, RAM 7.9GB, 다른 창을 연 채 5회씩 교차한 중앙값. 대기 메모리 90.8→91.6MB는 범위가 겹친다.
+
+[측정 범위](https://github.com/hacknyang-back/Security-Assessment-Center-SAC/blob/v0.7.2/docs/VERIFICATION.md)
+
+### DFC 루페
+
+v0.7.0 개발 중 화면에 50개씩 보여 주고 중복 조회를 줄였습니다. 자료 3,000건에서 작업 화면의 서버 처리 시간은 198.65→1.97ms, HTML 보고서는 211.19→88.39ms였습니다. 디스크를 읽는 속도와는 다릅니다. 별도 Windows 60분 719회 시험에서 보고서 12→66ms. 대기 뒤 메모리가 원래대로 돌아오지 않았다. 별도 4코어 VM의 과정 첫 화면은 본문을 미리 받지 않아 18단원과 복제한 100단원에서 248·245ms, JS 힙 모두 2.36MB였다(로컬 각 9회 중앙값).
+
+[측정 범위](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/blob/v0.7.0/docs/PERFORMANCE_v0.7.0.md) [CHANGELOG.md](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/blob/v0.7.0/CHANGELOG.md) [docs/windows/VERIFICATION.md](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC/blob/v0.7.0/docs/windows/VERIFICATION.md)
+
+### MFC 트레이스
+
+정답을 아는 자료로 찾은 흔적과 빠진 흔적을 셌습니다. 같은 휴대폰에서 처리 시간이나 메모리를 전후로 비교한 값은 확인하지 못했습니다. 응답을 0.1초로 설정한 모의 시험에서 앱당 약 0.19초. 300개 뒤의 앱도 검사하도록 개수 제한을 없애고 시간 한도 10분을 뒀다. 검사 범위 변경이며 속도 개선율은 확인 불가.
+
+[측정 범위](https://github.com/hacknyang-back/Mobile-Forensics-Center/blob/v0.3.0/docs/devlog/v0.3.0-answer-key.md)
+
+### FRC 레스큐
+
+만든 결과 100만 개를 보이지 않는 화면에 그렸을 때 창을 열며 가장 길게 멈춘 시간은 207~243ms였습니다. 이전 판과의 속도 차이나 실제 디스크 복구 시간은 이 시험으로 알 수 없습니다. 목록 읽기를 화면 처리에서 분리. 목록을 훑을 때 가장 긴 멈춤 61~67ms, 격자는 102~150ms. 이전 수치 미확인.
+
+[측정 범위](https://github.com/hacknyang-back/File-Recovery-Center-FRC/blob/v0.2.0/docs/VERIFICATION.md)
+
+### DRC 노아
+
+백업 중 쓰기가 늦어지는 정도를 따로 쟀습니다. 같은 부하에서 MariaDB는 3.9→5.9ms였습니다. 버전 간 비교가 아니라 백업을 시작하기 전과 진행 중의 차이입니다. Linux VM 2 CPU, 8GB, 주문 50만 건에 초당 200건 쓰기. MySQL 중앙값도 5.1→8.6ms. PostgreSQL 2.0→2.4ms. 같은 디스크에서 11분 지난 파일 10만 개의 첫 백업과 변경 없는 재백업은 49→8초, 새 자료는 다시 읽어 99→73초였다.
+
+[측정 범위](https://github.com/hacknyang-back/Disaster-Recovery-Center-DRC/blob/v0.6.0/README.md)
+
+### ITOC 아틀라스
+
+v1.2.0 가상 머신에서 사용자 10명의 요청을 10분간 보냈습니다. 8,845건 중 실패는 없었고 95%가 34ms 안에 끝났습니다. 버전 간 차이나 최대 인원은 확인하지 않았습니다. 2코어 8GB VM의 부하 시험. 이전 수치와 개선 원인은 확인 불가.
+
+[측정 범위](https://github.com/hacknyang-back/IT-Operations-Center-ITOC/blob/v1.3.0/VERIFICATION.md)
+
+### TAC 액세스
+
+같은 Windows PC 안에서 SSH 연결 32개를 열고 v1.7.0과 v1.7.1을 비교했습니다. 그래픽 처리와 타이머 부담을 줄여 메모리는 1,257.32→683.2MiB로 줄었지만 입력 지연은 꾸준히 줄지 않았습니다. 루프백 교차 3회 중앙값. 탭 1→30개 복제 1,262→1,000ms. 첫 다운로드 시험은 407초에도 진행 중이었으나 감시 제한을 넘어 실패했다. 외부 네트워크는 미포함.
+
+[측정 범위](https://github.com/hacknyang-back/Terminal-Access-Center-TAC/blob/v1.7.1/docs/TEST_MATRIX.md)
+
+### PVC 볼트
+
+Galaxy S24+ 한 기기에서 설정별 시간과 메모리 사용에 문제가 없는지 확인했습니다. 같은 설정으로 이전 판과 견준 값이나 다른 기기에서의 차이는 확인하지 못했습니다.
+
+[측정 범위](https://github.com/hacknyang-back/Password-Vault-Center-PVC/blob/v0.2.0/docs/testing/TEST_MATRIX.md)
+
+### SCC 스냅
+
+Windows에서 만든 1080p 장면 10개를 학생용으로 내보낼 때 v0.1.3은 약 8.95초, v0.2.0은 약 3.12초가 걸렸습니다. 실제 4K 모니터를 두 대 연결해 잰 값은 아닙니다. GitHub Windows 4코어에서 두 판을 교대로 두 번씩 측정. 원본을 24비트 PNG로 저장해 작은 장면을 다시 열 때 약 6ms 늘었다. 그리기와 저장 처리 변경 후 200획 다시 저장 78.2·79.9→47.2·46.7ms. 실제 실행 파일 대기 메모리 7.84→7.77MB는 범위가 겹친다.
+
+[측정 범위](https://github.com/hacknyang-back/SCC/blob/v0.2.0/docs/bench/README.md)
+
+### WFC 플로우
+
+같은 컴퓨터에서 흐름 500개를 다시 열 때 v0.2.0은 2,172ms, v0.7.0은 140ms가 걸렸습니다. 한 번씩 잰 값이며 열고 고치기를 300번 한 뒤의 메모리는 오히려 늘었습니다. 검색 글자 하나 655→86ms. 목록 JS 힙 9→2.9MB, 반복 편집 후 3.4→4.2MB. 브라우저 전체 메모리는 제외했다. 개별 변경의 기여분은 확인 불가.
+
+[측정 범위](https://github.com/hacknyang-back/Workflow-Center/blob/v0.7.2/docs/VERIFICATION.md)
