@@ -122,7 +122,7 @@ def repo(c, path=""):
         return path
     base = f"https://github.com/{OWNER}/{c['repo']}"
     file, _, anchor = path.partition("#")
-    if path and c["code"] in ("DFC", "TAC", "LAC", "DAC", "SOC", "DBOC", "FAC"):
+    if path and c["code"] in ("DFC", "TAC", "LAC", "DAC", "SOC", "DBOC", "FAC", "SCC", "KSC", "WFC"):
         # 발행한 코드와 기본 브랜치가 다를 수 있다.
         return f"{base}/blob/{DEEP[c['code'].lower()]['version']}/{path}"
     return base if not path else f"{base}#{anchor}" if file == "README.md" and anchor else f"{base}/blob/HEAD/{path}"
@@ -332,7 +332,7 @@ def packages(c, release):
     """릴리스의 실행 파일과 소스 묶음, 검산 파일을 안내한다. 내려받기는 공식 발행 페이지에서 한다."""
     names = [x["name"] for x in release["files"]
              if (x["name"].endswith((".apk", ".exe", ".zip", ".tar.gz", ".html"))
-                 or (c["code"] == "DRC" and x["name"].startswith("SHA256SUMS"))
+                 or (c["code"] in {"DRC", "SCC", "WFC"} and x["name"].startswith("SHA256SUMS"))
                  or (c["code"] in {"LAC", "DAC", "SOC", "DBOC", "FAC"} and x["name"].endswith(("SHA256SUMS", ".sha256"))))
              and not x["name"].endswith("-engine-sources.zip") and not x["name"].startswith("ffmpeg-")]
     files = "".join(f"<li>{e(name)}</li>" for name in names)

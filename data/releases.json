@@ -1,5 +1,5 @@
 {
- "checked": "2027-01-01T21:28:01Z",
+ "checked": "2027-01-02T06:59:21Z",
  "missed": [],
  "repos": {
   "Multi-Agent-Orchestrator-MAO": {
@@ -109,9 +109,9 @@
    ]
   },
   "Kali-Security-Center-KSC": {
-   "version": "v1.7.2",
-   "date": "2026-12-29T07:50:46Z",
-   "url": "https://github.com/hacknyang-back/Kali-Security-Center-KSC/releases/tag/v1.7.2",
+   "version": "v1.8.0",
+   "date": "2027-01-02T06:37:17Z",
+   "url": "https://github.com/hacknyang-back/Kali-Security-Center-KSC/releases/tag/v1.8.0",
    "files": []
   },
   "Security-Operations-Center-SOC": {
@@ -325,51 +325,61 @@
    ]
   },
   "SCC": {
-   "version": "v0.2.0",
-   "date": "2026-12-26T20:18:17Z",
-   "url": "https://github.com/hacknyang-back/SCC/releases/tag/v0.2.0",
+   "version": "v0.3.0",
+   "date": "2027-01-02T06:27:17Z",
+   "url": "https://github.com/hacknyang-back/SCC/releases/tag/v0.3.0",
    "files": [
     {
-     "name": "HackNyang.SCC-0.2.0-win-x64.zip",
-     "size": 59513866,
-     "url": "https://github.com/hacknyang-back/SCC/releases/download/v0.2.0/HackNyang.SCC-0.2.0-win-x64.zip"
+     "name": "HackNyang.SCC-0.3.0-win-x64.zip",
+     "size": 59698591,
+     "url": "https://github.com/hacknyang-back/SCC/releases/download/v0.3.0/HackNyang.SCC-0.3.0-win-x64.zip"
     },
     {
      "name": "SHA256SUMS.txt",
      "size": 184,
-     "url": "https://github.com/hacknyang-back/SCC/releases/download/v0.2.0/SHA256SUMS.txt"
+     "url": "https://github.com/hacknyang-back/SCC/releases/download/v0.3.0/SHA256SUMS.txt"
     }
    ]
   },
   "Workflow-Center": {
-   "version": "v0.7.2",
-   "date": "2026-12-26T14:48:57Z",
-   "url": "https://github.com/hacknyang-back/Workflow-Center/releases/tag/v0.7.2",
+   "version": "v0.8.0",
+   "date": "2027-01-01T21:47:12Z",
+   "url": "https://github.com/hacknyang-back/Workflow-Center/releases/tag/v0.8.0",
    "files": [
     {
+     "name": "HackNyang-WFC-LICENSE.txt",
+     "size": 11358,
+     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.8.0/HackNyang-WFC-LICENSE.txt"
+    },
+    {
+     "name": "HackNyang-WFC-NOTICE.txt",
+     "size": 334,
+     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.8.0/HackNyang-WFC-NOTICE.txt"
+    },
+    {
      "name": "HackNyang-WFC-Setup.exe",
-     "size": 1909271,
-     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.7.2/HackNyang-WFC-Setup.exe"
+     "size": 1947926,
+     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.8.0/HackNyang-WFC-Setup.exe"
     },
     {
      "name": "HackNyang-WFC-THIRD-PARTY.txt",
      "size": 10182,
-     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.7.2/HackNyang-WFC-THIRD-PARTY.txt"
+     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.8.0/HackNyang-WFC-THIRD-PARTY.txt"
     },
     {
      "name": "HackNyang-WFC.exe",
-     "size": 5047808,
-     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.7.2/HackNyang-WFC.exe"
+     "size": 5182976,
+     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.8.0/HackNyang-WFC.exe"
     },
     {
      "name": "HackNyang-WFC.html",
-     "size": 1136815,
-     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.7.2/HackNyang-WFC.html"
+     "size": 1249920,
+     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.8.0/HackNyang-WFC.html"
     },
     {
      "name": "SHA256SUMS",
-     "size": 355,
-     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.7.2/SHA256SUMS"
+     "size": 538,
+     "url": "https://github.com/hacknyang-back/Workflow-Center/releases/download/v0.8.0/SHA256SUMS"
     }
    ]
   },
