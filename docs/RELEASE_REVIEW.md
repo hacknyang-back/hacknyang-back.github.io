@@ -1,6 +1,6 @@
 # 제품별 공개판 검토 · 2027년 1월 2일
 
-2027년 1월 2일 15시 59분 21초(한국 시간)에 공개 릴리스의 태그와 발행일을 대조했다. 홈페이지의 기존 제품 19개를 기준으로 정리했다. 각 제품에서 **받기**는 공개 릴리스로, 나머지 자료는 당시 태그의 원문으로 연결한다. 기본 브랜치나 개발 계획에만 있는 기능은 공개판 설명에 포함하지 않았다. 시험 수치는 각 제품에서 공개한 기록이다. 홈페이지 검사는 제품 자체의 시험을 다시 실행하지 않는다.
+2027년 1월 2일 15시 59분 21초(한국 시간)에 공개 릴리스의 태그와 발행일을 대조했다. 홈페이지에 먼저 있던 제품 19개를 기준으로 정리했다. 같은 날 v1.8.0에서 더한 다섯은 [아래](#v180에서-더한-다섯-제품)에 따로 적었다. 각 제품에서 **받기**는 공개 릴리스로, 나머지 자료는 당시 태그의 원문으로 연결한다. 기본 브랜치나 개발 계획에만 있는 기능은 공개판 설명에 포함하지 않았다. 시험 수치는 각 제품에서 공개한 기록이다. 홈페이지 검사는 제품 자체의 시험을 다시 실행하지 않는다.
 
 모든 제품의 첫 안내에 구체적인 사용 예를 여섯 언어로 더했다. 한국어 검증 첫 문단에는 검토한 판과 시험 조건을 적었다. 같은 버전을 유지한 경우에도 첫 안내, 파일 선택 방법과 시험 범위를 다시 확인했다. 날짜와 조건이 다른 과거 시험은 원래 버전 표시와 함께 읽어야 한다.
 
@@ -25,6 +25,18 @@
 | PVC 볼트 | v0.2.0 유지 | 단위 시험 222개를 통과했습니다. Galaxy S24+에서는 시험 계정으로 지문과 자동 채우기, 패스키를 확인했습니다. 다른 폰으로 옮기기는 아직입니다. | [받기](https://github.com/hacknyang-back/Password-Vault-Center-PVC/releases/tag/v0.2.0) · [이력](https://github.com/hacknyang-back/Password-Vault-Center-PVC/commits/v0.2.0/) · [안내](https://github.com/hacknyang-back/Password-Vault-Center-PVC/blob/v0.2.0/README.md) · [검증](https://github.com/hacknyang-back/Password-Vault-Center-PVC/blob/v0.2.0/docs/testing/TEST_MATRIX.md) · [계획](https://github.com/hacknyang-back/Password-Vault-Center-PVC/blob/v0.2.0/README.md) · [구현](https://github.com/hacknyang-back/Password-Vault-Center-PVC/blob/v0.2.0/app/src/main/kotlin/com/hacknyang/pvm/backup/KdbxBackup.kt) |
 | SCC 스냅 | v0.2.0 → v0.3.0 | 자동 시험 223개와 실제 입력 시험 53개를 통과했습니다. 일회용 Windows에서 합성 화면으로 120분간 시험했습니다. 실제 교실의 혼합 배율과 프로젝터는 확인하지 않았습니다. | [받기](https://github.com/hacknyang-back/SCC/releases/tag/v0.3.0) · [이력](https://github.com/hacknyang-back/SCC/commits/v0.3.0/) · [안내](https://github.com/hacknyang-back/SCC/blob/v0.3.0/README.md) · [변경](https://github.com/hacknyang-back/SCC/blob/v0.3.0/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/SCC/blob/v0.3.0/docs/bench/0.3.0/release.md) · [계획](https://github.com/hacknyang-back/SCC/blob/v0.3.0/NEXT.md) · [구현](https://github.com/hacknyang-back/SCC/blob/v0.3.0/src/HackNyang.SCC/Capture/ScreenCapturer.cs) |
 | WFC 플로우 | v0.7.2 → v0.8.0 | 공개판에서 합성 자료로 Chromium, Firefox, WebKit과 세 수업의 아홉 조합을 확인했습니다. Windows에서 수업별로 30회씩 전환해도 그림과 진도를 유지했습니다. 60분 시험은 발행 전 기록입니다. | [받기](https://github.com/hacknyang-back/Workflow-Center/releases/tag/v0.8.0) · [이력](https://github.com/hacknyang-back/Workflow-Center/commits/v0.8.0/) · [안내](https://github.com/hacknyang-back/Workflow-Center/blob/v0.8.0/README.md) · [변경](https://github.com/hacknyang-back/Workflow-Center/blob/v0.8.0/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/Workflow-Center/blob/v0.8.0/docs/VERIFICATION.md) · [계획](https://github.com/hacknyang-back/Workflow-Center/blob/v0.8.0/docs/ROADMAP.md) · [구현](https://github.com/hacknyang-back/Workflow-Center/blob/v0.8.0/src/board.js) |
+
+## v1.8.0에서 더한 다섯 제품
+
+정식 버전이 있는 것은 도트뿐이다. 파인더와 부스트는 공개 시험판이고, 체인저와 아레나는 받을 수 있는 버전이 없다.
+
+| 제품 | 소개 기준 | 방문자가 확인할 내용 | 공개 원문 |
+| --- | --- | --- | --- |
+| ATC 도트 | v0.4.2 | 프로그램에는 아직 옛 이름 "도트냥"이 나온다. 실행 파일에 서명이 없다. | [받기](https://github.com/hacknyang-back/HackNyang-Dot-Cat/releases/tag/v0.4.2) · [안내](https://github.com/hacknyang-back/HackNyang-Dot-Cat/blob/v0.4.2/README.md) |
+| FFC 파인더 | v0.5.0-preview.1 (시험판) | 파일을 옮기고 지우고 되돌리는 기능과 사진 속 글자를 읽는 기능은 잠겨 있다. Windows 10에서는 확인하지 않았다. | [받기](https://github.com/hacknyang-back/HackNyang-Finder/releases/tag/v0.5.0-preview.1) · [안내](https://github.com/hacknyang-back/HackNyang-Finder/blob/v0.5.0-preview.1/README.md) |
+| PBC 부스트 | v0.2.0-preview.1 (시험판) | 까닭을 찾아 보여 주는 데까지다. 메모리 확보와 집중 모드는 아직 없다. | [받기](https://github.com/hacknyang-back/HackNyang-Boost/releases/tag/v0.2.0-preview.1) · [안내](https://github.com/hacknyang-back/HackNyang-Boost/blob/v0.2.0-preview.1/README.md) |
+| MCC 체인저 | 개발 중 (커밋 `bfc9002`) | 받을 수 있는 버전이 없다. 사진에서 읽은 글자에는 틀린 곳이 남는다. | [저장소](https://github.com/hacknyang-back/HackNyang-Converter) |
+| AAC 아레나 | 개발 중 (커밋 `a65510e`) | 받을 수 있는 버전이 없다. 실제 AI 모델과 끝까지 한 경기를 해 보지 않았다. | [저장소](https://github.com/hacknyang-back/Arena) |
 
 ## 판정과 제외 범위
 

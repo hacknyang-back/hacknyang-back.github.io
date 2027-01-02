@@ -20,5 +20,10 @@ export const CATS = {
   vault: { part: "gold" },
   snap: { part: "camera" },
   flow: { part: "flow" },
+  dot: { part: "dot" },
+  finder: { part: "finder" },
+  changer: { part: "changer" },
+  boost: { part: "boost" },
+  arena: { part: "arena" },
   sleeper: { part: "towerL", nap: true },
 };

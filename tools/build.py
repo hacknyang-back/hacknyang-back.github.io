@@ -122,6 +122,8 @@ def repo(c, path=""):
         return path
     base = f"https://github.com/{OWNER}/{c['repo']}"
     file, _, anchor = path.partition("#")
+    if path and (at := DEEP.get(c["code"].lower(), {}).get("at")):  # 그 글을 읽은 태그나 커밋
+        return f"{base}/blob/{at}/{path}" if file != "README.md" else f"{base}#{anchor}"
     if path and c["code"] in ("DFC", "TAC", "LAC", "DAC", "SOC", "DBOC", "FAC", "SCC", "KSC", "WFC"):
         # 발행한 코드와 기본 브랜치가 다를 수 있다.
         return f"{base}/blob/{DEEP[c['code'].lower()]['version']}/{path}"
@@ -130,6 +132,17 @@ def repo(c, path=""):
 
 def release(c):
     return RELEASES["repos"].get(c.get("repo") or "")
+
+
+def state(c):
+    """지금 받을 수 있는지. 정식 버전이나 시험판이 나오면 글을 고치지 않아도 이 답이 바뀐다."""
+    r = release(c)
+    return "private" if c["status"] == "private" else "soon" if not r else "preview" if r.get("preview") else c["status"]
+
+
+def duty(a, b, soon=""):
+    """하는 일 하나. 아직 되지 않는 것에는 제목 옆에 그렇게 적는다."""
+    return f'<li><h3>{e(a)}{f' <span class="chip">{e(soon)}</span>' if soon else ""}</h3><p>{e(b)}</p></li>'
 
 
 def rgb(hex_):
@@ -231,7 +244,7 @@ def round_face(root, c, alt="", lazy=True):
 def card(c):
     """동그란 얼굴 아래로 이름, 제품, 설명, 특징. 무슨 제품인지가 먼저 읽히고 특징은 맨 아래에 작게 둔다."""
     words = "|".join(c["keywords"] + [c["product"], c["tag"]] + [w for w in c["english"].split() if len(w) > 3 and w != "Center"])
-    badge = {"soon": "준비 중", "private": "비공개"}.get(c["status"])
+    badge = {"soon": "준비 중", "private": "비공개", "preview": "시험판"}.get(state(c))
     badge = badge and t(badge)
     return f"""<li><a class="card c-{c["id"]}" href="{c["code"].lower()}/" data-find="{e(words)}" data-name="{e(c["name"])}" data-code="{c["code"]}" data-product="{e(c["product"])}" data-line="{e(c["line"])}" data-face="{UP}img/face/{c["id"]}.webp">
 {round_face(UP, c)}<h3>{e(c["name"])}</h3>
@@ -285,7 +298,11 @@ def wiki():
 
 def home():
     spots = "".join(f'<a class="spot s-{i}" href="{ID[i]["code"].lower()}/" data-cat="{i}" data-name="{e(ID[i]["name"])}" data-product="{e(ID[i]["product"])}" data-line="{e(ID[i]["line"])}" data-face="{UP}img/face/{i}.webp"><span class="sr">{e(ID[i]["name"])}, {e(ID[i]["product"])}</span></a>' for i in CAST)
-    rooms = "".join(f"""<section class="room{" wide" if r["id"] == "hall" else ""}"><header><h2>{e(r["name"])}</h2><p>{e(r["about"])}</p></header><ul>{"".join(card(c) for c in CATS if c["room"] == r["id"])}</ul></section>""" for r in DATA["rooms"])
+    rooms = ""
+    for r in DATA["rooms"]:
+        mine = [card(c) for c in CATS if c["room"] == r["id"]]
+        # 여섯 마리는 네 장씩 놓으면 두 자리가 비어서 세 장씩 놓는다
+        rooms += f"""<section class="room{" wide" if len(mine) == 6 else ""}"><header><h2>{e(r["name"])}</h2><p>{e(r["about"])}</p></header><ul>{"".join(mine)}</ul></section>"""
     body = f"""<a class="skip" href="#cats">{t("냥이 카드로 바로 가기")}</a>
 <div class="hero">
 {top(UP)}
@@ -298,7 +315,7 @@ def home():
 <div class="found" id="found" hidden></div><p class="sr" id="count" role="status"></p>
 </div>
 <div class="stage" id="stage"><div class="world" id="world">
-<picture><source media="(min-width: 1100px) and (min-resolution: 1.5dppx), (min-width: 2100px)" srcset="{UP}office/base-3952.webp"><img id="picture" src="{UP}office/base-2400.webp" width="3952" height="1752" fetchpriority="high" alt="{t("고양이들이 함께 일하는 넓은 사무실. 가운데 위에서 아르콘이 지휘봉을 들고, 오른쪽 서재에서 별 모자를 쓴 네오가 커다란 책 위에 앉아 있다")}"></picture>
+<picture><source media="(min-width: 1100px) and (min-resolution: 1.5dppx), (min-width: 2100px)" srcset="{UP}office/base-3952.webp"><img id="picture" src="{UP}office/base-2400.webp" width="3952" height="1880" fetchpriority="high" alt="{t("고양이들이 함께 일하는 넓은 사무실. 가운데 위에서 아르콘이 지휘봉을 들고, 오른쪽 서재에서 별 모자를 쓴 네오가 커다란 책 위에 앉아 있다. 앞쪽의 작은 방에서는 파인더가 서류를 들고 있다")}"></picture>
 <canvas id="moving" aria-hidden="true"></canvas>{spots}</div>
 <div class="tip" id="tip" role="status" hidden><b></b><i></i><p></p><small>{t("한 번 더 누르면 열려요")}</small></div>
 <button type="button" class="enlarge" id="enlarge" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>{t("크게 보기")}</button></div>
@@ -332,8 +349,8 @@ def packages(c, release):
     """릴리스의 실행 파일과 소스 묶음, 검산 파일을 안내한다. 내려받기는 공식 발행 페이지에서 한다."""
     names = [x["name"] for x in release["files"]
              if (x["name"].endswith((".apk", ".exe", ".zip", ".tar.gz", ".html"))
-                 or (c["code"] in {"DRC", "SCC", "WFC"} and x["name"].startswith("SHA256SUMS"))
-                 or (c["code"] in {"LAC", "DAC", "SOC", "DBOC", "FAC"} and x["name"].endswith(("SHA256SUMS", ".sha256"))))
+                 or (c["code"] in {"DRC", "SCC", "WFC", "FFC", "PBC"} and x["name"].startswith("SHA256SUMS"))
+                 or (c["code"] in {"LAC", "DAC", "SOC", "DBOC", "FAC", "ATC"} and x["name"].endswith(("SHA256SUMS", ".sha256"))))
              and not x["name"].endswith("-engine-sources.zip") and not x["name"].startswith("ffmpeg-")]
     files = "".join(f"<li>{e(name)}</li>" for name in names)
     if not release["files"]:
@@ -352,11 +369,11 @@ def product(c):
     buttons, english = "", None if LANG == "ko" else EN["readme"].get(c["code"])  # english: 영어 README에서 설치를 설명하는 자리
     if c.get("repo"):
         for platform, release_info in downloads:
-            buttons += f'<a class="btn main" href="{e(release_info["url"])}">{platform}{t("GitHub에서 받기")}</a>'
+            buttons += f'<a class="btn main" href="{e(release_info["url"])}">{platform}{t("GitHub에서 시험판 받기" if r.get("preview") else "GitHub에서 받기")}</a>'
         buttons += f'<a class="btn{"" if r else " main"}" href="{repo(c, "README.en.md" if english else "")}">{t("GitHub에서 보기")}</a>'
-    note = {"private": "비공개로 만드는 중이라 소개만 합니다", "soon": '<span class="chip">준비 중</span> 아직 받을 수 있는 버전이 없습니다'}.get(c["status"] if r or c["status"] == "private" else "soon")  # 받을 버전이 아직 없으면 상태와 상관없이 그렇게 말한다
+    note = {"private": "비공개로 만드는 중이라 소개만 합니다", "soon": '<span class="chip">준비 중</span> 아직 받을 수 있는 버전이 없습니다'}.get(state(c))
     versions = " · ".join(platform + e(item["version"]) for platform, item in downloads)
-    note = t(note) if note else t("최신 버전 {v}, 초기 버전입니다" if c["status"] == "early" else "최신 버전 {v}").format(v=versions)
+    note = t(note) if note else t({"preview": "공개 시험판 {v}, 정식 버전은 아직 없습니다", "early": "최신 버전 {v}, 초기 버전입니다"}.get(state(c), "최신 버전 {v}")).format(v=versions)
     seat = img(root, f"img/seat/{c['id']}.webp", t("사무실에서 본 {name}의 자리").format(name=c["name"]), lazy=False, cls="seat")
     shots = ""
     for i, s in enumerate(c.get("shots", []), 1):
@@ -366,7 +383,7 @@ def product(c):
     done, nxt = ("".join(f"<li>{e(x)}</li>" for x in c.get(k, [])) for k in ("done", "next"))
     parts = [
         f'<p class="who">{e(c["who"])} {e(c["start"])}</p>',
-        f'<section><h2>{t("만들고 있는 일" if c["status"] == "soon" else "하는 일")}</h2><ul class="tasks">{"".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in c["tasks"])}</ul></section>',
+        f'<section><h2>{t("만들고 있는 일" if state(c) == "soon" else "하는 일")}</h2><ul class="tasks">{"".join(duty(*x) for x in c["tasks"])}</ul></section>',
         f'<section class="notes"><h2>{t("알아 두세요")}</h2><ul>{"".join(f"<li>{e(n)}</li>" for n in c["notes"])}</ul></section>',
         f'<section><h2>{t("화면")}</h2>{aside("shots")}{f'<p class="korean">{e(c["shotsNote"])}</p>' if c.get("shotsNote") else ""}<ul class="shots">{shots}</ul></section>' if shots else "",
         f'<section><h2>{t("쓰는 모습")}</h2><video controls preload="none" src="{root}{e(c["video"])}"></video></section>' if c.get("video") else "",
@@ -556,7 +573,7 @@ def deep_page(c, d):
     small = lambda x: f'<p class="small">{e(x)}</p>' if x else ""
     grid = lambda x: sheet([e(y) for y in x["head"]], [[e(y) for y in r] for r in x["rows"]]) if x.get("rows") else ""
     pairs = lambda rows: "".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in rows)
-    parts = [("work", "하는 일", f'<p class="who">{e(c["who"])} {e(c["start"])}</p><ul class="tasks duties">{"".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in d["duties"])}</ul>'),
+    parts = [("work", "만들고 있는 일" if state(c) == "soon" else "하는 일", f'<p class="who">{e(c["who"])} {e(c["start"])}</p><ul class="tasks duties">{"".join(duty(*x) for x in d["duties"])}</ul>'),
              ("features", "기능", "".join(f'<div class="feats"><h3>{e(g)}</h3><dl>{pairs(items)}</dl></div>' for g, items in d["features"]) + small(d.get("engines")))]
     for x in d.get("extra", []):  # 저장소를 공개하지 않는 네오처럼, 다른 냥이에게 없는 칸
         rows = sheet([e(y) for y in x["head"]], [[e(y) for y in r[:-1]] + [f'<a href="{e(r[-1][1])}">{e(r[-1][0])}</a>'] for r in x["rows"]]) if x.get("rows") else ""

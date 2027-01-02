@@ -1,7 +1,7 @@
 import unittest
 
 from coverage_check import gaps, windows_gaps
-from releases import noah_releases
+from releases import newest_preview, noah_releases
 
 
 class CoverageTests(unittest.TestCase):
@@ -75,6 +75,18 @@ class NoahTests(unittest.TestCase):
         release["windows"]["version"] = "v0.4.2"
         self.assertEqual(windows_gaps(release, detail), ["Windows 패치", "Windows 검증", "Windows 배포 파일"])
         self.assertTrue(windows_gaps({}, detail))
+
+
+class PreviewTests(unittest.TestCase):
+    def test_newest_preview(self):
+        row = NoahTests.row
+        rows = [row("v0.1.0-preview.4", "2026-12-31", ".zip", prerelease=True),
+                row("v0.2.0-preview.1", "2027-01-02", ".zip", prerelease=True),
+                row("v0.3.0-preview.1", "2027-01-03", ".zip", prerelease=True, draft=True)]
+        data = newest_preview(rows)
+        self.assertEqual((data["version"], data["preview"]), ("v0.2.0-preview.1", True))
+        self.assertIsNone(newest_preview([]))
+        self.assertIsNone(newest_preview([row("v1.0.0", "2027-01-02", ".zip")]))
 
 
 if __name__ == "__main__":

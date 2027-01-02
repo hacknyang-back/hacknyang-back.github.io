@@ -49,6 +49,12 @@ def release_data(r):
                       for a in r["assets"]]}
 
 
+def newest_preview(rows):
+    """정식판이 없을 때만 쓴다. 가장 최근에 공개한 시험판을 시험판이라는 표시와 함께 돌려준다."""
+    rows = [r for r in rows if r["prerelease"] and not r["draft"]]
+    return {**release_data(max(rows, key=lambda r: r["published_at"])), "preview": True} if rows else None
+
+
 def noah_releases(rows):
     # Latest는 두 플랫폼 중 하나만 가리킨다. 버전 번호 대신 발행 시각으로 비교한다.
     found = {}
@@ -63,6 +69,16 @@ def noah_releases(rows):
     return {**found["linux"], "windows": found["windows"]}
 
 
+def formal(url, token):
+    """정식판. 없으면(404) 시험판이라도 찾고, 그것도 없으면 None"""
+    try:
+        return release_data(get(url + "/latest", token))
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+    return newest_preview(get(url + "?per_page=100", token))
+
+
 def main():
     old, token, repos, missed = known(), os.environ.get("GITHUB_TOKEN"), {}, []
     data = json.loads((ROOT / "content/cats.json").read_text("utf-8"))
@@ -72,12 +88,7 @@ def main():
             if name == DRC:
                 repos[name] = noah_releases(get(url + "?per_page=100", token))
             else:
-                repos[name] = release_data(get(url + "/latest", token))
-        except urllib.error.HTTPError as e:
-            if e.code == 404 and name != DRC:  # 아직 릴리스가 없다
-                repos[name] = None
-            else:
-                missed.append(name)
+                repos[name] = formal(url, token)
         except (OSError, ValueError, KeyError):
             missed.append(name)
         if name in missed and name in old["repos"]:
