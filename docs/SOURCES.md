@@ -15,6 +15,8 @@ v1.5.0의 손님, 문 앞에 나온 프리즘, 걷고 뛰는 낮잠 고양이, �
 
 v1.5.1의 걷는 액세스도 HackNyang의 그림입니다. 걷는 모습 한 장을 받아 [tools/stride.py](../tools/stride.py)로 다리, 팔, 꼬리를 조금씩 돌려 네 모습을 만들었고, 얼굴의 진한 무늬만 부드럽게 했습니다. 새로 쓴 코드는 `pond.js`입니다.
 
+v1.8.0의 새 냥이 다섯과 걷고 앉는 아레나, 작은 방의 가구도 HackNyang의 그림입니다. 받은 그림에서 바탕을 지우고 줄여 앉혔고, 고양이를 새로 그리지 않았습니다. 작은 방의 벽과 바닥은 [tools/room.py](../tools/room.py)가 옛 그림에서 잰 색과 기울기로 그립니다. 새로 쓴 코드는 `arena.js`입니다.
+
 ## 냥이 얼굴
 
 카드의 둥근 얼굴과 제품 페이지의 '자리' 그림은 모두 새 사무실 그림에서 잘랐습니다. 플로우, 프리즘, 액세스, 트레이스는 사무실에서 옆이나 뒤를 보고 일하므로, 둥근 얼굴만 이 넷이 정면을 보던 앞 그림에서 잘랐습니다. v1.0.0에서 쓰던 제품별 카드 그림은 더 쓰지 않습니다.
@@ -25,10 +27,15 @@ v1.5.1의 걷는 액세스도 HackNyang의 그림입니다. 걷는 모습 한 �
 
 영어판(v1.4.0)의 글은 이 사이트의 한국어 글을 옮긴 것입니다. 새로 더한 내용은 제품 화면의 언어뿐이고, 저장소의 문서와 코드에서 확인했습니다. 냥이의 영어 이름은 저장소와 그림 파일에서 쓰던 이름입니다.
 
-공개 저장소의 README, 로드맵, 기록과 화면 그림만 썼습니다. 화면 그림은 크기를 줄이거나 필요한 곳만 잘랐습니다. v1.7.0을 만들며 다시 읽은 커밋은 다음과 같습니다. HSF와 Dev Kit만 v1.1.0 때 읽은 것입니다. DRC, FAC, FRC, KAC, MFC, PVC, SOC는 2026년 12월 28일에, ITOC, MAO, TAC는 12월 29일에, KSC와 SAC는 12월 30일에 새 버전에 맞춰 다시 읽었습니다. SOC의 로드맵은 2027년 1월 2일에 v1.5.0의 글로 다시 옮겼습니다.
+공개 저장소의 README, 로드맵, 기록과 화면 그림만 썼습니다. 화면 그림은 크기를 줄이거나 필요한 곳만 잘랐습니다. v1.7.0을 만들며 다시 읽은 커밋은 다음과 같습니다. HSF와 Dev Kit만 v1.1.0 때 읽은 것입니다. DRC, FAC, FRC, KAC, MFC, PVC, SOC는 2026년 12월 28일에, ITOC, MAO, TAC는 12월 29일에, KSC와 SAC는 12월 30일에 새 버전에 맞춰 다시 읽었습니다. SOC의 로드맵은 2027년 1월 2일에 v1.5.0의 글로 다시 옮겼습니다. 아래의 Arena, HackNyang-Boost, HackNyang-Converter, HackNyang-Dot-Cat, HackNyang-Finder는 v1.8.0을 만들며 2027년 1월 2일에 읽었습니다.
 
 | 저장소 | 커밋 |
 | --- | --- |
+| [Arena](https://github.com/hacknyang-back/Arena) | `a65510e` (2027-01-02) |
+| [HackNyang-Boost](https://github.com/hacknyang-back/HackNyang-Boost) | `ef028b3` (2027-01-02, v0.2.0-preview.1) |
+| [HackNyang-Converter](https://github.com/hacknyang-back/HackNyang-Converter) | `bfc9002` (2027-01-02, 개발 중인 가지) |
+| [HackNyang-Dot-Cat](https://github.com/hacknyang-back/HackNyang-Dot-Cat) | `5d63467` (2027-01-02, v0.4.2) |
+| [HackNyang-Finder](https://github.com/hacknyang-back/HackNyang-Finder) | `cda329f` (2027-01-02, v0.5.0-preview.1) |
 | [Data-Recovery-and-Digital-Forensics-Center-DFC](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC) | `1a11e21` (2026-12-27) |
 | [Database-Orchestration-Center-DBOC](https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC) | `a613c3c` (2026-12-27) |
 | [Disaster-Recovery-Center-DRC](https://github.com/hacknyang-back/Disaster-Recovery-Center-DRC) | `4e06a53` (2026-12-28) |
@@ -55,6 +62,7 @@ v1.5.1의 걷는 액세스도 HackNyang의 그림입니다. 걷는 모습 한 �
 - **글**: 기능, 패치, 검증, 보안 점검, 잰 값은 위 저장소의 README, 변경 이력, 검증 기록, 보안 기록에서 골라 쉬운 말로 줄였습니다. 칸마다 원문으로 가는 링크가 있습니다. 숫자는 그 기록에 있는 것만 썼고, 1초보다 짧은 값은 읽기 쉽게 반올림했습니다.
 - **로드맵**: `data/roadmap/`의 글은 저장소의 로드맵을 옮긴 것입니다. 줄이거나 뺀 것이 있으면 그 페이지에 적었습니다. SAC는 개발 명령 안내와 아직 고치지 않은 점을 말하는 한 문장을, MAO는 다른 컴퓨터에서 이어받는 방법을, DRC는 버전의 순서를 그린 그림을 뺐습니다. SOC는 아직 고치지 않은 약점을 말하는 두 곳을 빼고, 제목과 표의 모양을 다듬었습니다. TAC, SAC, MAO의 로드맵에서는 이 사이트의 글꼴에 없는 글자가 든 낱말 일곱 군데를, KSC의 로드맵에서는 한 군데를, SOC의 로드맵에서는 두 군데를 같은 뜻의 말로 바꿨습니다.
 - **화면 76장**: 대부분은 저장소의 화면 사진을 줄이거나 자른 것입니다. 저장소의 사진이 옛 그림이거나 알아보기 어려운 것은 프로그램을 직접 돌려 새로 찍었습니다. DFC 4장(v0.6.0), TAC 4장(v1.4.2, 리눅스에서 띄움), SAC의 지식센터 2장(v0.6.0), DRC의 되살리기와 되살려 보기 2장입니다. PVC 4장(v0.2.0)은 저장소가 앱 코드를 PC에서 그려 둔 그림이고, 실제 폰에서 찍은 사진이 아닙니다. ITOC의 AI 보안 3장은 저장소가 발행 하루 전(2026-12-28)에 찍은 사진에서 필요한 곳만 잘랐습니다. TAC의 화이트 테마 화면(v1.7.0)과 MAO의 함께 일하는 사무실(v0.5.0)은 저장소의 사진입니다. 새로 찍은 화면의 서버, 파일, 사람은 모두 연습용입니다.
+- **새 냥이 다섯의 화면 16장(v1.8.0)**: 모두 다섯 저장소에 있던 사진을 줄인 것입니다. 시험용 자료로 찍은 사진이고, 프로그램에는 아직 옛 이름(도트냥, 검색냥, 변환냥, 부스트냥)이 나옵니다. 아레나와 체인저는 개발 중인 화면입니다.
 - **화면 속의 주소와 이름**: 실습 화면에는 연습용 사설 주소와 `student` 같은 연습용 계정이 보입니다. 방화벽의 화면에서 주소를 가리면 무엇을 하는 화면인지 알 수 없어서 그대로 두었습니다. 진짜 장비의 주소와 진짜 계정은 없습니다.
 - **네오(HKC)**: 공개 저장소가 없습니다. 하는 일과 기능은 이미 이 사이트에 공개한 소개 안에서만 적었고, 화면과 로드맵은 넣지 않았습니다. "냥이들이 남긴 말"의 여섯 줄과 줄의 수는 다른 제품의 공개 저장소에 있는 `memory/LOG.md`에서 가져왔습니다.
 
