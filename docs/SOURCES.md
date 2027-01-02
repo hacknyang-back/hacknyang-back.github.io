@@ -35,7 +35,7 @@ v1.8.0의 새 냥이 다섯과 걷고 앉는 아레나, 작은 방의 가구도 
 | [HackNyang-Boost](https://github.com/hacknyang-back/HackNyang-Boost) | `49653dd` (2027-01-03, v0.4.0) |
 | [HackNyang-Converter](https://github.com/hacknyang-back/HackNyang-Converter) | `bfc9002` (2027-01-02, 개발 중인 가지) |
 | [HackNyang-Dot-Cat](https://github.com/hacknyang-back/HackNyang-Dot-Cat) | `5d63467` (2027-01-02, v0.4.2) |
-| [HackNyang-Finder](https://github.com/hacknyang-back/HackNyang-Finder) | `cda329f` (2027-01-02, v0.5.0-preview.1) |
+| [HackNyang-Finder](https://github.com/hacknyang-back/HackNyang-Finder) | `fa79d2c` (2027-01-03, v0.6.0) |
 | [Data-Recovery-and-Digital-Forensics-Center-DFC](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC) | `1a11e21` (2026-12-27) |
 | [Database-Orchestration-Center-DBOC](https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC) | `a613c3c` (2026-12-27) |
 | [Disaster-Recovery-Center-DRC](https://github.com/hacknyang-back/Disaster-Recovery-Center-DRC) | `4e06a53` (2026-12-28) |
@@ -63,6 +63,7 @@ v1.8.0의 새 냥이 다섯과 걷고 앉는 아레나, 작은 방의 가구도 
 - **로드맵**: `data/roadmap/`의 글은 저장소의 로드맵을 옮긴 것입니다. 줄이거나 뺀 것이 있으면 그 페이지에 적었습니다. SAC는 개발 명령 안내와 아직 고치지 않은 점을 말하는 한 문장을, MAO는 다른 컴퓨터에서 이어받는 방법을, DRC는 버전의 순서를 그린 그림을 뺐습니다. SOC는 아직 고치지 않은 약점을 말하는 두 곳을 빼고, 제목과 표의 모양을 다듬었습니다. TAC, SAC, MAO의 로드맵에서는 이 사이트의 글꼴에 없는 글자가 든 낱말 일곱 군데를, KSC의 로드맵에서는 한 군데를, SOC의 로드맵에서는 두 군데를 같은 뜻의 말로 바꿨습니다.
 - **화면 76장**: 대부분은 저장소의 화면 사진을 줄이거나 자른 것입니다. 저장소의 사진이 옛 그림이거나 알아보기 어려운 것은 프로그램을 직접 돌려 새로 찍었습니다. DFC 4장(v0.6.0), TAC 4장(v1.4.2, 리눅스에서 띄움), SAC의 지식센터 2장(v0.6.0), DRC의 되살리기와 되살려 보기 2장입니다. PVC 4장(v0.2.0)은 저장소가 앱 코드를 PC에서 그려 둔 그림이고, 실제 폰에서 찍은 사진이 아닙니다. ITOC의 AI 보안 3장은 저장소가 발행 하루 전(2026-12-28)에 찍은 사진에서 필요한 곳만 잘랐습니다. TAC의 화이트 테마 화면(v1.7.0)과 MAO의 함께 일하는 사무실(v0.5.0)은 저장소의 사진입니다. 새로 찍은 화면의 서버, 파일, 사람은 모두 연습용입니다.
 - **새 냥이 다섯의 화면 16장(v1.8.0)**: 모두 다섯 저장소에 있던 사진을 줄인 것입니다. 시험용 자료로 찍은 사진이고, 프로그램에는 아직 옛 이름(도트냥, 검색냥, 변환냥, 부스트냥)이 나옵니다. 아레나와 체인저는 개발 중인 화면입니다.
+- **파인더의 화면 3장(2027년 1월 3일)**: 저장소의 v0.6.0 태그에 있는 사진입니다. 정리 화면은 v0.6.0에서, 찾기와 처음 켠 화면은 v0.5.0에서 찍은 것입니다. 모두 시험용 파일입니다. 옛 이름이 보이던 사진 4장은 뺐습니다.
 - **2027년 1월 3일에 바꾼 화면 4장**: 부스트의 화면 3장(v0.4.0)과 큐브의 배움터(v0.9.0)입니다. 저장소에 있는 사진의 크기만 줄였습니다. 부스트의 결과 화면은 시험용 앱을 닫은 것입니다.
 - **로드맵에서 바꾼 낱말(2027년 1월 3일)**: 글꼴에 없는 글자가 있어, LAC의 "튀는 편집기"를 "맨 위로 가는 편집기"로, KAC의 "알아챈다"를 "알아본다"로 적었습니다.
 - **화면 속의 주소와 이름**: 실습 화면에는 연습용 사설 주소와 `student` 같은 연습용 계정이 보입니다. 방화벽의 화면에서 주소를 가리면 무엇을 하는 화면인지 알 수 없어서 그대로 두었습니다. 진짜 장비의 주소와 진짜 계정은 없습니다.
