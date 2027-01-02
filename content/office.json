@@ -17,6 +17,10 @@
     { "cat": "loupe", "ask": "지운 파일을 찾아 주세요", "doing": "복사본에서 찾는 중", "again": "원본과 견주는 중", "page": "original" },
     { "cat": "rescue", "ask": "지운 사진도 되찾게 해 주세요", "doing": "지운 사진 찾는 중", "again": "내용 맞는지 보는 중", "page": "content" },
     { "cat": "noah", "ask": "사무실이 사라져도 되살아날까요?", "doing": "복구 길 설계하는 중", "again": "빠진 사본 찾는 중", "page": "content" },
-    { "cat": "prism", "ask": "고친 게 진짜 고쳐졌나요?", "doing": "고치기 전과 견주는 중", "again": "근거 더 모으는 중", "page": "proof" }
+    { "cat": "prism", "ask": "고친 게 진짜 고쳐졌나요?", "doing": "고치기 전과 견주는 중", "again": "근거 더 모으는 중", "page": "proof" },
+    { "cat": "dot", "ask": "어느 창이 제 답을 기다리나요?", "doing": "창마다 살펴보는 중", "again": "상태 다시 읽는 중", "page": "unknown" },
+    { "cat": "finder", "ask": "도커 강의 자료를 찾아 주세요", "doing": "초성으로 찾는 중", "again": "문서 속까지 찾는 중", "page": "content" },
+    { "cat": "changer", "ask": "사진 크기를 줄여 주세요", "doing": "원본과 견주며 줄이는 중", "again": "글씨 다시 확인하는 중", "page": "original" },
+    { "cat": "boost", "ask": "컴퓨터가 자꾸 느려져요", "doing": "1분 동안 재 보는 중", "again": "평소와 견주는 중", "page": "proof" }
   ]
 }

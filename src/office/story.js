@@ -167,7 +167,8 @@ export function createStory({ paint, jobs, names, pages, tell, onChange }) {
   /** 아레나는 손님이 없을 때 나서서 소파에 앉아 쉬다 온다 */
   async function patrol() {
     const { arena } = paint;
-    const cross = async (walk) => { while (lane || !paint.idle("rack")) await paint.wait(.3); lane = "arena"; await walk(); lane = null; };
+    const shut = () => lane || !paint.idle("rack"), clear = async () => { while (shut()) await paint.wait(.3); };  // 로비가 빌 때까지
+    const cross = async (walk) => { while (shut()) await paint.wait(.3); lane = "arena"; await walk(); lane = null; };  // 비었는지 보는 것과 차지하는 것 사이에 기다리지 않는다
     for (;; await paint.wait(14)) {
       while (!free("arena") || lane) await paint.wait(.5);
       kept.add("arena");
@@ -177,7 +178,7 @@ export function createStory({ paint, jobs, names, pages, tell, onChange }) {
       await cross(arena.cross);
       await arena.sit();
       paint.flash("arena", w.half, 2); note(w.sofa, "arena");
-      await paint.wait(9);
+      await paint.wait(9); await clear();  // 로비에 누가 있으면 소파에서 더 쉰다
       await arena.rise();
       await cross(arena.uncross);
       await arena.home();
