@@ -30,12 +30,12 @@
 
 ## v1.8.0에서 더한 다섯 제품
 
-정식 버전이 있는 것은 도트와 부스트다. 파인더는 공개 시험판이고, 체인저와 아레나는 받을 수 있는 버전이 없다.
+소개를 정식 버전에 맞춘 것은 도트, 부스트, 파인더다. 파인더는 2027년 1월 3일에 다시 검토했다. 체인저(v0.5.0)와 아레나(v0.1.0)도 1월 3일에 릴리스가 나왔지만, 아래의 글은 그 전의 것이다.
 
 | 제품 | 소개 기준 | 방문자가 확인할 내용 | 공개 원문 |
 | --- | --- | --- | --- |
 | ATC 도트 | v0.4.2 | 프로그램에는 아직 옛 이름 "도트냥"이 나온다. 실행 파일에 서명이 없다. | [받기](https://github.com/hacknyang-back/HackNyang-Dot-Cat/releases/tag/v0.4.2) · [안내](https://github.com/hacknyang-back/HackNyang-Dot-Cat/blob/v0.4.2/README.md) |
-| FFC 파인더 | v0.5.0-preview.1 (시험판) | 파일을 옮기고 지우고 되돌리는 기능과 사진 속 글자를 읽는 기능은 잠겨 있다. Windows 10에서는 확인하지 않았다. | [받기](https://github.com/hacknyang-back/HackNyang-Finder/releases/tag/v0.5.0-preview.1) · [안내](https://github.com/hacknyang-back/HackNyang-Finder/blob/v0.5.0-preview.1/README.md) |
+| FFC 파인더 | v0.5.0-preview.1 (시험판) → v0.6.0 | 첫 정식판 v0.5.0에서 단축키로 부르는 검색창이, v0.6.0에서 똑같은 파일 치우기와 종류별로 나누기, 되돌리기가 생겼다. 직접 만든 시험 파일로만 확인했다. 실제 OneDrive 폴더, 정리 도중 뽑은 외장 드라이브, 갑자기 나간 전원, Windows 10은 확인하지 않았다. 사진 속 글자는 아직 찾지 못한다. | [받기](https://github.com/hacknyang-back/HackNyang-Finder/releases/tag/v0.6.0) · [안내](https://github.com/hacknyang-back/HackNyang-Finder/blob/v0.6.0/README.md) · [변경](https://github.com/hacknyang-back/HackNyang-Finder/blob/v0.6.0/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/HackNyang-Finder/blob/v0.6.0/docs/VERIFICATION-v06.md) |
 | PBC 부스트 | v0.2.0-preview.1 (시험판) → v0.4.0 | 첫 정식판 v0.3.0부터 앱 닫기, CPU 양보, 광고와 추천 끄기, 모두 되돌리기가 됩니다. 관리자 권한이 필요한 항목은 실제 권한 창을 거쳐 시험하지 않았고, 앱 닫기와 양보는 시험용 앱으로만 확인했습니다. | [받기](https://github.com/hacknyang-back/HackNyang-Boost/releases/tag/v0.4.0) · [안내](https://github.com/hacknyang-back/HackNyang-Boost/blob/v0.4.0/README.md) · [변경](https://github.com/hacknyang-back/HackNyang-Boost/blob/v0.4.0/CHANGELOG.md) · [검증](https://github.com/hacknyang-back/HackNyang-Boost/blob/v0.4.0/DEV_LOG.md) |
 | MCC 체인저 | 개발 중 (커밋 `bfc9002`) | 받을 수 있는 버전이 없다. 사진에서 읽은 글자에는 틀린 곳이 남는다. | [저장소](https://github.com/hacknyang-back/HackNyang-Converter) |
 | AAC 아레나 | 개발 중 (커밋 `a65510e`) | 받을 수 있는 버전이 없다. 실제 AI 모델과 끝까지 한 경기를 해 보지 않았다. | [저장소](https://github.com/hacknyang-back/Arena) |
