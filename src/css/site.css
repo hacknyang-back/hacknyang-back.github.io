@@ -87,11 +87,12 @@ button { cursor: pointer; }
 .pause::before { content: ""; width: 10px; height: 11px; border: solid var(--ink); border-width: 0 3.5px; }
 .pause.off::before { border-width: 6px 0 6px 10px; border-color: #0000 #0000 #0000 var(--ink); width: 0; height: 0; }
 @media (min-width: 1100px) {
-  /* 그림에서 건물은 가로 698~3373, 세로 139~1667에 있다. --s는 건물 전체가 창 안에 들어가는 가장 큰 배율 */
+  /* 그림에서 건물은 가로 698~3373, 세로 139~1715에 있다. 아래 48은 작은 방의 앞벽과 간판이다.
+     배율(--s)은 작은 방이 생기기 전 그대로 두고, 앞벽과 간판이 보이게 그림을 왼쪽 위로 조금 당긴다 */
   .hero { --h: max(100svh, 600px); --s: min((var(--h) - 26px) / 1528, (100vw - 60px) / 2760); height: var(--h); overflow: hidden; }
   .hero .top { position: absolute; inset: 0 0 auto; height: 60px; }
   .stage { position: absolute; inset: 0; }
-  .world { width: calc(var(--s) * 3952); height: calc(var(--s) * 1752); top: calc((var(--h) - var(--s) * 1528) * .6 - var(--s) * 139); left: clamp(100vw - var(--s) * 3952, (100vw - var(--s) * 2675) * .88 - var(--s) * 698, 0px); }
+  .world { width: calc(var(--s) * 3952); height: calc(var(--s) * 1880); top: calc(min((var(--h) - var(--s) * 1576) * .6, var(--h) - var(--s) * 1576 - 14px) - var(--s) * 139); left: clamp(100vw - var(--s) * 3952, (100vw - var(--s) * 2675) * .64 - var(--s) * 698, 0px); }
   .say { position: absolute; left: 28px; top: 64px; z-index: 3; pointer-events: none; }
   .find { position: absolute; left: 28px; top: 132px; width: 264px; }
   .now { position: absolute; left: 24px; bottom: 20px; z-index: 3; width: 456px; background: #fffaf0e6; border-radius: 14px; padding: 8px 9px 8px 16px; }
