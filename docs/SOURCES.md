@@ -27,7 +27,7 @@ v1.8.0의 새 냥이 다섯과 걷고 앉는 아레나, 작은 방의 가구도 
 
 영어판(v1.4.0)의 글은 이 사이트의 한국어 글을 옮긴 것입니다. 새로 더한 내용은 제품 화면의 언어뿐이고, 저장소의 문서와 코드에서 확인했습니다. 냥이의 영어 이름은 저장소와 그림 파일에서 쓰던 이름입니다.
 
-공개 저장소의 README, 로드맵, 기록과 화면 그림만 썼습니다. 화면 그림은 크기를 줄이거나 필요한 곳만 잘랐습니다. v1.7.0을 만들며 다시 읽은 커밋은 다음과 같습니다. HSF와 Dev Kit만 v1.1.0 때 읽은 것입니다. DRC, FAC, FRC, KAC, MFC, PVC, SOC는 2026년 12월 28일에, ITOC, MAO, TAC는 12월 29일에, KSC와 SAC는 12월 30일에 새 버전에 맞춰 다시 읽었습니다. SOC의 로드맵은 2027년 1월 2일에 v1.5.0의 글로 다시 옮겼습니다. 아래의 Arena, HackNyang-Boost, HackNyang-Converter, HackNyang-Dot-Cat, HackNyang-Finder는 v1.8.0을 만들며 2027년 1월 2일에 읽었습니다. HackNyang-Boost, LAC, KAC는 1월 3일에 새 버전에 맞춰 다시 읽었습니다.
+공개 저장소의 README, 로드맵, 기록과 화면 그림만 썼습니다. 화면 그림은 크기를 줄이거나 필요한 곳만 잘랐습니다. v1.7.0을 만들며 다시 읽은 커밋은 다음과 같습니다. HSF와 Dev Kit만 v1.1.0 때 읽은 것입니다. DRC, FAC, FRC, KAC, MFC, PVC, SOC는 2026년 12월 28일에, ITOC, MAO, TAC는 12월 29일에, KSC와 SAC는 12월 30일에 새 버전에 맞춰 다시 읽었습니다. SOC의 로드맵은 2027년 1월 2일에 v1.5.0의 글로 다시 옮겼습니다. 아래의 Arena, HackNyang-Boost, HackNyang-Converter, HackNyang-Dot-Cat, HackNyang-Finder는 v1.8.0을 만들며 2027년 1월 2일에 읽었습니다. HackNyang-Boost, LAC, KAC, DAC, ITOC는 1월 3일에 새 버전에 맞춰 다시 읽었습니다.
 
 | 저장소 | 커밋 |
 | --- | --- |
@@ -39,11 +39,11 @@ v1.8.0의 새 냥이 다섯과 걷고 앉는 아레나, 작은 방의 가구도 
 | [Data-Recovery-and-Digital-Forensics-Center-DFC](https://github.com/hacknyang-back/Data-Recovery-and-Digital-Forensics-Center-DFC) | `1a11e21` (2026-12-27) |
 | [Database-Orchestration-Center-DBOC](https://github.com/hacknyang-back/Database-Orchestration-Center-DBOC) | `a613c3c` (2026-12-27) |
 | [Disaster-Recovery-Center-DRC](https://github.com/hacknyang-back/Disaster-Recovery-Center-DRC) | `4e06a53` (2026-12-28) |
-| [Docker-Administration-Center-DAC](https://github.com/hacknyang-back/Docker-Administration-Center-DAC) | `4dc48ee` (2026-12-26) |
+| [Docker-Administration-Center-DAC](https://github.com/hacknyang-back/Docker-Administration-Center-DAC) | `0bfca2a` (2027-01-02, v0.6.1) |
 | [File-Recovery-Center-FRC](https://github.com/hacknyang-back/File-Recovery-Center-FRC) | `b569ef9` (2026-12-27) |
 | [Firewall-Administration-Center-FAC](https://github.com/hacknyang-back/Firewall-Administration-Center-FAC) | `46504a3` (2026-12-27) |
 | [HackNyang-Dev-Kit](https://github.com/hacknyang-back/HackNyang-Dev-Kit) | `67156c0` (2026-12-25) |
-| [IT-Operations-Center-ITOC](https://github.com/hacknyang-back/IT-Operations-Center-ITOC) | `d13f5a6` (2026-12-29) |
+| [IT-Operations-Center-ITOC](https://github.com/hacknyang-back/IT-Operations-Center-ITOC) | `892617a` (2027-01-03, v1.4.0) |
 | [Kali-Security-Center-KSC](https://github.com/hacknyang-back/Kali-Security-Center-KSC) | `bf6ce35` (2026-12-29) |
 | [Kubernetes-Administration-Center-KAC](https://github.com/hacknyang-back/Kubernetes-Administration-Center-KAC) | `af94dd6` (2027-01-03, v0.9.0) |
 | [Linux-Administration-Center-LAC](https://github.com/hacknyang-back/Linux-Administration-Center-LAC) | `c0d3400` (2027-01-03, v1.4.1) |
@@ -64,7 +64,8 @@ v1.8.0의 새 냥이 다섯과 걷고 앉는 아레나, 작은 방의 가구도 
 - **화면 76장**: 대부분은 저장소의 화면 사진을 줄이거나 자른 것입니다. 저장소의 사진이 옛 그림이거나 알아보기 어려운 것은 프로그램을 직접 돌려 새로 찍었습니다. DFC 4장(v0.6.0), TAC 4장(v1.4.2, 리눅스에서 띄움), SAC의 지식센터 2장(v0.6.0), DRC의 되살리기와 되살려 보기 2장입니다. PVC 4장(v0.2.0)은 저장소가 앱 코드를 PC에서 그려 둔 그림이고, 실제 폰에서 찍은 사진이 아닙니다. ITOC의 AI 보안 3장은 저장소가 발행 하루 전(2026-12-28)에 찍은 사진에서 필요한 곳만 잘랐습니다. TAC의 화이트 테마 화면(v1.7.0)과 MAO의 함께 일하는 사무실(v0.5.0)은 저장소의 사진입니다. 새로 찍은 화면의 서버, 파일, 사람은 모두 연습용입니다.
 - **새 냥이 다섯의 화면 16장(v1.8.0)**: 모두 다섯 저장소에 있던 사진을 줄인 것입니다. 시험용 자료로 찍은 사진이고, 프로그램에는 아직 옛 이름(도트냥, 검색냥, 변환냥, 부스트냥)이 나옵니다. 아레나와 체인저는 개발 중인 화면입니다.
 - **2027년 1월 3일에 바꾼 화면 4장**: 부스트의 화면 3장(v0.4.0)과 큐브의 배움터(v0.9.0)입니다. 저장소에 있는 사진의 크기만 줄였습니다. 부스트의 결과 화면은 시험용 앱을 닫은 것입니다.
-- **로드맵에서 바꾼 낱말(2027년 1월 3일)**: 글꼴에 없는 글자가 있어, LAC의 "튀는 편집기"를 "맨 위로 가는 편집기"로, KAC의 "알아챈다"를 "알아본다"로 적었습니다.
+- **같은 날 바꾼 독의 화면 4장**: 짧은 소개의 Easy Center, 대시보드, Learning Center를 v0.3.0에서 v0.4.0의 사진으로 바꾸고, 실시간 수업 비교(v0.6.0)를 더했습니다. 저장소에 있는 사진의 크기와 형식만 바꿨습니다.
+- **로드맵에서 바꾼 낱말(2027년 1월 3일)**: 글꼴에 없는 글자가 있어, LAC의 "튀는 편집기"를 "맨 위로 가는 편집기"로, KAC의 "알아챈다"를 "알아본다"로, DAC의 "창이 있는 데스크톱"을 "창이 있는 우분투"로 적었습니다. ITOC의 로드맵에서는 개발 지침 참조와, 아직 고치지 않은 점을 말하는 두 항목을 뺐습니다.
 - **화면 속의 주소와 이름**: 실습 화면에는 연습용 사설 주소와 `student` 같은 연습용 계정이 보입니다. 방화벽의 화면에서 주소를 가리면 무엇을 하는 화면인지 알 수 없어서 그대로 두었습니다. 진짜 장비의 주소와 진짜 계정은 없습니다.
 - **네오(HKC)**: 공개 저장소가 없습니다. 하는 일과 기능은 이미 이 사이트에 공개한 소개 안에서만 적었고, 화면과 로드맵은 넣지 않았습니다. "냥이들이 남긴 말"의 여섯 줄과 줄의 수는 다른 제품의 공개 저장소에 있는 `memory/LOG.md`에서 가져왔습니다.
 
