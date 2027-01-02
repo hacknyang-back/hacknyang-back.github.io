@@ -68,6 +68,6 @@ v1.5.1의 걷는 액세스도 HackNyang의 그림입니다. 걷는 모습 한 �
 | --- | --- | --- |
 | Jua | 한국어, 영어, 인도네시아어의 제목과 상표 | Google Fonts(v18, 글꼴 안의 버전 1.001) |
 | Pretendard | 본문(일본어의 가나와 한자는 빼고) | [Shared-Foundation-HSF](https://github.com/hacknyang-back/Shared-Foundation-HSF)에 있는 파일 |
-| M PLUS Rounded 1c ExtraBold | 일본어, 러시아어, 스페인어의 제목 | Google Fonts 저장소(google/fonts)의 커밋 `bc0a790`, 파일의 SHA-256은 `c258033b`로 시작 |
+| M PLUS Rounded 1c ExtraBold | 일본어, 러시아어, 스페인어의 제목 | Google Fonts 저장소(google/fonts)의 커밋 `bc0a790`, git이 붙인 파일 번호는 `c258033b`, SHA-256은 `990f0447`로 시작 |
 
 셋 다 SIL Open Font License 1.1입니다. 받은 뒤 파일 안에 적힌 라이선스와 "끼워 넣기 제한 없음" 표시도 확인했습니다. 원본은 저장소에 넣지 않고, 이 사이트에 쓰는 글자만 남긴 파일을 넣었습니다. 일본어 본문은 글꼴을 내려받지 않고 보는 사람의 컴퓨터에 있는 글꼴로 보여 줍니다.

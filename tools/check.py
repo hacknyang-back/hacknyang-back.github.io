@@ -145,7 +145,7 @@ for code, repo in REPO_OF.items():
     path = ROOT / f"content/deep/{code.lower()}.json"
     detail = json.loads(path.read_text("utf-8")) if path.is_file() else {}
     release = RELEASES.get(repo)
-    missing = gaps(release, detail)
+    missing = gaps(release, detail) if release or repo not in RELEASES else []  # 아직 내놓은 버전이 없는 제품은 빠진 것이 아니다
     if code == "DRC":
         missing.extend(windows_gaps(release, detail))
     if repo in snapshot.get("missed", []):
