@@ -3,6 +3,7 @@
 // 네오에게는 일을 맡은 냥이만 한 번에 한 마리씩 간다
 // 페이지를 열면 끊기지 않고 이어지는 장면이 하나 있다. 액세스가 연못가를 걷는다 → 손님이 길을 걸어와 문을 두드린다 → 프리즘이 나가 살펴보고 문을 열어 준다
 // → 손님이 등을 보이며 들어오면 이지스가 네오에게 다녀온다 → 손님이 일을 맡기고 돌아서면 낮잠 고양이가 깨어 이지스를 뛰어넘고 담을 넘는다. 잠시 쉬었다가 처음부터 다시 한다
+// 아레나는 손님이 없을 때 로비를 가로질러 소파에 다녀온다. 로비는 좁아서 손님, 아레나, 랙으로 가는 냥이가 한쪽씩 차례로 지나간다
 // 새 일이 온다 → 아르콘이 맡긴다(금색) → 네오에게 지식을 받는다(하늘색) → 제자리에서 일한다 → 아르콘에게 보여 준다(통과 또는 다시) → 배운 것을 네오의 위키에 적는다
 import { WORDS as w } from "../js/words.js";
 
@@ -12,6 +13,7 @@ const EVERY = 7.5, MOST = 3, REST = 13;  // 새 일이 오는 간격(초), 한�
 export function createStory({ paint, jobs, names, pages, tell, onChange }) {
   const list = [];  // 지금 하는 일과 방금 끝난 일
   const queue = [...jobs], kept = new Set();  // 기다리는 일의 차례, 장면에 나갈 차례라 일을 맡기지 않는 냥이
+  let lane = null;  // 지금 로비를 쓰는 쪽: guest 또는 arena
   let turn = 0, next = 0, hush = 0, steady = false;  // 다음 일의 번호와 그 일이 오는 때, 장면의 한 줄 설명을 이때까지 남겨 둔다, 이지스가 나설 길을 비워 두는 중인가
   const busy = (cat) => list.some((x) => x.cat === cat && !x.done), free = (cat) => !busy(cat) && !kept.has(cat) && !paint.acting(cat);
   /** 차례가 된 일을 꺼내고 줄의 끝에 다시 세운다. cat을 주면 그 냥이의 일을 꺼낸다 */
@@ -81,7 +83,7 @@ export function createStory({ paint, jobs, names, pages, tell, onChange }) {
     const from = Object.fromEntries(paint.walkers.map((id, i) => [id, i / 9]));  // 이때부터 다시 나설 수 있다. 다녀오면 한동안 자리에서 쉰다
     for (let n = 9;; await paint.wait(.4)) {
       const stay = 3 + n % 3 * 1.5, ready = paint.walkers.filter((id) => from[id] < paint.clock && spare(id) > paint.outing(id, stay)).sort((a, b) => from[a] - from[b]);
-      const gone = ready.find((id) => paint.browse(id, stay));
+      const gone = ready.find((id) => paint.browse(id, stay, lane && "rack"));
       if (gone) { from[gone] = paint.clock + paint.outing(gone, stay) + 16; n++; }
     }
   }
@@ -92,6 +94,8 @@ export function createStory({ paint, jobs, names, pages, tell, onChange }) {
     while (!free("prism") || !free("aegis")) await paint.wait(.5);
     kept.add("prism").add("aegis");
     await paint.book(true);
+    while (lane) await paint.wait(.2);  // 로비를 지나던 아레나를 먼저 보낸다
+    lane = "guest";
     steady = true;
     const here = visit.come(paint.edge);
     scene(w.coming);
@@ -123,6 +127,7 @@ export function createStory({ paint, jobs, names, pages, tell, onChange }) {
     await paint.wait(1.1); paint.flash("prism", w.bye, 2.4);
     await gone;
     await visit.home();
+    lane = null;
     kept.delete("prism");
     await walk;
     kept.delete("aegis");
@@ -159,11 +164,31 @@ export function createStory({ paint, jobs, names, pages, tell, onChange }) {
       await paint.wait(12);
     }
   }
+  /** 아레나는 손님이 없을 때 나서서 소파에 앉아 쉬다 온다 */
+  async function patrol() {
+    const { arena } = paint;
+    const cross = async (walk) => { while (lane || !paint.idle("rack")) await paint.wait(.3); lane = "arena"; await walk(); lane = null; };
+    for (;; await paint.wait(14)) {
+      while (!free("arena") || lane) await paint.wait(.5);
+      kept.add("arena");
+      paint.flash("arena", w.whistle, 1.4); paint.hop("arena"); await paint.wait(1);
+      note(w.patrol, "arena");
+      await arena.out();
+      await cross(arena.cross);
+      await arena.sit();
+      paint.flash("arena", w.half, 2); note(w.sofa, "arena");
+      await paint.wait(9);
+      await arena.rise();
+      await cross(arena.uncross);
+      await arena.home();
+      kept.delete("arena");
+    }
+  }
   async function scenes() { for (;; await paint.wait(REST)) await guest(); }
 
   return {
     async start() {
-      next = paint.clock + .6; pond();
+      next = paint.clock + .6; pond(); patrol();
       await paint.wait(.3); scenes(); browse();
       await paint.wait(.3);
       for (let first = true;; first = false) {

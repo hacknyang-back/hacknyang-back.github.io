@@ -1,5 +1,5 @@
-// 자리를 떠나 장면을 연기하는 고양이: 문에 오는 손님, 마중 나가는 프리즘, 담을 넘는 낮잠 고양이, 연못가를 걷는 액세스.
-// 여기에는 걷기, 서기, 뛰어넘기, 몸을 낮추기만 있다. 어디로 언제 가는지는 visit.js, nap.js, pond.js가 정한다.
+// 자리를 떠나 장면을 연기하는 고양이: 문에 오는 손님, 마중 나가는 프리즘, 담을 넘는 낮잠 고양이, 연못가를 걷는 액세스, 사무실을 도는 아레나.
+// 여기에는 걷기, 서기, 뛰어넘기, 몸을 낮추기만 있다. 어디로 언제 가는지는 visit.js, nap.js, pond.js, arena.js가 정한다.
 import { along, length } from "./walk.js";
 import { WALK } from "./walk-parts.js";
 
@@ -13,8 +13,8 @@ export function createActors(now, halted) {
   const go = (id, way, v) => new Promise((then) => { cast[id] = { far: 0, ...cast[id], id, way, s: 0, v, look: null, leap: null, then }; });
   /** 멈춰 서서 한쪽을 본다. far는 걷는 그림 가운데 몇째 장인지, set은 걷는 그림 말고 따로 정한 모습 */
   const stand = (id, look, spot) => { const way = spot ? [spot, spot] : null; cast[id] = { far: 0, s: 0, ...cast[id], id, ...way && { way, s: 0 }, v: 0, leap: null, look: { left: false, up: false, far: 26, ...look } }; };
-  /** 지금 자리에서 to까지 뛴다. sets는 오를 때와 내릴 때의 모습. 내려앉으면 몸이 살짝 눌린다 */
-  const jump = (id, to, { high, secs, sets, left = false }) => new Promise((then) => { Object.assign(cast[id], { v: 0, leap: { from: at(id), to, high, secs, sets, left, since: now() }, then }); });
+  /** 지금 자리에서 to까지 뛴다. sets는 오를 때와 내릴 때의 모습, end는 내려앉은 뒤의 모습. 내려앉으면 몸이 살짝 눌린다 */
+  const jump = (id, to, { high, secs, sets, left = false, end }) => new Promise((then) => { Object.assign(cast[id], { v: 0, leap: { from: at(id), to, high, secs, sets, left, end, since: now() }, then }); });
   /** 몸을 눌렀다 편다. 0이면 그대로, .3이면 키가 7할 */
   const press = (id, from, to, secs) => { cast[id].flat = { from, to, secs, since: now() }; };
 
@@ -34,8 +34,8 @@ export function createActors(now, halted) {
       if (halted(a.id)) continue;
       if (a.leap) {
         if (now() - a.leap.since < a.leap.secs) continue;
-        const { to, left } = a.leap, { then } = a;
-        stand(a.id, { left }, to); press(a.id, .24, 0, .26); then();
+        const { to, left, end } = a.leap, { then } = a;
+        stand(a.id, { left, ...end }, to); press(a.id, .24, 0, .26); then();
       } else if (a.v) {
         a.s += a.v * dt; a.far += a.v * dt;
         if (a.s < length(a.way)) continue;

@@ -5,6 +5,7 @@ import { CATS } from "./cast.js";
 import { PARTS } from "./parts.js";
 import { GIFT, LEAP, PACE, PLACE, along, close, drawCat, drawGlow, drawOrb, floorAt, haunt, length, makeGlow, speed, trail } from "./walk.js";
 import { createActors } from "./actors.js";
+import { createArena } from "./arena.js";
 import { createNap } from "./nap.js";
 import { createPond } from "./pond.js";
 import { soft } from "./soft.js";
@@ -20,6 +21,7 @@ const NET = { x: 2446, y: 658, rx: 146, ry: 90 };  // 네오의 머리 위에 �
 const BRASS = ["#f0b01c", "#d9921a", "#f6c945"], TONE = ["yellow", "blue", "pink", "violet"], SLOTS = 6;
 const HEAD = { scout: [1898, 628], atlas: [1992, 1092], neo: [2406, 753], archon: [1570, 372], snap: [1506, 1012], access: [973, 1264], prism: [2815, 1135], flow: [2896, 924] };  // 말풍선이 설 곳
 const TAG = { dock: [2030, 668], archon: [1612, 640], neo: [2407, 1012], access: [961, 1445], prism: [2783, 1306], flow: [2902, 1098] };  // 이름표를 옮길 냥이
+const ROAM = ["access", "arena"];  // 혼자 거니는 냥이. 가리키면 멈춰 선다
 const SEEN = 652;  // 휴대폰의 작은 사무실에서 보이는 왼쪽 끝
 const REACH = 1.5;  // 지시가 냥이에게 닿기까지(초)
 const FILL = { stuck: "#ffd5cf", pass: "#d3f3d9" };
@@ -72,7 +74,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
 
   // ── 시간 ── 화면의 시계로 기다린다. 멈추거나 안 보이면 이야기도 함께 멈춘다
   const wait = (secs) => new Promise((then) => timers.push({ at: clock + secs, then }));
-  const act = createActors(() => clock, (id) => id === "access" && held?.id === id), visit = createVisit({ g, act, wait, now: () => clock }), nap = createNap({ act, wait, clear: vacate }), pond = createPond({ act, wait });
+  const act = createActors(() => clock, (id) => ROAM.includes(id) && held?.id === id), visit = createVisit({ g, act, wait, now: () => clock }), nap = createNap({ act, wait, clear: vacate }), pond = createPond({ act, wait }), arena = createArena({ act, wait });
 
   // ── 걷기 ── 자리는 '제자리에서 시작하는 길(way) 위의 거리(s)' 하나로만 나타낸다
   const others = (w) => Object.values(walks).filter((x) => x.id !== w.id && x.at !== "home");
@@ -154,7 +156,8 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
   const empty = (q, [x, y, w, h, ax, ay, on = 0]) => q.drawImage(steps[on], ax, ay, w, h, x, y, w, h);
   /** 오려 낸 조각에 함께 찍힌 냥이를 빈자리 그림으로 덮어 지운다 */
   function vacate(q, { x, y, w, h }) { for (const e of Object.values(WALK.seat)) if (e[0] < x + w && e[0] + e[2] > x && e[1] < y + h && e[1] + e[3] > y) empty(q, e); }
-  const piece = (q, [x, y, w, h, ax, ay]) => q.drawImage(atlas, ax, ay, w, h, x, y, w, h);
+  const sheetOf = (e) => e[6] ? steps[e[6]] : atlas;  // 새 냥이 다섯의 조각은 five.webp에 따로 있다
+  const piece = (q, e) => { const [x, y, w, h, ax, ay] = e; q.drawImage(sheetOf(e), ax, ay, w, h, x, y, w, h); };
   function build() {
     for (const o of CAST) {
       const b = o.box, [plate, p] = cut(square(b), 0), made = { plate };  // 뒤에 메운 바탕: 냥이 테두리 안쪽만
@@ -241,7 +244,7 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
     if (shut >= 1) return;
     o.eyes.forEach((e, j) => {
       const m = e[1] + e[3] * .54;
-      g.drawImage(atlas, e[4], e[5], e[2], e[3], e[0], e[1], e[2], e[3]);
+      g.drawImage(sheetOf(e), e[4], e[5], e[2], e[3], e[0], e[1], e[2], e[3]);
       g.drawImage(made.eyes[j].c, e[0], m - e[3] * .54 * shut, e[2], e[3] * shut);
     });
   }
@@ -451,9 +454,9 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
     get clock() { return clock; },
     walkers: Object.keys(walks),
     async start() {
-      const at = (f) => new URL(f, base).href, [a, w, v] = await Promise.all([load(at("cats.webp")), load(at("walk.webp")), load(at("visit.webp")), picture.decode()]);
+      const at = (f) => new URL(f, base).href, [a, ...s] = await Promise.all([load(at("cats.webp")), load(at("walk.webp")), load(at("visit.webp")), load(at("five.webp")), picture.decode()]);
       await document.fonts?.load(`27px ${FONT}`, Object.values(names).join("")).catch(() => {});
-      [img, atlas, steps] = [picture, a, [w, v]];
+      [img, atlas, steps] = [picture, a, s];
       new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(canvas);
       new ResizeObserver(size).observe(canvas);
       document.addEventListener("visibilitychange", wake);
@@ -477,10 +480,10 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
     },
     /** 쉬러 다녀오는 데 걸리는 시간(초). 길을 비켜 주느라 기다리는 시간까지 더한다 */
     outing: (id, stay) => 2 * length(trail(id, haunt(id))) / speed(id, haunt(id)) + stay + 6,
-    /** 일이 없는 냥이가 쉬러 나선다. 셋이 나가 있거나, 그곳에 누가 있거나, 가는 길에 누구와 겹치면 나서지 않고 false */
-    browse(id, stay) {
+    /** 일이 없는 냥이가 쉬러 나선다. 셋이 나가 있거나, 그곳에 누가 있거나, 가는 길에 누구와 겹치면 나서지 않고 false. shut은 지금 막힌 곳 */
+    browse(id, stay, shut) {
       const w = walks[id], out = others(w), to = haunt(id);
-      if (booked || w.at !== "home" || out.length > 2 || out.some((x) => x.goal === to) || Object.values(walks).some((x) => x.due !== null)) return false;
+      if (booked || to === shut || w.at !== "home" || out.length > 2 || out.some((x) => x.goal === to) || Object.values(walks).some((x) => x.due !== null)) return false;
       return Boolean(leave(w, { to, goal: to, way: trail(id, to), v: speed(id, to), stay }));
     },
     /** 결과를 아르콘에게 보여 준다. 통과하면 발도장이 찍히고, 아니면 돌아온다 */
@@ -500,8 +503,10 @@ export function createPaint({ canvas, picture, base, names, pages, known, onFram
     play(v) { on = v; still = false; wake(); draw(); },
     quiet(v) { still = v; wake(); draw(); },
     hold(id) { const o = id ? BY[id] : null; if (held !== o) { held = o; if (!live()) draw(); } },
-    /** 손님이 오는 장면(visit.js), 낮잠 고양이의 산책(nap.js), 액세스의 연못가 산책(pond.js). acting은 그 장면에 나가 있는 고양이인가 */
-    visit, nap, pond, acting: act.out,
+    /** 손님이 오는 장면(visit.js), 낮잠 고양이의 산책(nap.js), 액세스의 연못가 산책(pond.js), 아레나의 순찰(arena.js). acting은 그 장면에 나가 있는 고양이인가 */
+    visit, nap, pond, arena, acting: act.out,
+    /** 그곳에 쉬러 나간 냥이가 없는가 */
+    idle: (place) => Object.values(walks).every((w) => w.at === "home" || w.goal !== place),
     /** 화면에 보이는 왼쪽 끝(그림의 x). 창이 좁으면 그림의 양옆이 잘린다 */
     get edge() { const r = canvas.getBoundingClientRect(); return VX + Math.max(0, -r.left) / r.width * VW; },
     /** true면 쉬러 가는 냥이를 붙잡아 두고, 이미 나선 냥이가 돌아오면 끝난다. false면 다시 보내 준다 */

@@ -276,7 +276,7 @@ def place(office, sheets):
     a = np.asarray(office).astype(np.float32)
     h, w = a.shape[:2]
     rng = np.random.default_rng(18)
-    # 늘린 곳: 맨 아래 줄의 색을 부드럽게 이어 내린다. 아래에서 잘려 있던 큰 덤불은 거울처럼 되비쳐 둥글게 마무리한다
+    # 늘린 곳: 맨 아래 줄의 색을 부드럽게 이어 내린다. 아래에서 잘려 있던 큰 덤불은 밑동을 둥글게 마무리한다
     strip = a[h - 10 :].mean(0, keepdims=True)
     grown = np.concatenate([a, np.repeat(strip, GROW, 0)])
     plain = np.zeros(w, bool)
@@ -293,8 +293,21 @@ def place(office, sheets):
         on = np.nonzero(keep[:, x])[0]
         if len(on):
             keep[on[0] :, x] = True
-    k = cv2.GaussianBlur(keep[::-1].astype(np.float32), (0, 0), .8)[..., None]
-    grown[h:] = grown[h:] * (1 - k) + a[h - GROW :][::-1] * k
+    # 덤불의 밑동: 잘린 모양을 납작하게 뒤집어 잇고, 안은 덤불의 그늘진 풀빛으로 채운다
+    deep = (GROW * 9) // 20
+    low = cv2.resize(keep[::-1].astype(np.float32), (w, deep), interpolation=cv2.INTER_AREA)
+    low = np.concatenate([low, np.zeros((GROW - deep, w), np.float32)])
+    leaf = cv2.GaussianBlur(np.where(keep[-1:, :, None], a[h - 6 :].mean(0, keepdims=True), np.float32([[72, 128, 72]])), (0, 0), 14, sigmaY=.01)
+    shade = np.linspace(1, .84, deep).tolist() + [.84] * (GROW - deep)
+    body = leaf * np.float32(shade)[:, None, None]
+    near = np.clip(1 - np.arange(GROW) / 16, 0, 1)[:, None, None].astype(np.float32)  # 잘린 줄의 색에서 시작해 서서히 바뀐다
+    body = body * (1 - near) + a[h - 2 :].mean(0, keepdims=True) * near
+    solid = (low > .5).astype(np.uint8)
+    rim = cv2.GaussianBlur((solid - cv2.erode(solid, np.ones((9, 9), np.uint8), borderValue=1)).astype(np.float32), (0, 0), .8)[..., None]
+    rim[:5] = 0
+    body = body * (1 - rim) + np.float32([[46, 92, 52]]) * rim
+    k = cv2.GaussianBlur(solid.astype(np.float32), (0, 0), .8)[..., None]
+    grown[h:] = grown[h:] * (1 - k) + body * k
     grown[h:] += rng.normal(0, 1.1, (GROW, w, 1)) * (1 - k)
     m = Image.new("L", ((X1 - X0) * S, (h + GROW - Y0) * S), 0)
     # 여기부터 새 그림: 왼쪽은 꽃덤불의 바깥, 위는 옛 벽의 윗면이 바닥과 닿던 선
