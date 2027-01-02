@@ -119,6 +119,9 @@
     "LAC": "install"
   },
   "later": {
+    "GitHub에서 시험판 받기": "Get the preview on GitHub",
+    "공개 시험판 {v}, 정식 버전은 아직 없습니다": "Public preview {v}. There is no stable version yet",
+    "시험판": "Preview",
     "강의": "Classes",
     "만든 사람": "Who made this",
     "쓰는 모습": "In use",
@@ -906,7 +909,6 @@
     "Claude Code 또는 Codex CLI. 다른 컴퓨터를 보려면 그 컴퓨터의 SSH 서버": "Claude Code or the Codex CLI. To watch another computer, an SSH server on it",
     "Claude Code나 Codex를 여러 개 켜 두고, 어느 창이 내 답을 기다리는지 자꾸 확인하는 사람을 위한 윈도우 프로그램입니다.": "A Windows program for people who keep several Claude Code or Codex sessions open and keep checking which window is waiting for an answer.",
     "Claude Code와 Codex가 일하는지, 기다리는지 보여 줍니다": "Shows whether Claude Code and Codex are working or waiting",
-    "GitHub에서 시험판 받기": "Get the preview on GitHub",
     "PC가 가끔 멈칫하는데 무엇 때문인지 모르겠는 사람과, 가상 머신을 여러 대 켜 두고 일하는 사람을 위한 윈도우 프로그램입니다.": "A Windows program for people whose PC stutters for no clear reason, and for people who work with several virtual machines running.",
     "Windows 10, 11 (x64). 시험은 Windows 11에서": "Windows 10, 11 (x64). Tested on Windows 11",
     "Windows x64 (개발 중)": "Windows x64 (in development)",
@@ -924,7 +926,6 @@
     "경기가 끝난 뒤 수마다 가방의 가치와 그때 얻을 수 있던 최고점을 막대로 견주는 화면": "After a match, bars compare the value of the bag at each move with the best score still possible",
     "경기를 한 수씩 넘겨 보기와 직접 해 보기": "Stepping through a match, and playing it yourself",
     "고양이들이 함께 일하는 넓은 사무실. 가운데 위에서 아르콘이 지휘봉을 들고, 오른쪽 서재에서 별 모자를 쓴 네오가 커다란 책 위에 앉아 있다. 앞쪽의 작은 방에서는 파인더가 서류를 들고 있다": "A wide office where cats work together. At the top center Archon holds a baton, and in the library on the right Neo sits on a big book in a starry hat. In the small room at the front Finder holds some papers",
-    "공개 시험판 {v}, 정식 버전은 아직 없습니다": "Public preview {v}. There is no stable version yet",
     "규칙과 계산(정답이 들어 있습니다)": "Rules and calculations (contains the solution)",
     "그림 비교: 숫자 한 자리만 바뀐 곳을 찾습니다": "Picture comparison: finds the one digit that changed",
     "글씨 다시 확인하는 중": "Checking the small print again",
@@ -985,7 +986,6 @@
     "매일 열고 싶은 새 화면(v0.4.0)": "A new look made for everyday use (v0.4.0)",
     "시험 결과와 제한": "Test results and limits",
     "시험용으로 만든 자료입니다. 프로그램에는 아직 옛 이름 '검색냥'이 나옵니다. 같은 프로그램입니다.": "Test material made for these pictures. The program still shows its old Korean name. It is the same program.",
-    "시험판": "Preview",
     "실제 AI와 한 경기를 끝까지 해 보기": "Play one full match with a real AI",
     "실제 GPT, Claude, Gemini로 한 경기를 끝까지 해 보지 않았습니다. 지금까지는 시험용 답으로만 확인했습니다.": "No full match with the real GPT, Claude or Gemini has been played yet. So far only test answers were used.",
     "실제 계정과 실제 서버에서 오래 켜 두고 확인": "Check over long use with real accounts and real servers",
