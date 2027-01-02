@@ -50,7 +50,7 @@ Ubuntu 22 가상 머신에서 20초씩 걸리는 모의 작업 네 개를 한 �
 
 ### LAC 프롬프트
 
-Ubuntu 22.04.5 가상 머신에서 처음 그리는 목록을 60줄로 줄였습니다. v1.3.1과 v1.4.0의 첫 화면 중앙값은 615→459ms, 서비스 첫 조작은 432→287ms였지만 가장 오래 걸린 조작은 487→643ms로 늘었습니다. 4 vCPU, 약 8GiB, Python 3.10, Chromium 1366×768, 로컬 접속 3회 교차. 검색과 더 보기는 유지했다. 브라우저 작업 1,121→659ms, 작업 중 한 코어 기준 CPU 67.82→91.77%, 서버 RSS 59.63→60.00MiB. 별도 연속 시험에서 서버 +1.27MiB, 브라우저 +56.8MiB. 앞서 v1.2.1에서 실제 서버의 서비스 목록은 8→0.19초, 외부 명령 최대 대기는 7.8→0.04초였다.
+Ubuntu 22.04.5 가상 머신에서 처음 그리는 목록을 60줄로 줄였습니다. v1.3.1과 v1.4.0의 첫 화면 중앙값은 첫 3회에서 615→459ms였지만, 3회를 더한 6회에서는 498→673ms, 조건을 맞춰 따로 잰 9회에서는 558→579ms였습니다. 첫 화면이 빨라졌다고 볼 수 없습니다. 서비스 첫 조작도 첫 3회는 432→287ms, 6회는 355→410ms였고, 6회 가운데 가장 오래 걸린 조작은 536→643ms로 늘었습니다. 4 vCPU, 약 8GiB, Python 3.10, Chromium 1366×768, 로컬 접속 3회 교차. 검색과 더 보기는 유지했다. 브라우저 작업 1,121→659ms, 작업 중 한 코어 기준 CPU 67.82→91.77%, 서버 RSS 59.63→60.00MiB. 별도 연속 시험에서 서버 +1.27MiB, 브라우저 +56.8MiB. 앞서 v1.2.1에서 실제 서버의 서비스 목록은 8→0.19초, 외부 명령 최대 대기는 7.8→0.04초였다.
 
 [측정 범위](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.4.0/docs/education/PERFORMANCE.md) [docs/PERFORMANCE.md](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.4.0/docs/PERFORMANCE.md) [docs/education/VERIFICATION.md](https://github.com/hacknyang-back/Linux-Administration-Center-LAC/blob/v1.4.0/docs/education/VERIFICATION.md)
 
